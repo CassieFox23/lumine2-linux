@@ -4,7 +4,7 @@ Run the Lumine 2 game agent on Linux with an AMD GPU, through llama.cpp and a hi
 
 [Lumine 2](https://github.com/LumineResearch/Lumine2) watches a game's screen and plays with keyboard and mouse. Its official client is Windows-only and its engine targets RTX 5090 and H100 cards. This client runs a Lumine 2 GGUF on `llama-server` (tested with the Vulkan build), runs the game inside a headless gamescope, reads frames from gamescope's PipeWire stream and sends input with XTest to that gamescope's own X display only.
 
-On a GPU too slow for the model's 200 ms step, step mode freezes the game while the model thinks and lets it run for exactly one 200 ms action between frames, so the game plays in slow motion instead of the agent acting on stale frames.
+On a GPU too slow for the model's 200 ms step, step mode freezes the game while the model thinks and lets it run for one 200 ms action between frames, so the game plays in slow motion instead of the agent acting on stale frames. A game that steps its clock by wall time can jump ahead on each resume: Vampire Survivors advanced about 0.57 s of game time per step instead of 0.2 s.
 
 ## Requirements
 
