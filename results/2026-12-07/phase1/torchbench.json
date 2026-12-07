@@ -1,0 +1,135 @@
+{
+ "torch": "2.15.0+rocm10.0",
+ "hip": "7.15.26333",
+ "device": "AMD Radeon RX 6700 XT",
+ "llama_cpp_measured_tflops": {
+  "q4_K matmul (LLM)": 16.0,
+  "q6_K matmul (LLM)": 11.0,
+  "vision attention": 3.9,
+  "vision FFN down": 9.6,
+  "other vision matmuls": 15.7
+ },
+ "gemm": {
+  "LLM ffn up/gate, qkv_gate (4096->12288)": {
+   "fp16": {
+    "ms": 2.927,
+    "tflops": 17.88
+   },
+   "bf16": {
+    "ms": 9.179,
+    "tflops": 5.7
+   }
+  },
+  "LLM ffn down (12288->4096)": {
+   "fp16": {
+    "ms": 4.118,
+    "tflops": 12.71
+   },
+   "bf16": {
+    "ms": 9.543,
+    "tflops": 5.49
+   }
+  },
+  "LLM attn q (4096->8192)": {
+   "fp16": {
+    "ms": 3.706,
+    "tflops": 9.42
+   },
+   "bf16": {
+    "ms": 6.146,
+    "tflops": 5.68
+   }
+  },
+  "LLM out (4096->4096)": {
+   "fp16": {
+    "ms": 1.203,
+    "tflops": 14.5
+   },
+   "bf16": {
+    "ms": 3.119,
+    "tflops": 5.59
+   }
+  },
+  "vision qkv (1152->3456)": {
+   "fp16": {
+    "ms": 0.847,
+    "tflops": 19.18
+   },
+   "bf16": {
+    "ms": 2.756,
+    "tflops": 5.89
+   }
+  },
+  "vision ffn up (1152->4304)": {
+   "fp16": {
+    "ms": 1.07,
+    "tflops": 18.91
+   },
+   "bf16": {
+    "ms": 3.499,
+    "tflops": 5.78
+   }
+  },
+  "vision ffn down (4304->1152)": {
+   "fp16": {
+    "ms": 1.107,
+    "tflops": 18.28
+   },
+   "bf16": {
+    "ms": 3.46,
+    "tflops": 5.85
+   }
+  },
+  "vision out (1152->1152)": {
+   "fp16": {
+    "ms": 0.313,
+    "tflops": 17.28
+   },
+   "bf16": {
+    "ms": 0.934,
+    "tflops": 5.8
+   }
+  }
+ },
+ "attention": {
+  "sdpa fp16": {
+   "ms": 10.639,
+   "tflops": 1.8
+  },
+  "matmul+softmax fp16": {
+   "ms": 3.378,
+   "tflops": 5.68
+  },
+  "sdpa bf16": {
+   "ms": 10.667,
+   "tflops": 1.8
+  },
+  "matmul+softmax bf16": {
+   "ms": 6.633,
+   "tflops": 2.89
+  }
+ },
+ "int8": {
+  "_int_mm": {
+   "error": "RuntimeError: CUDA error: HIPBLAS_STATUS_INVALID_VALUE when calling `hipblasLtMatmulAlgoGetHeuristic( ltHandle, computeDesc.descriptor(), Adesc.descriptor(), Bdesc.descriptor(), Cdesc.descriptor(), Cd"
+  }
+ },
+ "triton": {
+  "block 64x64x32": {
+   "error": "RuntimeError: PassManager::run failed"
+  },
+  "block 128x64x32": {
+   "error": "RuntimeError: PassManager::run failed"
+  },
+  "block 64x128x32": {
+   "error": "RuntimeError: PassManager::run failed"
+  },
+  "block 128x128x32": {
+   "error": "RuntimeError: PassManager::run failed"
+  },
+  "runs": false,
+  "best_fp16_matmul_4096->12288": null,
+  "max_abs_err_vs_torch": null,
+  "version": "3.9.0"
+ }
+}
