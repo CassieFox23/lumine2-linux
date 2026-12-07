@@ -213,3 +213,10 @@ The instruction now spells out the game: "...survive as long as possible. Weapon
 - **Game size.** The game now renders at 1080p by default, as the model card asks (`--game-size 1920x1080`). At 720p the HUD layout differs from training, and each mouse count crosses 1.5x as much of the screen.
 - **Mouse.** XTest moves land 1:1 in pixels in gamescope's Xwayland (probed), so there is no pointer acceleration to correct.
 - **Keyboard.** Enter confirmed the character pick in run 181136's frames. No run has reached a level-up yet.
+
+### First level-up (run 182139, 650 steps, 1080p, new instruction)
+
+- Play began at step 216 (timer 0:02), and Lumine was alive at 2:05 when the run ended. That's 123 s of game in 800 s, about 1/6.5 overall, counting 5 thoughts and the level-up screen, where the game timer stops.
+- It walked on 264 of 434 play steps.
+- **The level-up** came at 1:08 (step 418). Lumine took about 50 steps on that screen, mostly small mouse moves toward a card, then clicked Magic Wand at step 467. The goal is under 15.
+- The game highlights the first card when the screen opens, so Enter may take it at once. That's unverified.
