@@ -141,6 +141,7 @@ def do_action(x, action, gs, realtime, repeat=1):
     once per repeat x 200 ms of game time."""
     if not realtime:
         gs.resume()
+    t_start = time.monotonic()
     moves = [(action.dx * (i + 1) // 6 - action.dx * i // 6, action.dy * (i + 1) // 6 - action.dy * i // 6)
              for i in range(6)]
     if action.wheel:
@@ -160,6 +161,7 @@ def do_action(x, action, gs, realtime, repeat=1):
             time.sleep(delay)
     if not realtime:
         gs.pause()
+    return t_start, time.monotonic()
 
 
 def main(argv=None):
@@ -172,6 +174,8 @@ def main(argv=None):
     stop = StopSwitch(CACHE / "stop")
     swap_paused = server = gs = cap = x = None
     log = open(run_dir / "steps.jsonl", "w")
+    (run_dir / "args.json").write_text(json.dumps(vars(a), indent=1))
+    t0 = time.monotonic()
     try:
         if a.server_url:
             url = a.server_url
@@ -207,13 +211,25 @@ def main(argv=None):
                 break
             if not a.no_mute and step % 25 == 0:
                 gs.mute_game_audio()
+            t_cap = time.monotonic()
             jpeg = cap.latest_jpeg(cursor=x.pointer(), game_size=(gw, gh))
+            stamp, paused_at = cap.stamp, gs.paused_at
             (run_dir / "frames" / f"{step:05d}.jpg").write_bytes(jpeg)
             action, text, timing = client.step(jpeg)
-            do_action(x, action, gs, a.realtime, a.repeat)
+            t_reply = time.monotonic()
+            n0 = cap.count
+            t_act0, t_act1 = do_action(x, action, gs, a.realtime, a.repeat)
+            n1 = cap.count
+            t_set = time.monotonic()
             if not a.realtime:
                 time.sleep(0.12)  # let gamescope present the paused frame
-            rec = {"step": step, **timing, "valid": action.valid, "dx": action.dx, "dy": action.dy,
+            rel = lambda t: round((t - t0) * 1000)
+            rec = {"step": step, **timing, "mode": "seq", "slots": a.repeat,
+                   "t_capture": rel(t_cap), "t_reply": rel(t_reply), "t_act0": rel(t_act0), "t_act1": rel(t_act1),
+                   "settle_ms": round((time.monotonic() - t_set) * 1000), "frames_in_action": n1 - n0,
+                   "frame_age_ms": round((t_cap - stamp) * 1000),
+                   "since_pause_ms": None if paused_at is None else round((stamp - paused_at / 1e9) * 1000),
+                   "valid": action.valid, "dx": action.dx, "dy": action.dy,
                    "wheel": action.wheel, "chunks": action.chunks, "thought": action.thought}
             log.write(json.dumps(rec) + "\n")
             log.flush()
