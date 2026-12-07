@@ -45,7 +45,7 @@ def parse_args(argv=None):
     p.add_argument("--env", action="append", default=[], help="KEY=VALUE for the game, repeatable")
     p.add_argument("--instruction", default="Survive as long as possible")
     p.add_argument("--mode", choices=["instant", "reasoning"], default="instant")
-    p.add_argument("--game-size", default="1280x720", help="gamescope render size")
+    p.add_argument("--game-size", default="1920x1080", help="gamescope render size (the model card asks for 1080p)")
     p.add_argument("--frame-size", default="960x540", help="size of frames sent to the model")
     p.add_argument("--window", type=int, default=24, help="recent frames kept before a sawtooth reset")
     p.add_argument("--max-steps", type=int, default=300)
