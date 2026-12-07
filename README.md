@@ -1,0 +1,46 @@
+# lumine2-linux
+
+Run the Lumine 2 game agent on Linux with an AMD GPU, through llama.cpp and a hidden gamescope.
+
+[Lumine 2](https://github.com/LumineResearch/Lumine2) watches a game's screen and plays with keyboard and mouse. Its official client is Windows-only and its engine targets RTX 5090 and H100 cards. This client runs a Lumine 2 GGUF on `llama-server` (tested with the Vulkan build), runs the game inside a headless gamescope, reads frames from gamescope's PipeWire stream and sends input with XTest to that gamescope's own X display only.
+
+On a GPU too slow for the model's 200 ms step, step mode freezes the game while the model thinks and lets it run for exactly one 200 ms action between frames, so the game plays in slow motion instead of the agent acting on stale frames.
+
+## Requirements
+
+- Linux with PipeWire, `gamescope`, GStreamer with the PipeWire plugin, `pactl`
+- Python 3 with Pillow; `python-evdev` for the Ctrl+F12 stop key
+- `libX11` and `libXtst`
+- A llama.cpp `llama-server` build with multimodal support
+- A Lumine 2 GGUF and its `mmproj` file, for example from `mradermacher/Lumine2-EN-GGUF`
+
+## Usage
+
+```bash
+python3 -m lumine2_linux \
+  --game vampire_survivors_en \
+  --cmd ./VampireSurvivors.exe --cwd "/path/to/Vampire Survivors" \
+  --env SteamAppId=1794680 \
+  --instruction "Start a new run from the main menu, then survive as long as possible" \
+  --mode reasoning --max-steps 300
+```
+
+`--game` names a prompt in `prompts/`. `--server-url` uses a llama-server that is already running; otherwise one is started with the `--server-bin`, `--model` and `--mmproj` paths. Each run is saved under `runs/` with every frame and a `steps.jsonl` of timings and actions.
+
+Stop a run with Ctrl+F12 on any keyboard, Ctrl+C, or by creating `$XDG_RUNTIME_DIR/lumine2-linux.stop`.
+
+## How it works
+
+- **Frames**: gamescope renders the game headless; GStreamer reads its PipeWire node and scales frames to `--frame-size` (default 960x540).
+- **Input**: XTest events go only to the Xwayland display that this gamescope started. The client refuses any display that existed before launch.
+- **Memory**: recent frames pile up to `--window`, then clear at once (a sawtooth), so llama-server can keep reusing its prompt cache. In reasoning mode, steps with a thought are kept as episodes.
+- **Sound**: the game's own audio streams are muted unless `--no-mute` is given.
+
+## Credits
+
+- Lumine 2 by Lumine Research, Apache-2.0. The shared prompt header and the mode endings in `prompts/` come from its client.
+- llama.cpp, gamescope, PipeWire and GStreamer.
+
+## Licence
+
+GPL-3.0, Cassie_Fox. See [LICENSE](LICENSE).

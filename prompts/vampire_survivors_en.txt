@@ -1,0 +1,17 @@
+**Current game**
+Vampire Survivors
+
+**Basic controls for the current game**
+General
+Weapons attack automatically; there is no attack key.
+Confirm / select a menu item, upgrade or reward: Enter or Space
+Menus can also be clicked with LB
+Skip a chest opening animation: Esc
+
+Movement
+Move up: W
+Move down: S
+Move left: A
+Move right: D
+Move diagonally: hold two movement keys, e.g. W D
+Arrow keys also move: Up Down Left Right

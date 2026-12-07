@@ -1,0 +1,151 @@
+"""Run a game inside a headless gamescope we own, and control only that game.
+
+Safety: input may only go to the Xwayland display this gamescope reports in its
+own log, and only if that display's socket did not exist before we launched it.
+The desktop's display can never qualify.
+"""
+import json
+import os
+import re
+import signal
+import subprocess
+import time
+from pathlib import Path
+
+X11_DIR = Path("/tmp/.X11-unix")
+_DISPLAY_RE = re.compile(r"Starting Xwayland on (:\d+)")
+
+
+def _x_sockets():
+    return {p.name for p in X11_DIR.glob("X*")} if X11_DIR.exists() else set()
+
+
+def _children(pid):
+    out = []
+    for task in Path(f"/proc/{pid}/task").glob("*"):
+        try:
+            out += [int(c) for c in (task / "children").read_text().split()]
+        except OSError:
+            pass
+    return out
+
+
+def _descendants(pid):
+    seen, todo = [], [pid]
+    while todo:
+        p = todo.pop()
+        for c in _children(p):
+            if c not in seen:
+                seen.append(c)
+                todo.append(c)
+    return seen
+
+
+def _cmd(pid):
+    try:
+        return Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace").strip()
+    except OSError:
+        return ""
+
+
+class Gamescope:
+    def __init__(self, cmd, cwd, width, height, log_path, env=None):
+        self.before = _x_sockets()
+        self.log_path = Path(log_path)
+        self.proc = subprocess.Popen(
+            ["gamescope", "--backend", "headless", "-w", str(width), "-h", str(height),
+             "-W", str(width), "-H", str(height), "--", *cmd],
+            cwd=cwd, env={**os.environ, **(env or {})}, stdout=open(self.log_path, "w"),
+            stderr=subprocess.STDOUT, start_new_session=True)
+        self.display = None
+        self.node_serial = None
+        self.paused = False
+
+    def wait_ready(self, timeout=60):
+        end = time.time() + timeout
+        while time.time() < end:
+            if self.proc.poll() is not None:
+                raise RuntimeError(f"gamescope exited early, see {self.log_path}")
+            if self.display is None:
+                m = _DISPLAY_RE.search(self.log_path.read_text(errors="replace"))
+                if m:
+                    self.display = m.group(1)
+            if self.display and self.node_serial is None:
+                self.node_serial = self._find_node()
+            if self.display and self.node_serial and self.game_pids():
+                return
+            time.sleep(0.25)
+        raise RuntimeError("gamescope did not report a display, a PipeWire node and a game process in time")
+
+    def display_name(self):
+        sock = "X" + self.display.lstrip(":")
+        if self.display in (":0", ":1") or sock in self.before or not (X11_DIR / sock).exists():
+            raise RuntimeError(f"refusing display {self.display}: not one this gamescope created")
+        return self.display
+
+    def _find_node(self):
+        try:
+            objs = json.loads(subprocess.run(["pw-dump"], capture_output=True, text=True, timeout=10).stdout)
+        except (subprocess.SubprocessError, json.JSONDecodeError):
+            return None
+        mine = set(_descendants(self.proc.pid)) | {self.proc.pid}
+        best = None
+        for o in objs:
+            props = ((o.get("info") or {}).get("props") or {})
+            if props.get("node.name") != "gamescope" or props.get("media.class") != "Video/Source":
+                continue
+            pid = props.get("application.process.id")
+            if pid is not None and int(pid) not in mine:
+                continue
+            serial = props.get("object.serial")
+            if serial is not None and (best is None or int(serial) > best):
+                best = int(serial)
+        return best
+
+    def game_pids(self):
+        pids = []
+        for p in _descendants(self.proc.pid):
+            c = _cmd(p)
+            if not c or c.startswith(("Xwayland", "gamescope", "/usr/bin/Xwayland", "/usr/bin/gamescope")):
+                continue
+            pids.append(p)
+        return pids
+
+    def pause(self):
+        for p in self.game_pids():
+            try:
+                os.kill(p, signal.SIGSTOP)
+            except ProcessLookupError:
+                pass
+        self.paused = True
+
+    def resume(self):
+        for p in self.game_pids():
+            try:
+                os.kill(p, signal.SIGCONT)
+            except ProcessLookupError:
+                pass
+        self.paused = False
+
+    def mute_game_audio(self):
+        """Mute the game's own audio streams (not the whole PC)."""
+        pids = {str(p) for p in self.game_pids()}
+        try:
+            out = subprocess.run(["pactl", "-f", "json", "list", "sink-inputs"], capture_output=True,
+                                 text=True, timeout=5).stdout
+            for si in json.loads(out or "[]"):
+                pid = str((si.get("properties") or {}).get("application.process.id", ""))
+                if pid in pids and not si.get("mute"):
+                    subprocess.run(["pactl", "set-sink-input-mute", str(si["index"]), "1"], timeout=5)
+        except (subprocess.SubprocessError, json.JSONDecodeError, KeyError):
+            pass
+
+    def stop(self):
+        if self.paused:
+            self.resume()
+        if self.proc.poll() is None:
+            os.killpg(self.proc.pid, signal.SIGTERM)
+            try:
+                self.proc.wait(15)
+            except subprocess.TimeoutExpired:
+                os.killpg(self.proc.pid, signal.SIGKILL)

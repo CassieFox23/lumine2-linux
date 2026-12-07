@@ -1,0 +1,223 @@
+"""Play a game with Lumine 2 on Linux: headless gamescope, PipeWire frames,
+XTest input into that gamescope only, and a llama-server for the model.
+
+With --step (the default) the game is frozen while the model thinks and runs
+for exactly one 200 ms action between frames, so a slow GPU plays in slow motion
+instead of acting on stale frames.
+"""
+import argparse
+import json
+import os
+import select
+import shlex
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from pathlib import Path
+
+from .capture import Capture
+from .gamescope import Gamescope
+from .model import LumineClient, build_system_prompt
+from .xtest import XInput
+
+ROOT = Path(__file__).resolve().parent.parent
+CHUNK_S = 0.2 / 6
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(prog="lumine2-linux", description=__doc__.split("\n")[0])
+    p.add_argument("--game", required=True, help="prompt name in prompts/, e.g. vampire_survivors_en")
+    p.add_argument("--cmd", required=True, help="game command line, run inside gamescope")
+    p.add_argument("--cwd", default=None, help="working folder for the game command")
+    p.add_argument("--env", action="append", default=[], help="KEY=VALUE for the game, repeatable")
+    p.add_argument("--instruction", default="Survive as long as possible")
+    p.add_argument("--mode", choices=["instant", "reasoning"], default="instant")
+    p.add_argument("--game-size", default="1280x720", help="gamescope render size")
+    p.add_argument("--frame-size", default="960x540", help="size of frames sent to the model")
+    p.add_argument("--window", type=int, default=24, help="recent frames kept before a sawtooth reset")
+    p.add_argument("--max-steps", type=int, default=300)
+    p.add_argument("--startup-wait", type=float, default=20.0, help="seconds to let the game boot before step 1")
+    p.add_argument("--realtime", action="store_true", help="don't freeze the game between steps")
+    p.add_argument("--server-url", default=None, help="use an already running llama-server")
+    p.add_argument("--server-bin", default=os.path.expanduser("~/code/llama.cpp/build/bin/llama-server"))
+    p.add_argument("--model", default=os.path.expanduser("~/models/lumine2/Lumine2-EN.i1-Q4_K_M.gguf"))
+    p.add_argument("--mmproj", default=os.path.expanduser("~/models/lumine2/Lumine2-EN.mmproj-f16.gguf"))
+    p.add_argument("--port", type=int, default=18095)
+    p.add_argument("--keep-llama-swap", action="store_true", help="don't pause llama-swap during the run")
+    p.add_argument("--no-mute", action="store_true", help="leave the game's sound on")
+    p.add_argument("--runs-dir", default=str(ROOT / "runs"))
+    return p.parse_args(argv)
+
+
+def wh(s):
+    w, h = s.lower().split("x")
+    return int(w), int(h)
+
+
+class StopSwitch:
+    """Ctrl+F12 on any keyboard, a stop file, or SIGINT/SIGTERM."""
+
+    def __init__(self, stop_file):
+        self.event = threading.Event()
+        self.stop_file = Path(stop_file)
+        self.stop_file.unlink(missing_ok=True)
+        signal.signal(signal.SIGINT, lambda *_: self.event.set())
+        signal.signal(signal.SIGTERM, lambda *_: self.event.set())
+        threading.Thread(target=self._keys, daemon=True).start()
+
+    def _keys(self):
+        try:
+            import evdev
+            from evdev import ecodes as e
+        except ImportError:
+            return
+        devs = []
+        for path in evdev.list_devices():
+            try:
+                d = evdev.InputDevice(path)
+                if e.KEY_F12 in d.capabilities().get(e.EV_KEY, []):
+                    devs.append(d)
+            except OSError:
+                pass
+        ctrl = set()
+        while not self.event.is_set() and devs:
+            r, _, _ = select.select(devs, [], [], 0.5)
+            for d in r:
+                try:
+                    for ev in d.read():
+                        if ev.type != e.EV_KEY:
+                            continue
+                        if ev.code in (e.KEY_LEFTCTRL, e.KEY_RIGHTCTRL):
+                            (ctrl.add if ev.value else ctrl.discard)(ev.code)
+                        elif ev.code == e.KEY_F12 and ev.value == 1 and ctrl:
+                            self.event.set()
+                except OSError:
+                    pass
+
+    def stopped(self):
+        if self.stop_file.exists():
+            self.event.set()
+        return self.event.is_set()
+
+
+def start_server(a, log_path):
+    cmd = [a.server_bin, "-m", a.model, "--mmproj", a.mmproj, "-ngl", "99", "--host", "127.0.0.1",
+           "--port", str(a.port), "--ctx-size", "32768", "--parallel", "1", "--special",
+           "--reasoning-format", "none", "--no-webui", "--spec-type", "draft-mtp"]
+    proc = subprocess.Popen(cmd, stdout=open(log_path, "w"), stderr=subprocess.STDOUT, start_new_session=True)
+    url = f"http://127.0.0.1:{a.port}"
+    for _ in range(180):
+        if proc.poll() is not None:
+            raise RuntimeError(f"llama-server exited, see {log_path}")
+        try:
+            urllib.request.urlopen(url + "/health", timeout=2)
+            return proc, url
+        except OSError:
+            time.sleep(1)
+    raise RuntimeError("llama-server did not come up")
+
+
+def do_action(x, action, gs, realtime):
+    """Run one 200 ms action: six 33 ms chunks of held keys, mouse spread evenly."""
+    if not realtime:
+        gs.resume()
+    moves = [(action.dx * (i + 1) // 6 - action.dx * i // 6, action.dy * (i + 1) // 6 - action.dy * i // 6)
+             for i in range(6)]
+    if action.wheel:
+        x.wheel(round(action.wheel / 120) or (1 if action.wheel > 0 else -1))
+    t0 = time.perf_counter()
+    for i, keys in enumerate(action.chunks):
+        x.hold(set(keys))
+        x.move(*moves[i])
+        x.flush()
+        delay = t0 + (i + 1) * CHUNK_S - time.perf_counter()
+        if delay > 0:
+            time.sleep(delay)
+    if not realtime:
+        gs.pause()
+
+
+def main(argv=None):
+    a = parse_args(argv)
+    gw, gh = wh(a.game_size)
+    fw, fh = wh(a.frame_size)
+    run_dir = Path(a.runs_dir) / time.strftime("%Y%m%d-%H%M%S")
+    (run_dir / "frames").mkdir(parents=True)
+    stop = StopSwitch(Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "lumine2-linux.stop")
+    swap_paused = server = gs = cap = x = None
+    log = open(run_dir / "steps.jsonl", "w")
+    try:
+        if a.server_url:
+            url = a.server_url
+        else:
+            if not a.keep_llama_swap and subprocess.run(
+                    ["systemctl", "--user", "is-active", "--quiet", "llama-swap"]).returncode == 0:
+                subprocess.run(["systemctl", "--user", "stop", "llama-swap"], check=True)
+                swap_paused = True
+            server, url = start_server(a, run_dir / "llama-server.log")
+        client = LumineClient(url, build_system_prompt(a.game, a.mode, a.instruction),
+                              mode=a.mode, window=a.window,
+                              top_p=0.95 if a.mode == "reasoning" else 0.99)
+        env = dict(kv.split("=", 1) for kv in a.env)
+        gs = Gamescope(shlex.split(a.cmd), a.cwd, gw, gh, run_dir / "gamescope.log", env)
+        gs.wait_ready()
+        if not a.no_mute:
+            gs.mute_game_audio()
+        x = XInput(gs.display_name())
+        cap = Capture(gs.node_serial, fw, fh)
+        cap.wait_first()
+        print(f"game up on {gs.display} (node {gs.node_serial}); booting {a.startup_wait:.0f}s", flush=True)
+        end = time.time() + a.startup_wait
+        while time.time() < end and not stop.stopped():
+            if not a.no_mute:
+                gs.mute_game_audio()
+            time.sleep(0.2)
+        if not a.realtime:
+            gs.pause()
+            time.sleep(0.15)
+        for step in range(a.max_steps):
+            if stop.stopped() or gs.proc.poll() is not None:
+                break
+            if not a.no_mute and step % 25 == 0:
+                gs.mute_game_audio()
+            jpeg = cap.latest_jpeg()
+            (run_dir / "frames" / f"{step:05d}.jpg").write_bytes(jpeg)
+            action, text, timing = client.step(jpeg)
+            do_action(x, action, gs, a.realtime)
+            if not a.realtime:
+                time.sleep(0.12)  # let gamescope present the paused frame
+            rec = {"step": step, **timing, "valid": action.valid, "dx": action.dx, "dy": action.dy,
+                   "wheel": action.wheel, "chunks": action.chunks, "thought": action.thought}
+            log.write(json.dumps(rec) + "\n")
+            log.flush()
+            print(f"{step:4d} {timing['wall_ms']:5d} ms  {action.dx:+5d} {action.dy:+5d}  "
+                  f"{' | '.join(' '.join(c) for c in action.chunks)}"
+                  + (f"  ~ {action.thought[:80]}" if action.thought else ""), flush=True)
+    finally:
+        if x:
+            try:
+                x.release_all()
+            except Exception:
+                pass
+            x.close()
+        if cap:
+            cap.stop()
+        if gs:
+            gs.stop()
+        if server and server.poll() is None:
+            os.killpg(server.pid, signal.SIGTERM)
+            try:
+                server.wait(15)
+            except subprocess.TimeoutExpired:
+                os.killpg(server.pid, signal.SIGKILL)
+        if swap_paused:
+            subprocess.run(["systemctl", "--user", "start", "llama-swap"])
+        log.close()
+        print(f"run saved in {run_dir}", flush=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
