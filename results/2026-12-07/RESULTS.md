@@ -53,10 +53,22 @@ With `-fa off` the vision attention runs as f32 matmuls plus softmax, about 143 
 - Cloud GPUs, a new card, training a smaller model: out of scope for this study.
 - Gated DeltaNet on CPU: ruled out (low CPU use).
 
-## Ideas still open
+## Ideas, ranked (own profile plus blind Opus, Sonnet and Haiku lists, 7 Dec)
 
-- Vision attention kernel for head size 72 runs at a quarter of matmul speed: ~100 ms a frame if fixed (estimate).
-- A quant with fewer q6_K tensors (Q4_K_S, IQ4_XS): maybe ~40 ms (estimate).
-- About 450p frames: fewer patches, and attention shrinks quadratically. Needs the agreement test.
-- After a thought the episodes are re-read (`cache_n` stays at the 1,122-token system prompt): a priming request could leave a checkpoint there.
-- Level-up screens take the agent 25–100 steps.
+Gains are estimates unless marked measured.
+
+| # | Idea | Gain | Where it came from |
+|---|---|---|---|
+| 1 | Overlap: send the next frame while the action plays, and drop the fixed 0.12 s settle sleep | up to ~0.3 s a step; decisions then use a frame one action old, as upstream's real-time client does | Opus; Sonnet had a clock-speed variant |
+| 2 | Shorter history window | history costs up to ~300 ms a step when full (measured: 1289 → 1590 ms across a 24-frame window) | Opus, Sonnet |
+| 3 | Adaptive repeat: hold two looks' worth only when the same keys come twice | 12–14% fewer looks on 2 of 3 replayed runs | Opus |
+| 4 | Frames around 450p | vision attention shrinks quadratically; needs the agreement test | own |
+| 5 | Quant with fewer q6_K tensors (Q4_K_S, IQ4_XS, Q4_0) | ~40 ms | own, Haiku, Sonnet |
+| 6 | Cache decoded history images in llama-server (it re-decodes every image on each request, per Opus's read of the source) | part of #2's overhead | Opus |
+| 7 | Vision attention kernel for head size 72 | ~100 ms | own profile |
+| 8 | Pre-LLM token pruning or merging (VisionZip, DyCoke) | papers claim 30–45% of prefill | all three |
+| 9 | Moonshots: image-token layer skipping (ShortV), a tiny fast policy with Lumine every 3–5 steps (HiRT), a 360p LoRA self-distill | 1.5–4x if quality holds | Opus |
+
+Ruled out: Gated DeltaNet on CPU (0.3–0.44 cores busy), `-fa off`, ROCm, a bigger batch, capping thoughts (7–14 per ~300 steps), the GTX 1060 (weak FP16, serial loop), the official engine (FP8). Haiku's "the sawtooth re-reads the window" doesn't hold here: after a reset, steps drop back to ~1.2 s (measured).
+
+Ideas 1, 2, 4 and 5 stacked: roughly 1.5 s a step, so 1/7 speed acting once and about 1/4 acting twice (rough).
