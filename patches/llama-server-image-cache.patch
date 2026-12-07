@@ -1,0 +1,214 @@
+diff --git a/tools/mtmd/mtmd-helper.cpp b/tools/mtmd/mtmd-helper.cpp
+index 165936d80..9216a72ed 100644
+--- a/tools/mtmd/mtmd-helper.cpp
++++ b/tools/mtmd/mtmd-helper.cpp
+@@ -14,6 +14,7 @@
+ #include "../src/llama-ext.h"
+ 
+ #include "hash/hash.h"
++#include "mtmd-lumine-cache.h"
+ 
+ #include <algorithm>
+ #include <cmath>
+@@ -430,6 +431,17 @@ static mtmd_helper_video * video_init(const mtmd_context * mctx, const char * pa
+                                       const mtmd_helper_video_init_params & params);
+ static void mtmd_helper_video_set_id(mtmd_helper_video * vctx, const std::string & id);
+ 
++struct lumine_rgb {
++    int nx = 0;
++    int ny = 0;
++    std::vector<unsigned char> data;
++};
++
++static lumine_lru<lumine_rgb> & lumine_decode_cache() {
++    static lumine_lru<lumine_rgb> cache;
++    return cache;
++}
++
+ static mtmd_helper_bitmap_wrapper mtmd_helper_bitmap_init_impl(const mtmd_context * ctx, const char * fname,
+                                                                const unsigned char * buf, size_t len, bool placeholder,
+                                                                mtmd_helper_init_opt opt) {
+@@ -459,10 +471,25 @@ static mtmd_helper_bitmap_wrapper mtmd_helper_bitmap_init_impl(const mtmd_contex
+     }
+ 
+     // otherwise, we assume it's an image
++    const bool use_cache = !placeholder && !id.empty() && lumine_cache_enabled();
++    if (!result && use_cache) {
++        if (auto hit = lumine_decode_cache().get(id)) {
++            result = mtmd_bitmap_init(hit->nx, hit->ny, hit->data.data());
++            mtmd_bitmap_set_id(result, id.c_str());
++            return {result, nullptr};
++        }
++    }
+     if (!result) {
+         int nx, ny, nc;
+         auto * data = stbi_load_from_memory(buf, len, &nx, &ny, &nc, 3);
+         if (data) {
++            if (use_cache) {
++                lumine_rgb rgb;
++                rgb.nx = nx;
++                rgb.ny = ny;
++                rgb.data.assign(data, data + (size_t) nx * ny * 3);
++                lumine_decode_cache().put(id, std::move(rgb));
++            }
+             result = mtmd_bitmap_init(nx, ny, placeholder ? nullptr : data);
+             mtmd_bitmap_set_id(result, id.empty() ? nullptr : id.c_str());
+             stbi_image_free(data);
+diff --git a/tools/mtmd/mtmd.cpp b/tools/mtmd/mtmd.cpp
+index 5c5c671d0..d856c67ea 100644
+--- a/tools/mtmd/mtmd.cpp
++++ b/tools/mtmd/mtmd.cpp
+@@ -6,6 +6,7 @@
+ #include "mtmd-audio.h"
+ #include "mtmd-image.h"
+ #include "debug/mtmd-debug.h"
++#include "mtmd-lumine-cache.h"
+ 
+ #include "llama.h"
+ #include "llama-cpp.h"
+@@ -1685,6 +1686,26 @@ std::vector<std::vector<const mtmd_bitmap *>> mtmd_group_mergeable_bitmaps(std::
+     return output;
+ }
+ 
++static lumine_lru<mtmd_image_preproc_out> & lumine_preproc_cache() {
++    static lumine_lru<mtmd_image_preproc_out> cache;
++    return cache;
++}
++
++static lumine_lru<std::vector<float>> & lumine_embd_cache() {
++    static lumine_lru<std::vector<float>> cache;
++    return cache;
++}
++
++static void lumine_cache_report() {
++    static std::atomic<long> calls{0};
++    if (++calls % 200 == 0) {
++        auto & p = lumine_preproc_cache();
++        auto & e = lumine_embd_cache();
++        LOG_INF("lumine cache: preproc %ld hit / %ld miss, embd %ld hit / %ld miss\n",
++                p.hits.load(), p.misses.load(), e.hits.load(), e.misses.load());
++    }
++}
++
+ struct mtmd_tokenizer {
+     const mtmd_context * ctx;
+ 
+@@ -1978,9 +1999,24 @@ struct mtmd_tokenizer {
+                 img_u8.cpy_buf(bmp->get_ro_buf());
+ 
+                 // preprocess image
+-                mtmd_image_preproc_out tmp_preproc_out = bmp->is_video_frame()
+-                    ? ctx->image_preproc->preprocess_video_frame(img_u8)
+-                    : ctx->image_preproc->preprocess(img_u8);
++                const bool use_cache = lumine_cache_enabled() && !bmp->id.empty() && !bmp->is_placeholder();
++                const std::string cache_key = bmp->id + (bmp->is_video_frame() ? ":v:" : ":i:")
++                    + std::to_string(bmp->nx) + "x" + std::to_string(bmp->ny);
++                mtmd_image_preproc_out tmp_preproc_out;
++                std::shared_ptr<const mtmd_image_preproc_out> hit = use_cache ? lumine_preproc_cache().get(cache_key) : nullptr;
++                if (hit) {
++                    tmp_preproc_out = *hit;
++                } else {
++                    tmp_preproc_out = bmp->is_video_frame()
++                        ? ctx->image_preproc->preprocess_video_frame(img_u8)
++                        : ctx->image_preproc->preprocess(img_u8);
++                    if (use_cache) {
++                        lumine_preproc_cache().put(cache_key, tmp_preproc_out);
++                    }
++                }
++                if (use_cache) {
++                    lumine_cache_report();
++                }
+ 
+                 // move entries and grid dimensions to the "global" preproc_out
+                 for (auto & entry : tmp_preproc_out.entries) {
+@@ -2740,7 +2776,22 @@ static int32_t mtmd_encode_chunk_impl(mtmd_context * ctx, const mtmd_input_chunk
+             LOG_ERR("%s: image tokens batch is placeholder\n", __func__);
+             return 1;
+         }
+-        return mtmd_encode_impl(ctx, chunk->tokens_image.get(), out_embd);
++        const auto * it = chunk->tokens_image.get();
++        const bool use_cache = lumine_cache_enabled() && !it->id.empty() && it->pos != MTMD_POS_TYPE_CANVAS;
++        std::string cache_key;
++        if (use_cache) {
++            cache_key = it->id + ":" + std::to_string(it->nx) + "x" + std::to_string(it->ny) + ":"
++                + std::to_string(it->n_tokens()) + ":" + std::to_string(it->batch_f32.entries.size());
++            if (auto hit = lumine_embd_cache().get(cache_key)) {
++                out_embd = *hit;
++                return 0;
++            }
++        }
++        int32_t res = mtmd_encode_impl(ctx, it, out_embd);
++        if (use_cache && res == 0) {
++            lumine_embd_cache().put(cache_key, out_embd);
++        }
++        return res;
+     } else if (chunk->type == MTMD_INPUT_CHUNK_TYPE_AUDIO) {
+         if (chunk->tokens_audio == nullptr) {
+             LOG_ERR("%s: audio tokens are null\n", __func__);
+diff --git a/tools/mtmd/mtmd-lumine-cache.h b/tools/mtmd/mtmd-lumine-cache.h
+new file mode 100644
+index 000000000..393913eec
+--- /dev/null
++++ b/tools/mtmd/mtmd-lumine-cache.h
+@@ -0,0 +1,61 @@
++#pragma once
++#include <atomic>
++#include <cstdlib>
++#include <list>
++#include <memory>
++#include <mutex>
++#include <string>
++#include <unordered_map>
++#include <utility>
++
++inline bool lumine_cache_enabled() {
++    static const bool on = [] {
++        const char * v = std::getenv("LUMINE_MTMD_CACHE");
++        return !(v && v[0] == '0');
++    }();
++    return on;
++}
++
++inline size_t lumine_cache_capacity() {
++    static const size_t n = [] {
++        const char * v = std::getenv("LUMINE_MTMD_CACHE_N");
++        long x = v ? std::atol(v) : 64;
++        return (size_t) (x > 0 ? x : 64);
++    }();
++    return n;
++}
++
++template <typename V>
++struct lumine_lru {
++    std::mutex mu;
++    std::list<std::pair<std::string, std::shared_ptr<const V>>> order;
++    std::unordered_map<std::string, typename decltype(order)::iterator> index;
++    std::atomic<long> hits{0}, misses{0};
++
++    std::shared_ptr<const V> get(const std::string & key) {
++        std::lock_guard<std::mutex> lock(mu);
++        auto it = index.find(key);
++        if (it == index.end()) {
++            misses++;
++            return nullptr;
++        }
++        order.splice(order.begin(), order, it->second);
++        hits++;
++        return it->second->second;
++    }
++
++    void put(const std::string & key, V value) {
++        std::lock_guard<std::mutex> lock(mu);
++        auto it = index.find(key);
++        if (it != index.end()) {
++            order.erase(it->second);
++            index.erase(it);
++        }
++        order.emplace_front(key, std::make_shared<const V>(std::move(value)));
++        index[key] = order.begin();
++        while (order.size() > lumine_cache_capacity()) {
++            index.erase(order.back().first);
++            order.pop_back();
++        }
++    }
++};
