@@ -72,3 +72,85 @@ Gains are estimates unless marked measured.
 Ruled out: Gated DeltaNet on CPU (0.3–0.44 cores busy), `-fa off`, ROCm, a bigger batch, capping thoughts (7–14 per ~300 steps), the GTX 1060 (weak FP16, serial loop), the official engine (FP8). Haiku's "the sawtooth re-reads the window" doesn't hold here: after a reset, steps drop back to ~1.2 s (measured).
 
 Ideas 1, 2, 4 and 5 stacked: roughly 1.5 s a step, so 1/7 speed acting once and about 1/4 acting twice (rough).
+
+## Phase 1, the free speed batch (7 Dec afternoon, `phase1/`)
+
+### What changed in the client
+
+- **Settle on the frame stream** (abafc78). `tools/settleprobe.py`, 20 pause cycles: gamescope streams 60 fps while the game runs, and after SIGSTOP only 1-2 more frames arrive, all within 22 ms. The fixed 0.12 s sleep became "no frame for 35 ms", about 50 ms in practice.
+- **`--overlap`** (d1ac956, e033adb, afdff1d). The model request runs in a worker thread. When the decided action is plain held movement (no mouse, no wheel, only W A S D and arrows), the next frame is captured first and the action plays while the model reads it (pipe). Anything else plays first, as before (seq). A bridge step joins the two without sending a duplicate frame.
+- **`--repeat auto`**: on pipe steps, an action whose last keys repeat the previous action's holds a second 200 ms slot, hidden behind the model's time.
+
+### Window size, stock server (`window_*_stock.json`, data only)
+
+| Window | Median step | Overhead outside prefill and decode |
+|---|---|---|
+| 24 | 1535 ms | 100 / 181 / 255 / 334 ms with 0-5 / 6-11 / 12-17 / 18-23 frames of history |
+| 12 | 1426 ms | 81 / 150 ms |
+| 8 | 1394 ms | 86 / 124 ms |
+
+The window stays 24. Upstream keeps 120 frames.
+
+### llama-server image cache (`patches/llama-server-image-cache.patch`, 003416d)
+
+llama-server hashes, decodes and preprocesses every image of every request (`tools/mtmd/mtmd-helper.cpp:440-470`), and re-runs the vision encoder on images past the cached prompt. The patch keeps decoded frames, preprocessed patches and encoder output in three 64-entry caches keyed by the image's sha256. It is built in `~/code/llama.cpp-lumine`.
+
+| | Stock | Patched |
+|---|---|---|
+| Overhead with 0-5 / 6-11 / 12-17 / 18-23 history frames | 100 / 181 / 255 / 334 ms | 58 / 102 / 157 / 205 ms |
+| Median step, window 24 | 1535 ms | 1489 ms |
+| Prefill on the step after a thought (1 episode) | 2051 ms | 1702 ms |
+| Temperature-0 actions, 60 steps with history | | identical to stock on all 60; `cache_n` identical |
+
+The overhead still grows about 8 ms per history frame. One piece of that is measured: the client spends 21 ms JSON-encoding a full-window request (7.5 MB). The rest is unknown, because two `perf` attempts hit the wrong process.
+
+### Quants (`quant_*.json`, no history, temperature 0, 80 gameplay frames, patched server)
+
+| Quant | Median step | Keys per chunk vs Q4_K_M | Exact action | Mouse direction |
+|---|---|---|---|---|
+| Q4_K_M (twice) | 1179 / 1180 ms | 1.000 | 1.000 | 1.000 |
+| Q4_K_S | 1166 ms | 0.975 | 0.912 | 0.950 |
+| IQ4_XS | 1201 ms | 0.912 | 0.475 | 0.537 |
+| Q4_0 | 1155 ms | 0.912 | 0.825 | 0.900 |
+
+None is 3% faster, so Q4_K_M stays.
+
+### Engine-port speed test (`torchbench.json`, PyTorch 2.15 + ROCm 7.15)
+
+| Shape | PyTorch | llama.cpp Vulkan |
+|---|---|---|
+| LLM GEMMs, FP16 | 9.4-17.9 TFLOP/s | q4_K ~16, q6_K ~11 |
+| Any GEMM, BF16 | ~5.7 | |
+| int8 GEMM | not available (hipBLASLt error) | |
+| Triton kernels | fail to compile for gfx1030 | |
+| Vision matmuls, FP16 | 17.3-19.2 | ~15.7, FFN down 9.6 |
+| Vision attention, FP16 | 5.7 as matmul+softmax, 1.8 as SDPA | 3.9 |
+
+FP16 weights for the 9B LLM are ~18 GB, so a PyTorch port can't fit it on this card, and without BF16, int8 or Triton it would be slower. The headroom is in llama.cpp's own vision kernels.
+
+### Live runs, llama-swap paused
+
+| Run | Setup | Real step (median, non-thought) | Game speed in play | Outcome |
+|---|---|---|---|---|
+| 141849 | baseline, old code (`--keep-llama-swap`) | 1.84 s | 1/10.5 | alive at end, one level-up |
+| 163554 | control: old code 3d0ec34, stock server, 150 steps | 1.97 s | ~1/11.8 (steps 121-149, timer +/-1 s) | entered play, clicking LB |
+| 164212 | batch: overlap, repeat auto, patched server | 1.47 s | ~1/8.8 (steps 150-190, mostly seq) | clicked LB, never moved, died at 0:13 |
+| 165341 | batch, second run | 1.44 s | ~1/7.5 in game 1 (clicking, seq); **~1/4.5 in game 2** (steps 296-329, all pipe, 26 of 33 moving) | died at 0:13 in game 1; game 2 alive at 0:15 when the run ended |
+
+In run 165341's game 2, the logged slots (56, 11.2 s) match the timer (12 +/- 1 s), so the time shim holds under overlap. Repeat auto fired on 25 of 330 steps.
+
+On the earlier action logs, 90% of actions were continuous and repeat auto would have fired on 26-30% of steps (rule replayed on runs 141849 and 143846).
+
+Play is weaker in all three afternoon runs than in the morning's. Lumine decided it had to hold the mouse to attack, in the control too, so that comes from Lumine, not the new loop. One run each, not enough to judge play.
+
+### Research notes (upstream cloned at `~/code/Lumine2`, 7132939)
+
+- **SASH.** Every thought clears the action frames by restoring a recurrent-state checkpoint taken after up to 15 thought rounds. A thought is forced after 119 frames without one. Sliding the window is only a fallback.
+- **Ideas for later, one line each:**
+  - Force a thought when our window fills.
+  - Keep more thought rounds.
+  - Add a checkpoint after the episodes, which is Phase 2's 1-token request.
+  - Use a GBNF action grammar.
+  - Pin threads to one CCD.
+- **Their server can't run on this card:** it needs NVIDIA or RDNA3, FP8 and 16 GB or more. The 7900 XTX number (865 ms) is from PR #10.
+- **Consecutive frames (run 141849):** menus change 0-8% of the 510 image tokens per step; moving play changes ~100% (the camera scrolls); 28 of 329 pairs are identical.
