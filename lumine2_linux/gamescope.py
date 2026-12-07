@@ -5,9 +5,11 @@ own log, and only if an Xwayland of this same gamescope serves it. The desktop's
 display can never qualify.
 """
 import json
+import mmap
 import os
 import re
 import signal
+import struct
 import subprocess
 import time
 from pathlib import Path
@@ -53,8 +55,18 @@ def _env(pid):
 
 
 class Gamescope:
-    def __init__(self, cmd, cwd, width, height, log_path, env=None):
+    def __init__(self, cmd, cwd, width, height, log_path, env=None, timeshim=None):
+        """`timeshim` is (shim .so path, offset file path): the game alone gets the shim
+        preloaded, and pause/resume keep the file's frozen-nanoseconds total current."""
         self.log_path = Path(log_path)
+        self.frozen_ns, self.paused_at, self._shm = 0, None, None
+        if timeshim:
+            so, offset_file = timeshim
+            Path(offset_file).write_bytes(struct.pack("<q", 0))
+            fd = os.open(offset_file, os.O_RDWR)
+            self._shm = mmap.mmap(fd, 8)
+            os.close(fd)
+            cmd = ["env", f"LD_PRELOAD={so}", f"LUMINE_TIMESHIM={offset_file}", *cmd]
         self.proc = subprocess.Popen(
             ["gamescope", "--backend", "headless", "-w", str(width), "-h", str(height),
              "-W", str(width), "-H", str(height), "--", *cmd],
@@ -126,6 +138,7 @@ class Gamescope:
         return pids
 
     def pause(self):
+        self.paused_at = time.monotonic_ns()
         for p in self.game_pids():
             try:
                 os.kill(p, signal.SIGSTOP)
@@ -134,6 +147,10 @@ class Gamescope:
         self.paused = True
 
     def resume(self):
+        if self.paused_at is not None and self._shm is not None:
+            self.frozen_ns += time.monotonic_ns() - self.paused_at
+            struct.pack_into("<q", self._shm, 0, self.frozen_ns)
+        self.paused_at = None
         for p in self.game_pids():
             try:
                 os.kill(p, signal.SIGCONT)

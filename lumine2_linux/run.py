@@ -24,7 +24,16 @@ from .model import LumineClient, build_system_prompt
 from .xtest import XInput
 
 ROOT = Path(__file__).resolve().parent.parent
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))) / "lumine2-linux"
 CHUNK_S = 0.2 / 6
+
+
+def build_timeshim():
+    src, so = ROOT / "shim" / "timeshim.c", ROOT / "build" / "timeshim.so"
+    if not so.exists() or so.stat().st_mtime < src.stat().st_mtime:
+        so.parent.mkdir(exist_ok=True)
+        subprocess.run(["gcc", "-shared", "-fPIC", "-O2", "-o", str(so), str(src), "-ldl"], check=True)
+    return so
 
 
 def parse_args(argv=None):
@@ -41,6 +50,8 @@ def parse_args(argv=None):
     p.add_argument("--max-steps", type=int, default=300)
     p.add_argument("--startup-wait", type=float, default=20.0, help="seconds to let the game boot before step 1")
     p.add_argument("--realtime", action="store_true", help="don't freeze the game between steps")
+    p.add_argument("--no-timeshim", action="store_true",
+                   help="don't hide frozen time from the game (it may then jump ahead on each resume)")
     p.add_argument("--server-url", default=None, help="use an already running llama-server")
     p.add_argument("--server-bin", default=os.path.expanduser("~/code/llama.cpp/build/bin/llama-server"))
     p.add_argument("--model", default=os.path.expanduser("~/models/lumine2/Lumine2-EN.i1-Q4_K_M.gguf"))
@@ -146,7 +157,8 @@ def main(argv=None):
     fw, fh = wh(a.frame_size)
     run_dir = Path(a.runs_dir) / time.strftime("%Y%m%d-%H%M%S")
     (run_dir / "frames").mkdir(parents=True)
-    stop = StopSwitch(Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "lumine2-linux.stop")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    stop = StopSwitch(CACHE / "stop")
     swap_paused = server = gs = cap = x = None
     log = open(run_dir / "steps.jsonl", "w")
     try:
@@ -162,7 +174,8 @@ def main(argv=None):
                               mode=a.mode, window=a.window,
                               top_p=0.95 if a.mode == "reasoning" else 0.99)
         env = dict(kv.split("=", 1) for kv in a.env)
-        gs = Gamescope(shlex.split(a.cmd), a.cwd, gw, gh, run_dir / "gamescope.log", env)
+        shim = None if (a.realtime or a.no_timeshim) else (build_timeshim(), CACHE / "frozen-ns")
+        gs = Gamescope(shlex.split(a.cmd), a.cwd, gw, gh, run_dir / "gamescope.log", env, shim)
         gs.wait_ready()
         if not a.no_mute:
             gs.mute_game_audio()

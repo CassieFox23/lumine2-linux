@@ -4,7 +4,7 @@ Run the Lumine 2 game agent on Linux with an AMD GPU, through llama.cpp and a hi
 
 [Lumine 2](https://github.com/LumineResearch/Lumine2) watches a game's screen and plays with keyboard and mouse. Its official client is Windows-only and its engine targets RTX 5090 and H100 cards. This client runs a Lumine 2 GGUF on `llama-server` (tested with the Vulkan build), runs the game inside a headless gamescope, reads frames from gamescope's PipeWire stream and sends input with XTest to that gamescope's own X display only.
 
-On a GPU too slow for the model's 200 ms step, step mode freezes the game while the model thinks and lets it run for one 200 ms action between frames, so the game plays in slow motion instead of the agent acting on stale frames. A game that steps its clock by wall time can jump ahead on each resume: Vampire Survivors advanced about 0.57 s of game time per step instead of 0.2 s.
+On a GPU too slow for the model's 200 ms step, step mode freezes the game while the model thinks and lets it run for one 200 ms action between frames, so the game plays in slow motion instead of the agent acting on stale frames. A game that steps its clock by wall time would jump ahead on each resume (Vampire Survivors advanced about 0.57 s of game time per step instead of 0.2 s), so a small preloaded shim (`shim/timeshim.c`, built with gcc on first use) subtracts the frozen time from the game's monotonic clocks.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ python3 -m lumine2_linux \
 
 `--game` names a prompt in `prompts/`. `--server-url` uses a llama-server that is already running; otherwise one is started with the `--server-bin`, `--model` and `--mmproj` paths. Each run is saved under `runs/` with every frame and a `steps.jsonl` of timings and actions.
 
-Stop a run with Ctrl+F12 on any keyboard, Ctrl+C, or by creating `$XDG_RUNTIME_DIR/lumine2-linux.stop`.
+Stop a run with Ctrl+F12 on any keyboard, Ctrl+C, or by creating `~/.cache/lumine2-linux/stop`.
 
 ## How it works
 
