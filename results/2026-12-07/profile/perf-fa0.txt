@@ -1,0 +1,547 @@
+== graph 0: total 129.6 ms
+  ADD: 87 x 1.658 us = 144.32 us
+  CONCAT: 24 x 9.058 us = 217.4 us
+  CONT: 16 x 3.965 us = 63.44 us
+  CPY: 96 x 6.849 us = 657.56 us
+  FILL: 48 x 8.272 us = 397.08 us
+  GATED_DELTA_NET: 24 x 24.645 us = 591.48 us
+  GET_ROWS: 50 x 10.356 us = 517.84 us
+  GLU: 32 x 2.86 us = 91.52 us
+  MUL: 32 x 3.157 us = 101.04 us
+  MUL_MAT_ADD MUL_MAT_VEC q6_K m=4096 n=1 k=12288: 1 x 125.08 us = 125.08 us (804.759 GFLOPS/s)
+  MUL_MAT_VEC f16 m=256 n=2 k=256 batch=16: 16 x 6172.16 us = 98754.5 us (0.678225 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=2 k=4096: 12 x 14.043 us = 168.52 us (1194.53 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=1 k=4096: 2 x 81.86 us = 163.72 us (1229.55 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=2 k=4096: 74 x 129.003 us = 9546.28 us (1560.43 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=12288: 16 x 121.92 us = 1950.72 us (1651.23 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=4096: 32 x 52.106 us = 1667.4 us (1287.77 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=2 k=4096: 24 x 124.895 us = 2997.48 us (8.39464 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=2 k=4096: 8 x 95.915 us = 767.32 us (1399.17 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=2 k=4096: 4 x 11.45 us = 45.8 us (1465.08 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=2 k=4096: 12 x 199.976 us = 2399.72 us (1006.63 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=248320 n=1 k=4096: 1 x 2302.08 us = 2302.08 us (883.544 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=2 k=12288: 15 x 226.178 us = 3392.68 us (890.086 GFLOPS/s)
+  RMS_NORM(128,16,2,1): 48 x 5.548 us = 266.32 us
+  RMS_NORM_MUL RMS_NORM(128,32,2,1): 24 x 8.33 us = 199.92 us
+  RMS_NORM_MUL RMS_NORM(256,16,2,1): 8 x 23.265 us = 186.12 us
+  RMS_NORM_MUL RMS_NORM(256,4,2,1): 8 x 6.935 us = 55.48 us
+  RMS_NORM_MUL RMS_NORM(4096,1,1,1): 2 x 1.22 us = 2.44 us
+  RMS_NORM_MUL RMS_NORM(4096,2,1,1): 63 x 12.212 us = 769.4 us
+  ROPE: 8 x 6.845 us = 54.76 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 2.875 us = 23 us
+  SCALE: 48 x 5.299 us = 254.36 us
+  SET_ROWS: 8 x 5.325 us = 42.6 us
+  SIGMOID: 32 x 2.173 us = 69.56 us
+  SILU: 24 x 2.966 us = 71.2 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 16.276 us = 390.64 us
+  SOFT_MAX: 8 x 5.165 us = 41.32 us
+  SSM_CONV_SILU SSM_CONV: 24 x 4.998 us = 119.96 us
+== graph 1: total 24.7 ms
+  ADD: 87 x 1.428 us = 124.24 us
+  CONCAT: 24 x 5.863 us = 140.72 us
+  CONT: 16 x 0.542 us = 8.68 us
+  CPY: 96 x 6.387 us = 613.2 us
+  FILL: 48 x 6.625 us = 318 us
+  GATED_DELTA_NET: 24 x 18.541 us = 445 us
+  GET_ROWS: 50 x 8.369 us = 418.48 us
+  GLU: 32 x 2.542 us = 81.36 us
+  MUL: 32 x 4.037 us = 129.2 us
+  MUL_MAT_ADD MUL_MAT_VEC q6_K m=4096 n=1 k=12288: 1 x 123.92 us = 123.92 us (812.292 GFLOPS/s)
+  MUL_MAT_VEC f16 m=256 n=2 k=256 batch=16: 16 x 57.042 us = 912.68 us (73.3858 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=2 k=4096: 12 x 13.193 us = 158.32 us (1271.49 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=1 k=4096: 2 x 81.32 us = 162.64 us (1237.72 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=2 k=4096: 74 x 107.521 us = 7956.6 us (1872.2 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=12288: 16 x 89.322 us = 1429.16 us (2253.84 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=4096: 32 x 40.85 us = 1307.2 us (1642.61 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=2 k=4096: 24 x 7.843 us = 188.24 us (133.674 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=2 k=4096: 8 x 78.81 us = 630.48 us (1702.85 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=2 k=4096: 4 x 11.38 us = 45.52 us (1474.09 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=2 k=4096: 12 x 184.176 us = 2210.12 us (1092.98 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=248320 n=1 k=4096: 1 x 2298.28 us = 2298.28 us (885.005 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=2 k=12288: 15 x 222.274 us = 3334.12 us (905.719 GFLOPS/s)
+  RMS_NORM(128,16,2,1): 48 x 3.685 us = 176.92 us
+  RMS_NORM_MUL RMS_NORM(128,32,2,1): 24 x 9.085 us = 218.04 us
+  RMS_NORM_MUL RMS_NORM(256,16,2,1): 8 x 2.925 us = 23.4 us
+  RMS_NORM_MUL RMS_NORM(256,4,2,1): 8 x 5.65 us = 45.2 us
+  RMS_NORM_MUL RMS_NORM(4096,1,1,1): 2 x 1.18 us = 2.36 us
+  RMS_NORM_MUL RMS_NORM(4096,2,1,1): 63 x 9.506 us = 598.92 us
+  ROPE: 8 x 5.815 us = 46.52 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 1.905 us = 15.24 us
+  SCALE: 48 x 4.49 us = 215.56 us
+  SET_ROWS: 8 x 3.63 us = 29.04 us
+  SIGMOID: 32 x 1.943 us = 62.2 us
+  SILU: 24 x 2.448 us = 58.76 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 3.365 us = 80.76 us
+  SOFT_MAX: 8 x 3.725 us = 29.8 us
+  SSM_CONV_SILU SSM_CONV: 24 x 4.136 us = 99.28 us
+== graph 2: total 26.2 ms
+  ADD: 86 x 1.658 us = 142.64 us
+  CONCAT: 24 x 5.555 us = 133.32 us
+  CONT: 16 x 0.417 us = 6.68 us
+  CPY: 96 x 5.52 us = 530 us
+  FILL: 48 x 7.398 us = 355.12 us
+  GATED_DELTA_NET: 24 x 19.648 us = 471.56 us
+  GET_ROWS: 48 x 8.414 us = 403.88 us
+  GLU: 31 x 3.654 us = 113.28 us
+  MUL: 32 x 2.095 us = 67.04 us
+  MUL_MAT_VEC f16 m=256 n=4 k=256 batch=16: 16 x 42.932 us = 686.92 us (195.009 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=4 k=4096: 12 x 14.23 us = 170.76 us (2357.72 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=4 k=4096: 74 x 132.485 us = 9803.92 us (3038.86 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=12288: 16 x 129.5 us = 2072 us (3109.16 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=4096: 32 x 50.875 us = 1628 us (2637.86 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=4 k=4096: 24 x 9.236 us = 221.68 us (227.019 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=4 k=4096: 8 x 71.345 us = 570.76 us (3762.04 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=4 k=4096: 4 x 18.88 us = 75.52 us (1777.03 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=4 k=4096: 12 x 281.833 us = 3382 us (1428.52 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=4 k=12288: 15 x 261.594 us = 3923.92 us (1539.16 GFLOPS/s)
+  RMS_NORM(128,16,4,1): 48 x 3.678 us = 176.56 us
+  RMS_NORM_MUL RMS_NORM(128,32,4,1): 24 x 7.835 us = 188.04 us
+  RMS_NORM_MUL RMS_NORM(256,16,4,1): 8 x 0.99 us = 7.92 us
+  RMS_NORM_MUL RMS_NORM(256,4,4,1): 8 x 5.235 us = 41.88 us
+  RMS_NORM_MUL RMS_NORM(4096,4,1,1): 63 x 7.227 us = 455.36 us
+  ROPE: 8 x 7.08 us = 56.64 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 0.905 us = 7.24 us
+  SCALE: 48 x 3.999 us = 191.96 us
+  SET_ROWS: 8 x 2.16 us = 17.28 us
+  SIGMOID: 32 x 1.69 us = 54.08 us
+  SILU: 24 x 2.841 us = 68.2 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 3.03 us = 72.72 us
+  SOFT_MAX: 8 x 3.345 us = 26.76 us
+  SSM_CONV_SILU SSM_CONV: 24 x 3.85 us = 92.4 us
+== graph 3: total 465.2 ms
+  ADD: 222 x 131.957 us = 29294.6 us
+  CONT: 61 x 52.118 us = 3179.24 us
+  GELU: 28 x 196.68 us = 5507.04 us
+  IM2COL: 2 x 23.52 us = 47.04 us
+  MUL: 55 x 90.957 us = 5002.64 us
+  MUL_MAT f16 m=1152 n=2040 k=1152: 27 x 375.998 us = 10152 us (14394.3 GFLOPS/s)
+  MUL_MAT f16 m=1152 n=2040 k=4304: 27 x 2144.55 us = 57903 us (9431.86 GFLOPS/s)
+  MUL_MAT f16 m=2040 n=1152 k=768: 2 x 304.76 us = 609.52 us (11836.8 GFLOPS/s)
+  MUL_MAT f16 m=3456 n=2040 k=1152: 27 x 1052.74 us = 28423.9 us (15423.3 GFLOPS/s)
+  MUL_MAT f16 m=4096 n=510 k=4608: 1 x 1329.8 us = 1329.8 us (14475.7 GFLOPS/s)
+  MUL_MAT f16 m=4304 n=2040 k=1152: 27 x 1295.37 us = 34975 us (15610 GFLOPS/s)
+  MUL_MAT f16 m=4608 n=510 k=4608: 1 x 1540.92 us = 1540.92 us (14053.9 GFLOPS/s)
+  MUL_MAT f32 m=2040 n=2040 k=72 batch=16: 27 x 6904.76 us = 186429 us (1379.01 GFLOPS/s)
+  MUL_MAT f32 m=72 n=2040 k=2040 batch=16: 27 x 2016.45 us = 54444.1 us (4753.89 GFLOPS/s)
+  NORM: 55 x 52.586 us = 2892.28 us
+  ROPE: 54 x 106.154 us = 5732.32 us
+  SOFT_MAX: 27 x 1380.63 us = 37277.1 us
+  UPSCALE: 1 x 471.8 us = 471.8 us
+== graph 4: total 551.4 ms
+  ADD: 86 x 37.268 us = 3205.08 us
+  CONCAT: 24 x 66.008 us = 1584.2 us
+  CONT: 16 x 53.055 us = 848.88 us
+  CPY: 48 x 3.166 us = 152 us
+  GATED_DELTA_NET: 24 x 454.411 us = 10905.9 us
+  GLU: 31 x 137.392 us = 4259.16 us
+  MUL: 32 x 57.787 us = 1849.2 us
+  MUL_MAT f16 m=256 n=510 k=768 batch=16: 8 x 305.41 us = 2443.28 us (10499.2 GFLOPS/s)
+  MUL_MAT f16 m=768 n=510 k=256 batch=16: 8 x 3302.51 us = 26420.1 us (969.679 GFLOPS/s)
+  MUL_MAT q4_K m=1024 n=510 k=4096: 12 x 112.596 us = 1351.16 us (37991.1 GFLOPS/s)
+  MUL_MAT q4_K m=12288 n=510 k=4096: 74 x 3225.45 us = 238683 us (15914.7 GFLOPS/s)
+  MUL_MAT q4_K m=4096 n=510 k=12288: 16 x 3393.7 us = 54299.3 us (15126.9 GFLOPS/s)
+  MUL_MAT q4_K m=4096 n=510 k=4096: 32 x 1174.42 us = 37581.3 us (14569.5 GFLOPS/s)
+  MUL_MAT q4_K m=64 n=510 k=4096: 24 x 85.217 us = 2045.21 us (3137.33 GFLOPS/s)
+  MUL_MAT q4_K m=8192 n=510 k=4096: 8 x 2321.18 us = 18569.4 us (14743.1 GFLOPS/s)
+  MUL_MAT q6_K m=1024 n=510 k=4096: 4 x 821.96 us = 3287.84 us (5204.23 GFLOPS/s)
+  MUL_MAT q6_K m=12288 n=510 k=4096: 12 x 4891.54 us = 58698.5 us (10494 GFLOPS/s)
+  MUL_MAT q6_K m=4096 n=510 k=12288: 15 x 4652.57 us = 69788.6 us (11033.9 GFLOPS/s)
+  RMS_NORM(128,16,510,1): 48 x 17.131 us = 822.32 us
+  RMS_NORM_MUL RMS_NORM(128,32,510,1): 24 x 46.155 us = 1107.72 us
+  RMS_NORM_MUL RMS_NORM(256,16,510,1): 8 x 53.79 us = 430.32 us
+  RMS_NORM_MUL RMS_NORM(256,4,510,1): 8 x 13.185 us = 105.48 us
+  RMS_NORM_MUL RMS_NORM(4096,510,1,1): 63 x 30.498 us = 1921.4 us
+  ROPE: 8 x 40.54 us = 324.32 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 12.59 us = 100.72 us
+  SCALE: 48 x 26.787 us = 1285.8 us
+  SET_ROWS: 8 x 219.635 us = 1757.08 us
+  SIGMOID: 32 x 15.822 us = 506.32 us
+  SILU: 24 x 52.151 us = 1251.64 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 1.015 us = 24.36 us
+  SOFT_MAX: 8 x 88.01 us = 704.08 us
+  SSM_CONV_SILU SSM_CONV: 24 x 213.323 us = 5119.76 us
+== graph 5: total 16.0 ms
+  ADD: 86 x 2.021 us = 173.88 us
+  CONCAT: 24 x 4.693 us = 112.64 us
+  CONT: 16 x 0.28 us = 4.48 us
+  CPY: 48 x 3.603 us = 172.96 us
+  GATED_DELTA_NET: 24 x 11.903 us = 285.68 us
+  GLU: 31 x 2.491 us = 77.24 us
+  MUL: 32 x 1.182 us = 37.84 us
+  MUL_MAT_VEC f16 m=256 n=2 k=768 batch=16: 8 x 83.955 us = 671.64 us (149.779 GFLOPS/s)
+  MUL_MAT_VEC f16 m=768 n=2 k=256 batch=16: 8 x 60.595 us = 484.76 us (207.25 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=2 k=4096: 12 x 11.246 us = 134.96 us (1491.57 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=2 k=4096: 74 x 82.041 us = 6071.04 us (2453.67 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=12288: 16 x 85.06 us = 1360.96 us (2366.78 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=4096: 32 x 31.857 us = 1019.44 us (2106.28 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=2 k=4096: 24 x 6.008 us = 144.2 us (174.499 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=2 k=4096: 8 x 63.39 us = 507.12 us (2117.07 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=2 k=4096: 4 x 0.88 us = 3.52 us (19062.7 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=2 k=4096: 12 x 124.176 us = 1490.12 us (1621.09 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=2 k=12288: 15 x 147.432 us = 2211.48 us (1365.5 GFLOPS/s)
+  RMS_NORM(128,16,2,1): 48 x 1.644 us = 78.92 us
+  RMS_NORM_MUL RMS_NORM(128,32,2,1): 24 x 5.071 us = 121.72 us
+  RMS_NORM_MUL RMS_NORM(256,16,2,1): 8 x 1.585 us = 12.68 us
+  RMS_NORM_MUL RMS_NORM(256,4,2,1): 8 x 4.43 us = 35.44 us
+  RMS_NORM_MUL RMS_NORM(4096,2,1,1): 63 x 4.938 us = 311.12 us
+  ROPE: 8 x 3.21 us = 25.68 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 0.88 us = 7.04 us
+  SCALE: 48 x 2.794 us = 134.12 us
+  SET_ROWS: 8 x 2.895 us = 23.16 us
+  SIGMOID: 32 x 1.346 us = 43.08 us
+  SILU: 24 x 4.525 us = 108.6 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 1.955 us = 46.92 us
+  SOFT_MAX: 8 x 0.585 us = 4.68 us
+  SSM_CONV_SILU SSM_CONV: 24 x 3.533 us = 84.8 us
+== graph 6: total 23.1 ms
+  ADD: 87 x 1.099 us = 95.68 us
+  CONCAT: 24 x 4.705 us = 112.92 us
+  CONT: 16 x 0.36 us = 5.76 us
+  CPY: 48 x 4.415 us = 211.96 us
+  GATED_DELTA_NET: 24 x 18.336 us = 440.08 us
+  GET_ROWS: 2 x 1.6 us = 3.2 us
+  GLU: 32 x 2.863 us = 91.64 us
+  MUL: 32 x 1.138 us = 36.44 us
+  MUL_MAT_ADD MUL_MAT_VEC q6_K m=4096 n=1 k=12288: 1 x 165.8 us = 165.8 us (607.112 GFLOPS/s)
+  MUL_MAT_VEC f16 m=256 n=4 k=768 batch=16: 8 x 97.165 us = 777.32 us (258.832 GFLOPS/s)
+  MUL_MAT_VEC f16 m=768 n=4 k=256 batch=16: 8 x 63.86 us = 510.88 us (393.308 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=4 k=4096: 12 x 13.95 us = 167.4 us (2405.04 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=1 k=4096: 2 x 81 us = 162 us (1242.61 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=4 k=4096: 74 x 106.924 us = 7912.4 us (3765.32 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=12288: 16 x 121.945 us = 1951.12 us (3301.79 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=4096: 32 x 38.62 us = 1235.84 us (3474.92 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=4 k=4096: 24 x 4.638 us = 111.32 us (452.08 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=4 k=4096: 8 x 69.245 us = 553.96 us (3876.13 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=4 k=4096: 4 x 18.88 us = 75.52 us (1777.03 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=4 k=4096: 12 x 174.306 us = 2091.68 us (2309.75 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=248320 n=1 k=4096: 1 x 2300.8 us = 2300.8 us (884.036 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=4 k=12288: 15 x 186.36 us = 2795.4 us (2160.53 GFLOPS/s)
+  RMS_NORM(128,16,4,1): 48 x 2.222 us = 106.68 us
+  RMS_NORM_MUL RMS_NORM(128,32,4,1): 24 x 6.606 us = 158.56 us
+  RMS_NORM_MUL RMS_NORM(256,16,4,1): 8 x 0.84 us = 6.72 us
+  RMS_NORM_MUL RMS_NORM(256,4,4,1): 8 x 5.14 us = 41.12 us
+  RMS_NORM_MUL RMS_NORM(4096,1,1,1): 2 x 1.16 us = 2.32 us
+  RMS_NORM_MUL RMS_NORM(4096,4,1,1): 63 x 6.64 us = 418.36 us
+  ROPE: 8 x 7.255 us = 58.04 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 0.855 us = 6.84 us
+  SCALE: 48 x 3.45 us = 165.6 us
+  SET_ROWS: 8 x 2.14 us = 17.12 us
+  SIGMOID: 32 x 1.765 us = 56.48 us
+  SILU: 24 x 1.415 us = 33.96 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 1.881 us = 45.16 us
+  SOFT_MAX: 8 x 6.105 us = 48.84 us
+  SSM_CONV_SILU SSM_CONV: 24 x 4.675 us = 112.2 us
+== graph 7: total 26.9 ms
+  ADD: 86 x 1.097 us = 94.4 us
+  CONCAT: 24 x 5.49 us = 131.76 us
+  CONT: 16 x 0.53 us = 8.48 us
+  CPY: 96 x 6.103 us = 585.96 us
+  FILL: 48 x 6.794 us = 326.12 us
+  GATED_DELTA_NET: 24 x 19.733 us = 473.6 us
+  GET_ROWS: 48 x 8.316 us = 399.2 us
+  GLU: 31 x 3.851 us = 119.4 us
+  MUL: 32 x 4.206 us = 134.6 us
+  MUL_MAT_VEC f16 m=256 n=4 k=256 batch=16: 16 x 56.795 us = 908.72 us (147.411 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=4 k=4096: 12 x 15.883 us = 190.6 us (2112.3 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=4 k=4096: 74 x 131.064 us = 9698.8 us (3071.79 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=12288: 16 x 125.88 us = 2014.08 us (3198.58 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=4096: 32 x 52.336 us = 1674.76 us (2564.21 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=4 k=4096: 24 x 9.676 us = 232.24 us (216.696 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=4 k=4096: 8 x 95.895 us = 767.16 us (2798.92 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=4 k=4096: 4 x 28.03 us = 112.12 us (1196.94 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=4 k=4096: 12 x 265.506 us = 3186.08 us (1516.36 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=4 k=12288: 15 x 285.981 us = 4289.72 us (1407.91 GFLOPS/s)
+  RMS_NORM(128,16,4,1): 48 x 3.601 us = 172.88 us
+  RMS_NORM_MUL RMS_NORM(128,32,4,1): 24 x 9.25 us = 222 us
+  RMS_NORM_MUL RMS_NORM(256,16,4,1): 8 x 2.805 us = 22.44 us
+  RMS_NORM_MUL RMS_NORM(256,4,4,1): 8 x 5.61 us = 44.88 us
+  RMS_NORM_MUL RMS_NORM(4096,4,1,1): 63 x 7.539 us = 475 us
+  ROPE: 8 x 6.34 us = 50.72 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 1.93 us = 15.44 us
+  SCALE: 48 x 3.918 us = 188.08 us
+  SET_ROWS: 8 x 4.655 us = 37.24 us
+  SIGMOID: 32 x 1.746 us = 55.88 us
+  SILU: 24 x 3.075 us = 73.8 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 3.295 us = 79.08 us
+  SOFT_MAX: 8 x 4.49 us = 35.92 us
+  SSM_CONV_SILU SSM_CONV: 24 x 3.82 us = 91.68 us
+== graph 8: total 329.0 ms
+  ADD: 222 x 130.915 us = 29063.2 us
+  CONT: 61 x 51.062 us = 3114.84 us
+  GELU: 28 x 196.044 us = 5489.24 us
+  IM2COL: 2 x 21.36 us = 42.72 us
+  MUL: 55 x 90.482 us = 4976.56 us
+  MUL_MAT f16 m=1152 n=2040 k=1152: 27 x 372.945 us = 10069.5 us (14512.1 GFLOPS/s)
+  MUL_MAT f16 m=1152 n=2040 k=4304: 27 x 2141.11 us = 57809.9 us (9447.05 GFLOPS/s)
+  MUL_MAT f16 m=2040 n=1152 k=768: 2 x 268.62 us = 537.24 us (13429.3 GFLOPS/s)
+  MUL_MAT f16 m=3456 n=2040 k=1152: 27 x 1043.52 us = 28175 us (15559.6 GFLOPS/s)
+  MUL_MAT f16 m=4096 n=510 k=4608: 1 x 1324.72 us = 1324.72 us (14531.2 GFLOPS/s)
+  MUL_MAT f16 m=4304 n=2040 k=1152: 27 x 1291.27 us = 34864.3 us (15659.6 GFLOPS/s)
+  MUL_MAT f16 m=4608 n=510 k=4608: 1 x 1529.44 us = 1529.44 us (14159.4 GFLOPS/s)
+  MUL_MAT f32 m=2040 n=2040 k=72 batch=16: 27 x 1913.81 us = 51672.8 us (4975.29 GFLOPS/s)
+  MUL_MAT f32 m=72 n=2040 k=2040 batch=16: 27 x 2007.46 us = 54201.3 us (4775.19 GFLOPS/s)
+  NORM: 55 x 51.584 us = 2837.12 us
+  ROPE: 54 x 104.363 us = 5635.64 us
+  SOFT_MAX: 27 x 1380.81 us = 37281.9 us
+  UPSCALE: 1 x 410.88 us = 410.88 us
+== graph 9: total 516.6 ms
+  ADD: 86 x 38.006 us = 3268.52 us
+  CONCAT: 24 x 66.721 us = 1601.32 us
+  CONT: 16 x 48.072 us = 769.16 us
+  CPY: 48 x 2.925 us = 140.44 us
+  GATED_DELTA_NET: 24 x 452.353 us = 10856.5 us
+  GLU: 31 x 136.252 us = 4223.84 us
+  MUL: 32 x 56.093 us = 1795 us
+  MUL_MAT f16 m=256 n=510 k=768 batch=16: 8 x 280.79 us = 2246.32 us (11419.8 GFLOPS/s)
+  MUL_MAT f16 m=768 n=510 k=256 batch=16: 8 x 361.47 us = 2891.76 us (8859.31 GFLOPS/s)
+  MUL_MAT q4_K m=1024 n=510 k=4096: 12 x 114.966 us = 1379.6 us (37207.9 GFLOPS/s)
+  MUL_MAT q4_K m=12288 n=510 k=4096: 74 x 3186.43 us = 235796 us (16109.5 GFLOPS/s)
+  MUL_MAT q4_K m=4096 n=510 k=12288: 16 x 3445.88 us = 55134 us (14897.9 GFLOPS/s)
+  MUL_MAT q4_K m=4096 n=510 k=4096: 32 x 1135.52 us = 36336.6 us (15068.6 GFLOPS/s)
+  MUL_MAT q4_K m=64 n=510 k=4096: 24 x 60.37 us = 1448.88 us (4428.59 GFLOPS/s)
+  MUL_MAT q4_K m=8192 n=510 k=4096: 8 x 2353.37 us = 18827 us (14541.4 GFLOPS/s)
+  MUL_MAT q6_K m=1024 n=510 k=4096: 4 x 830.86 us = 3323.44 us (5148.48 GFLOPS/s)
+  MUL_MAT q6_K m=12288 n=510 k=4096: 12 x 4369.47 us = 52433.7 us (11747.9 GFLOPS/s)
+  MUL_MAT q6_K m=4096 n=510 k=12288: 15 x 4589.36 us = 68840.5 us (11185.9 GFLOPS/s)
+  RMS_NORM(128,16,510,1): 48 x 16.758 us = 804.4 us
+  RMS_NORM_MUL RMS_NORM(128,32,510,1): 24 x 46.045 us = 1105.08 us
+  RMS_NORM_MUL RMS_NORM(256,16,510,1): 8 x 53.59 us = 428.72 us
+  RMS_NORM_MUL RMS_NORM(256,4,510,1): 8 x 13.49 us = 107.92 us
+  RMS_NORM_MUL RMS_NORM(4096,510,1,1): 63 x 30.239 us = 1905.08 us
+  ROPE: 8 x 40.66 us = 325.28 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 12.55 us = 100.4 us
+  SCALE: 48 x 26.477 us = 1270.92 us
+  SET_ROWS: 8 x 218.69 us = 1749.52 us
+  SIGMOID: 32 x 14.63 us = 468.16 us
+  SILU: 24 x 51.758 us = 1242.2 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 0.991 us = 23.8 us
+  SOFT_MAX: 8 x 87.22 us = 697.76 us
+  SSM_CONV_SILU SSM_CONV: 24 x 211.691 us = 5080.6 us
+== graph 10: total 15.9 ms
+  ADD: 86 x 1.666 us = 143.32 us
+  CONCAT: 24 x 4.686 us = 112.48 us
+  CONT: 16 x 0.295 us = 4.72 us
+  CPY: 48 x 3.705 us = 177.84 us
+  GATED_DELTA_NET: 24 x 12.588 us = 302.12 us
+  GLU: 31 x 2.491 us = 77.24 us
+  MUL: 32 x 1.19 us = 38.08 us
+  MUL_MAT_VEC f16 m=256 n=2 k=768 batch=16: 8 x 84.28 us = 674.24 us (149.202 GFLOPS/s)
+  MUL_MAT_VEC f16 m=768 n=2 k=256 batch=16: 8 x 59.88 us = 479.04 us (209.725 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=2 k=4096: 12 x 10.79 us = 129.48 us (1554.7 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=2 k=4096: 74 x 81.814 us = 6054.24 us (2460.48 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=12288: 16 x 85.042 us = 1360.68 us (2367.27 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=4096: 32 x 31.71 us = 1014.72 us (2116.07 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=2 k=4096: 24 x 6.05 us = 145.2 us (173.297 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=2 k=4096: 8 x 63.5 us = 508 us (2113.41 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=2 k=4096: 4 x 0.9 us = 3.6 us (18639.1 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=2 k=4096: 12 x 124.086 us = 1489.04 us (1622.27 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=2 k=12288: 15 x 145.114 us = 2176.72 us (1387.31 GFLOPS/s)
+  RMS_NORM(128,16,2,1): 48 x 1.615 us = 77.52 us
+  RMS_NORM_MUL RMS_NORM(128,32,2,1): 24 x 5.19 us = 124.56 us
+  RMS_NORM_MUL RMS_NORM(256,16,2,1): 8 x 1.115 us = 8.92 us
+  RMS_NORM_MUL RMS_NORM(256,4,2,1): 8 x 4.495 us = 35.96 us
+  RMS_NORM_MUL RMS_NORM(4096,2,1,1): 63 x 5.368 us = 338.2 us
+  ROPE: 8 x 4.42 us = 35.36 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 0.885 us = 7.08 us
+  SCALE: 48 x 2.815 us = 135.16 us
+  SET_ROWS: 8 x 2.175 us = 17.4 us
+  SIGMOID: 32 x 1.375 us = 44 us
+  SILU: 24 x 3.936 us = 94.48 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 2.048 us = 49.16 us
+  SOFT_MAX: 8 x 0.615 us = 4.92 us
+  SSM_CONV_SILU SSM_CONV: 24 x 3.566 us = 85.6 us
+== graph 11: total 21.3 ms
+  ADD: 87 x 1.068 us = 92.96 us
+  CONCAT: 24 x 4.133 us = 99.2 us
+  CONT: 16 x 0.3 us = 4.8 us
+  CPY: 48 x 4.289 us = 205.88 us
+  GATED_DELTA_NET: 24 x 16.343 us = 392.24 us
+  GET_ROWS: 2 x 1.48 us = 2.96 us
+  GLU: 32 x 2.611 us = 83.56 us
+  MUL: 32 x 0.86 us = 27.52 us
+  MUL_MAT_ADD MUL_MAT_VEC q6_K m=4096 n=1 k=12288: 1 x 162.32 us = 162.32 us (620.128 GFLOPS/s)
+  MUL_MAT_VEC f16 m=256 n=4 k=768 batch=16: 8 x 88.6 us = 708.8 us (283.854 GFLOPS/s)
+  MUL_MAT_VEC f16 m=768 n=4 k=256 batch=16: 8 x 57.94 us = 463.52 us (433.495 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=4 k=4096: 12 x 12.683 us = 152.2 us (2645.23 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=1 k=4096: 2 x 80.72 us = 161.44 us (1246.92 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=4 k=4096: 74 x 97.155 us = 7189.48 us (4143.93 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=12288: 16 x 111.775 us = 1788.4 us (3602.21 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=4096: 32 x 35.775 us = 1144.8 us (3751.26 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=4 k=4096: 24 x 4.115 us = 98.76 us (509.574 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=4 k=4096: 8 x 64.155 us = 513.24 us (4183.66 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=4 k=4096: 4 x 17.75 us = 71 us (1890.16 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=4 k=4096: 12 x 161.22 us = 1934.64 us (2497.23 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=248320 n=1 k=4096: 1 x 2296.72 us = 2296.72 us (885.606 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=4 k=12288: 15 x 169.114 us = 2536.72 us (2380.85 GFLOPS/s)
+  RMS_NORM(128,16,4,1): 48 x 2.077 us = 99.72 us
+  RMS_NORM_MUL RMS_NORM(128,32,4,1): 24 x 6.128 us = 147.08 us
+  RMS_NORM_MUL RMS_NORM(256,16,4,1): 8 x 0.82 us = 6.56 us
+  RMS_NORM_MUL RMS_NORM(256,4,4,1): 8 x 4.565 us = 36.52 us
+  RMS_NORM_MUL RMS_NORM(4096,1,1,1): 2 x 1.12 us = 2.24 us
+  RMS_NORM_MUL RMS_NORM(4096,4,1,1): 63 x 6.426 us = 404.84 us
+  ROPE: 8 x 5.745 us = 45.96 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 0.755 us = 6.04 us
+  SCALE: 48 x 3.172 us = 152.28 us
+  SET_ROWS: 8 x 2.005 us = 16.04 us
+  SIGMOID: 32 x 1.467 us = 46.96 us
+  SILU: 24 x 1.985 us = 47.64 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 1.716 us = 41.2 us
+  SOFT_MAX: 8 x 6.265 us = 50.12 us
+  SSM_CONV_SILU SSM_CONV: 24 x 4.236 us = 101.68 us
+== graph 12: total 26.7 ms
+  ADD: 86 x 1.224 us = 105.28 us
+  CONCAT: 24 x 5.471 us = 131.32 us
+  CONT: 16 x 0.522 us = 8.36 us
+  CPY: 96 x 5.982 us = 574.32 us
+  FILL: 48 x 6.486 us = 311.36 us
+  GATED_DELTA_NET: 24 x 20.735 us = 497.64 us
+  GET_ROWS: 48 x 8.355 us = 401.08 us
+  GLU: 31 x 3.917 us = 121.44 us
+  MUL: 32 x 4.265 us = 136.48 us
+  MUL_MAT_VEC f16 m=256 n=4 k=256 batch=16: 16 x 56.72 us = 907.52 us (147.606 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=4 k=4096: 12 x 15.61 us = 187.32 us (2149.28 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=4 k=4096: 74 x 130.497 us = 9656.84 us (3085.14 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=12288: 16 x 122.762 us = 1964.2 us (3279.8 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=4096: 32 x 54.4 us = 1740.8 us (2466.94 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=4 k=4096: 24 x 9.29 us = 222.96 us (225.715 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=4 k=4096: 8 x 95.955 us = 767.64 us (2797.17 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=4 k=4096: 4 x 27.94 us = 111.76 us (1200.8 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=4 k=4096: 12 x 263.383 us = 3160.6 us (1528.59 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=4 k=12288: 15 x 275.408 us = 4131.12 us (1461.96 GFLOPS/s)
+  RMS_NORM(128,16,4,1): 48 x 3.537 us = 169.8 us
+  RMS_NORM_MUL RMS_NORM(128,32,4,1): 24 x 9.026 us = 216.64 us
+  RMS_NORM_MUL RMS_NORM(256,16,4,1): 8 x 2.53 us = 20.24 us
+  RMS_NORM_MUL RMS_NORM(256,4,4,1): 8 x 5.585 us = 44.68 us
+  RMS_NORM_MUL RMS_NORM(4096,4,1,1): 63 x 8.599 us = 541.76 us
+  ROPE: 8 x 6.085 us = 48.68 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 1.855 us = 14.84 us
+  SCALE: 48 x 3.904 us = 187.4 us
+  SET_ROWS: 8 x 5.015 us = 40.12 us
+  SIGMOID: 32 x 1.945 us = 62.24 us
+  SILU: 24 x 2.186 us = 52.48 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 2.875 us = 69 us
+  SOFT_MAX: 8 x 4.94 us = 39.52 us
+  SSM_CONV_SILU SSM_CONV: 24 x 3.875 us = 93 us
+== graph 13: total 329.5 ms
+  ADD: 222 x 131.261 us = 29140 us
+  CONT: 61 x 50.921 us = 3106.2 us
+  GELU: 28 x 196.784 us = 5509.96 us
+  IM2COL: 2 x 21.08 us = 42.16 us
+  MUL: 55 x 90.789 us = 4993.44 us
+  MUL_MAT f16 m=1152 n=2040 k=1152: 27 x 374.521 us = 10112.1 us (14451.1 GFLOPS/s)
+  MUL_MAT f16 m=1152 n=2040 k=4304: 27 x 2145.91 us = 57939.6 us (9425.89 GFLOPS/s)
+  MUL_MAT f16 m=2040 n=1152 k=768: 2 x 264.82 us = 529.64 us (13622 GFLOPS/s)
+  MUL_MAT f16 m=3456 n=2040 k=1152: 27 x 1046.69 us = 28260.6 us (15512.5 GFLOPS/s)
+  MUL_MAT f16 m=4096 n=510 k=4608: 1 x 1334.48 us = 1334.48 us (14424.9 GFLOPS/s)
+  MUL_MAT f16 m=4304 n=2040 k=1152: 27 x 1293.25 us = 34917.7 us (15635.6 GFLOPS/s)
+  MUL_MAT f16 m=4608 n=510 k=4608: 1 x 1529.48 us = 1529.48 us (14159.1 GFLOPS/s)
+  MUL_MAT f32 m=2040 n=2040 k=72 batch=16: 27 x 1919.51 us = 51826.6 us (4960.52 GFLOPS/s)
+  MUL_MAT f32 m=72 n=2040 k=2040 batch=16: 27 x 2004.41 us = 54119 us (4782.45 GFLOPS/s)
+  NORM: 55 x 51.484 us = 2831.64 us
+  ROPE: 54 x 103.66 us = 5597.68 us
+  SOFT_MAX: 27 x 1381.65 us = 37304.6 us
+  UPSCALE: 1 x 408.2 us = 408.2 us
+== graph 14: total 516.9 ms
+  ADD: 86 x 37.884 us = 3258.08 us
+  CONCAT: 24 x 66.888 us = 1605.32 us
+  CONT: 16 x 47.747 us = 763.96 us
+  CPY: 48 x 3.015 us = 144.76 us
+  GATED_DELTA_NET: 24 x 451.915 us = 10846 us
+  GLU: 31 x 136.169 us = 4221.24 us
+  MUL: 32 x 56.286 us = 1801.16 us
+  MUL_MAT f16 m=256 n=510 k=768 batch=16: 8 x 278.495 us = 2227.96 us (11513.9 GFLOPS/s)
+  MUL_MAT f16 m=768 n=510 k=256 batch=16: 8 x 360.535 us = 2884.28 us (8882.29 GFLOPS/s)
+  MUL_MAT q4_K m=1024 n=510 k=4096: 12 x 114.556 us = 1374.68 us (37341.1 GFLOPS/s)
+  MUL_MAT q4_K m=12288 n=510 k=4096: 74 x 3189.76 us = 236043 us (16092.7 GFLOPS/s)
+  MUL_MAT q4_K m=4096 n=510 k=12288: 16 x 3443.07 us = 55089.2 us (14910 GFLOPS/s)
+  MUL_MAT q4_K m=4096 n=510 k=4096: 32 x 1134.38 us = 36300 us (15083.8 GFLOPS/s)
+  MUL_MAT q4_K m=64 n=510 k=4096: 24 x 60.245 us = 1445.88 us (4437.78 GFLOPS/s)
+  MUL_MAT q4_K m=8192 n=510 k=4096: 8 x 2355.3 us = 18842.4 us (14529.5 GFLOPS/s)
+  MUL_MAT q6_K m=1024 n=510 k=4096: 4 x 829.84 us = 3319.36 us (5154.81 GFLOPS/s)
+  MUL_MAT q6_K m=12288 n=510 k=4096: 12 x 4370.49 us = 52445.8 us (11745.1 GFLOPS/s)
+  MUL_MAT q6_K m=4096 n=510 k=12288: 15 x 4591.59 us = 68873.8 us (11180.5 GFLOPS/s)
+  RMS_NORM(128,16,510,1): 48 x 16.956 us = 813.92 us
+  RMS_NORM_MUL RMS_NORM(128,32,510,1): 24 x 45.843 us = 1100.24 us
+  RMS_NORM_MUL RMS_NORM(256,16,510,1): 8 x 53.855 us = 430.84 us
+  RMS_NORM_MUL RMS_NORM(256,4,510,1): 8 x 13.49 us = 107.92 us
+  RMS_NORM_MUL RMS_NORM(4096,510,1,1): 63 x 30.149 us = 1899.44 us
+  ROPE: 8 x 40.63 us = 325.04 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 12.535 us = 100.28 us
+  SCALE: 48 x 26.473 us = 1270.72 us
+  SET_ROWS: 8 x 226.215 us = 1809.72 us
+  SIGMOID: 32 x 14.542 us = 465.36 us
+  SILU: 24 x 52.136 us = 1251.28 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 1.076 us = 25.84 us
+  SOFT_MAX: 8 x 85.94 us = 687.52 us
+  SSM_CONV_SILU SSM_CONV: 24 x 212.518 us = 5100.44 us
+== graph 15: total 16.0 ms
+  ADD: 86 x 1.737 us = 149.4 us
+  CONCAT: 24 x 4.641 us = 111.4 us
+  CONT: 16 x 0.315 us = 5.04 us
+  CPY: 48 x 3.51 us = 168.52 us
+  GATED_DELTA_NET: 24 x 11.501 us = 276.04 us
+  GLU: 31 x 2.501 us = 77.56 us
+  MUL: 32 x 1.155 us = 36.96 us
+  MUL_MAT_VEC f16 m=256 n=2 k=768 batch=16: 8 x 84.18 us = 673.44 us (149.379 GFLOPS/s)
+  MUL_MAT_VEC f16 m=768 n=2 k=256 batch=16: 8 x 58.665 us = 469.32 us (214.069 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=2 k=4096: 12 x 10.763 us = 129.16 us (1558.55 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=2 k=4096: 74 x 81.983 us = 6066.8 us (2455.39 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=12288: 16 x 85.877 us = 1374.04 us (2344.25 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=2 k=4096: 32 x 31.936 us = 1021.96 us (2101.08 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=2 k=4096: 24 x 5.843 us = 140.24 us (179.426 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=2 k=4096: 8 x 62.695 us = 501.56 us (2140.54 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=2 k=4096: 4 x 3.91 us = 15.64 us (4290.32 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=2 k=4096: 12 x 123.976 us = 1487.72 us (1623.71 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=2 k=12288: 15 x 145.704 us = 2185.56 us (1381.69 GFLOPS/s)
+  RMS_NORM(128,16,2,1): 48 x 1.674 us = 80.36 us
+  RMS_NORM_MUL RMS_NORM(128,32,2,1): 24 x 5.131 us = 123.16 us
+  RMS_NORM_MUL RMS_NORM(256,16,2,1): 8 x 1.825 us = 14.6 us
+  RMS_NORM_MUL RMS_NORM(256,4,2,1): 8 x 4.44 us = 35.52 us
+  RMS_NORM_MUL RMS_NORM(4096,2,1,1): 63 x 5.304 us = 334.2 us
+  ROPE: 8 x 3.09 us = 24.72 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 0.895 us = 7.16 us
+  SCALE: 48 x 2.813 us = 135.04 us
+  SET_ROWS: 8 x 2.84 us = 22.72 us
+  SIGMOID: 32 x 1.407 us = 45.04 us
+  SILU: 24 x 4.961 us = 119.08 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 1.748 us = 41.96 us
+  SOFT_MAX: 8 x 1.515 us = 12.12 us
+  SSM_CONV_SILU SSM_CONV: 24 x 3.566 us = 85.6 us
+== graph 16: total 21.2 ms
+  ADD: 87 x 1.088 us = 94.72 us
+  CONCAT: 24 x 4.225 us = 101.4 us
+  CONT: 16 x 0.305 us = 4.88 us
+  CPY: 48 x 4.199 us = 201.56 us
+  GATED_DELTA_NET: 24 x 16.608 us = 398.6 us
+  GET_ROWS: 2 x 1.32 us = 2.64 us
+  GLU: 32 x 2.552 us = 81.68 us
+  MUL: 32 x 0.791 us = 25.32 us
+  MUL_MAT_ADD MUL_MAT_VEC q6_K m=4096 n=1 k=12288: 1 x 160.96 us = 160.96 us (625.368 GFLOPS/s)
+  MUL_MAT_VEC f16 m=256 n=4 k=768 batch=16: 8 x 88.2 us = 705.6 us (285.141 GFLOPS/s)
+  MUL_MAT_VEC f16 m=768 n=4 k=256 batch=16: 8 x 58.285 us = 466.28 us (430.929 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=1024 n=4 k=4096: 12 x 12.703 us = 152.44 us (2641.07 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=1 k=4096: 2 x 81.6 us = 163.2 us (1233.47 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=12288 n=4 k=4096: 74 x 96.601 us = 7148.48 us (4167.7 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=12288: 16 x 109.232 us = 1747.72 us (3686.05 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=4096 n=4 k=4096: 32 x 35.715 us = 1142.88 us (3757.56 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=64 n=4 k=4096: 24 x 4.338 us = 104.12 us (483.341 GFLOPS/s)
+  MUL_MAT_VEC q4_K m=8192 n=4 k=4096: 8 x 63.905 us = 511.24 us (4200.03 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=1024 n=4 k=4096: 4 x 17.72 us = 70.88 us (1893.36 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=12288 n=4 k=4096: 12 x 160.36 us = 1924.32 us (2510.63 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=248320 n=1 k=4096: 1 x 2295.36 us = 2295.36 us (886.131 GFLOPS/s)
+  MUL_MAT_VEC q6_K m=4096 n=4 k=12288: 15 x 167.205 us = 2508.08 us (2408.04 GFLOPS/s)
+  RMS_NORM(128,16,4,1): 48 x 1.994 us = 95.72 us
+  RMS_NORM_MUL RMS_NORM(128,32,4,1): 24 x 6.116 us = 146.8 us
+  RMS_NORM_MUL RMS_NORM(256,16,4,1): 8 x 0.8 us = 6.4 us
+  RMS_NORM_MUL RMS_NORM(256,4,4,1): 8 x 4.54 us = 36.32 us
+  RMS_NORM_MUL RMS_NORM(4096,1,1,1): 2 x 1.02 us = 2.04 us
+  RMS_NORM_MUL RMS_NORM(4096,4,1,1): 63 x 6.515 us = 410.48 us
+  ROPE: 8 x 5.64 us = 45.12 us
+  ROPE_VIEW_SET_ROWS ROPE: 8 x 0.76 us = 6.08 us
+  SCALE: 48 x 3.12 us = 149.76 us
+  SET_ROWS: 8 x 2.07 us = 16.56 us
+  SIGMOID: 32 x 1.465 us = 46.88 us
+  SILU: 24 x 1.366 us = 32.8 us
+  SOFTPLUS_MUL SOFTPLUS: 24 x 1.743 us = 41.84 us
+  SOFT_MAX: 8 x 5.375 us = 43 us
+  SSM_CONV_SILU SSM_CONV: 24 x 4.191 us = 100.6 us
