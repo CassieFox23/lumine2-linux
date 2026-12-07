@@ -22,6 +22,11 @@ _XTST.XTestFakeKeyEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_int
 _XTST.XTestFakeButtonEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
 _XTST.XTestFakeRelativeMotionEvent.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
 _XTST.XTestQueryExtension.argtypes = [ctypes.c_void_p] + [ctypes.POINTER(ctypes.c_int)] * 4
+_X11.XDefaultRootWindow.restype = ctypes.c_ulong
+_X11.XDefaultRootWindow.argtypes = [ctypes.c_void_p]
+_X11.XQueryPointer.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong),
+                               ctypes.POINTER(ctypes.c_ulong)] + [ctypes.POINTER(ctypes.c_int)] * 4 + [
+                               ctypes.POINTER(ctypes.c_uint)]
 
 BUTTONS = {"LB": 1, "MB": 2, "RB": 3}
 WHEEL_UP, WHEEL_DOWN = 4, 5
@@ -86,6 +91,15 @@ class XInput:
         for _ in range(abs(notches)):
             _XTST.XTestFakeButtonEvent(self.dpy, button, 1, 0)
             _XTST.XTestFakeButtonEvent(self.dpy, button, 0, 0)
+
+    def pointer(self):
+        """Where the pointer sits on this display's root window."""
+        root, child = ctypes.c_ulong(), ctypes.c_ulong()
+        rx, ry, wx, wy = (ctypes.c_int() for _ in range(4))
+        mask = ctypes.c_uint()
+        _X11.XQueryPointer(self.dpy, _X11.XDefaultRootWindow(self.dpy), ctypes.byref(root), ctypes.byref(child),
+                           ctypes.byref(rx), ctypes.byref(ry), ctypes.byref(wx), ctypes.byref(wy), ctypes.byref(mask))
+        return rx.value, ry.value
 
     def flush(self):
         _X11.XFlush(self.dpy)

@@ -4,7 +4,10 @@ import subprocess
 import threading
 import time
 
-from PIL import Image
+from PIL import Image, ImageDraw
+
+# A plain arrow pointer, tip at (0, 0), sized for a 720p frame.
+_ARROW = [(0, 0), (0, 17), (4, 13), (7, 20), (10, 19), (7, 12), (12, 12)]
 
 
 class Capture:
@@ -50,9 +53,18 @@ class Capture:
             data = self.frame
         return Image.frombytes("RGB", (self.w, self.h), data)
 
-    def latest_jpeg(self, quality=95):
+    def latest_jpeg(self, quality=95, cursor=None, game_size=None):
+        """JPEG of the newest frame; `cursor` (x, y in game pixels) draws a pointer on it,
+        since gamescope's stream leaves the cursor out and the model was trained with one."""
+        im = self.latest_image()
+        if cursor and game_size:
+            sx, sy = self.w / game_size[0], self.h / game_size[1]
+            k = self.h / 720
+            x, y = cursor[0] * sx, cursor[1] * sy
+            pts = [(x + px * k, y + py * k) for px, py in _ARROW]
+            ImageDraw.Draw(im).polygon(pts, fill=(255, 255, 255), outline=(0, 0, 0), width=max(1, round(k)))
         buf = io.BytesIO()
-        self.latest_image().save(buf, "JPEG", quality=quality)
+        im.save(buf, "JPEG", quality=quality)
         return buf.getvalue()
 
     def stop(self):

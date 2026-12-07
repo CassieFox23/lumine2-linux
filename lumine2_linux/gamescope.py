@@ -1,8 +1,8 @@
 """Run a game inside a headless gamescope we own, and control only that game.
 
 Safety: input may only go to the Xwayland display this gamescope reports in its
-own log, and only if that display's socket did not exist before we launched it.
-The desktop's display can never qualify.
+own log, and only if an Xwayland of this same gamescope serves it. The desktop's
+display can never qualify.
 """
 import json
 import os
@@ -14,10 +14,6 @@ from pathlib import Path
 
 X11_DIR = Path("/tmp/.X11-unix")
 _DISPLAY_RE = re.compile(r"Starting Xwayland on (:\d+)")
-
-
-def _x_sockets():
-    return {p.name for p in X11_DIR.glob("X*")} if X11_DIR.exists() else set()
 
 
 def _children(pid):
@@ -48,9 +44,16 @@ def _cmd(pid):
         return ""
 
 
+def _env(pid):
+    try:
+        raw = Path(f"/proc/{pid}/environ").read_bytes().split(b"\0")
+    except OSError:
+        return {}
+    return dict(kv.decode(errors="replace").split("=", 1) for kv in raw if b"=" in kv)
+
+
 class Gamescope:
     def __init__(self, cmd, cwd, width, height, log_path, env=None):
-        self.before = _x_sockets()
         self.log_path = Path(log_path)
         self.proc = subprocess.Popen(
             ["gamescope", "--backend", "headless", "-w", str(width), "-h", str(height),
@@ -78,9 +81,20 @@ class Gamescope:
         raise RuntimeError("gamescope did not report a display, a PipeWire node and a game process in time")
 
     def display_name(self):
-        sock = "X" + self.display.lstrip(":")
-        if self.display in (":0", ":1") or sock in self.before or not (X11_DIR / sock).exists():
-            raise RuntimeError(f"refusing display {self.display}: not one this gamescope created")
+        """The display only if an Xwayland started by this gamescope is serving it.
+
+        Gamescope's Xwayland is double-forked away from it, so ownership is read from
+        GAMESCOPE_LIMITER_FILE, a per-instance path gamescope puts in the environment
+        of both its Xwayland and its child; the desktop's Xwayland has none."""
+        mine = {_env(p).get("GAMESCOPE_LIMITER_FILE") for p in _descendants(self.proc.pid)} - {None}
+        ours = False
+        for proc in Path("/proc").iterdir():
+            if proc.name.isdigit():
+                argv = _cmd(int(proc.name)).split()
+                if argv[:1] and argv[0].endswith("Xwayland") and argv[1:2] == [self.display]:
+                    ours = ours or _env(int(proc.name)).get("GAMESCOPE_LIMITER_FILE") in mine
+        if self.display in (":0", ":1") or not mine or not ours:
+            raise RuntimeError(f"refusing display {self.display}: no Xwayland of this gamescope serves it")
         return self.display
 
     def _find_node(self):

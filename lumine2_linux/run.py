@@ -183,7 +183,7 @@ def main(argv=None):
                 break
             if not a.no_mute and step % 25 == 0:
                 gs.mute_game_audio()
-            jpeg = cap.latest_jpeg()
+            jpeg = cap.latest_jpeg(cursor=x.pointer(), game_size=(gw, gh))
             (run_dir / "frames" / f"{step:05d}.jpg").write_bytes(jpeg)
             action, text, timing = client.step(jpeg)
             do_action(x, action, gs, a.realtime)
