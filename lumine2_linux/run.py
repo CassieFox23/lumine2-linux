@@ -48,6 +48,8 @@ def parse_args(argv=None):
     p.add_argument("--frame-size", default="960x540", help="size of frames sent to the model")
     p.add_argument("--window", type=int, default=24, help="recent frames kept before a sawtooth reset")
     p.add_argument("--max-steps", type=int, default=300)
+    p.add_argument("--repeat", type=int, default=1,
+                   help="200 ms slots per model look: 2 holds each move's last keys one slot longer")
     p.add_argument("--startup-wait", type=float, default=20.0, help="seconds to let the game boot before step 1")
     p.add_argument("--realtime", action="store_true", help="don't freeze the game between steps")
     p.add_argument("--no-timeshim", action="store_true",
@@ -131,8 +133,12 @@ def start_server(a, log_path):
     raise RuntimeError("llama-server did not come up")
 
 
-def do_action(x, action, gs, realtime):
-    """Run one 200 ms action: six 33 ms chunks of held keys, mouse spread evenly."""
+def do_action(x, action, gs, realtime, repeat=1):
+    """Run one 200 ms action: six 33 ms chunks of held keys, mouse spread evenly.
+
+    With repeat > 1 the keys held at the end stay held for (repeat - 1) more
+    200 ms slots, with no new presses and no mouse motion, so the model looks
+    once per repeat x 200 ms of game time."""
     if not realtime:
         gs.resume()
     moves = [(action.dx * (i + 1) // 6 - action.dx * i // 6, action.dy * (i + 1) // 6 - action.dy * i // 6)
@@ -145,6 +151,11 @@ def do_action(x, action, gs, realtime):
         x.move(*moves[i])
         x.flush()
         delay = t0 + (i + 1) * CHUNK_S - time.perf_counter()
+        if delay > 0:
+            time.sleep(delay)
+    extra = (repeat - 1) * 6 * CHUNK_S
+    if extra > 0:
+        delay = t0 + 6 * CHUNK_S + extra - time.perf_counter()
         if delay > 0:
             time.sleep(delay)
     if not realtime:
@@ -199,7 +210,7 @@ def main(argv=None):
             jpeg = cap.latest_jpeg(cursor=x.pointer(), game_size=(gw, gh))
             (run_dir / "frames" / f"{step:05d}.jpg").write_bytes(jpeg)
             action, text, timing = client.step(jpeg)
-            do_action(x, action, gs, a.realtime)
+            do_action(x, action, gs, a.realtime, a.repeat)
             if not a.realtime:
                 time.sleep(0.12)  # let gamescope present the paused frame
             rec = {"step": step, **timing, "valid": action.valid, "dx": action.dx, "dy": action.dy,
