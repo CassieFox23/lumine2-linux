@@ -33,6 +33,7 @@ def main():
     p.add_argument("--model", default=os.path.expanduser("~/models/lumine2/Lumine2-EN.i1-Q4_K_M.gguf"))
     p.add_argument("--mmproj", default=os.path.expanduser("~/models/lumine2/Lumine2-EN.mmproj-f16.gguf"))
     p.add_argument("--port", type=int, default=18096)
+    p.add_argument("--server-extra", default="", help="extra llama-server arguments")
     p.add_argument("--game", default="vampire_survivors_en")
     p.add_argument("--mode", choices=["instant", "reasoning"], default="reasoning")
     p.add_argument("--window", type=int, default=24)

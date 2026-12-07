@@ -66,6 +66,7 @@ def parse_args(argv=None):
     p.add_argument("--model", default=os.path.expanduser("~/models/lumine2/Lumine2-EN.i1-Q4_K_M.gguf"))
     p.add_argument("--mmproj", default=os.path.expanduser("~/models/lumine2/Lumine2-EN.mmproj-f16.gguf"))
     p.add_argument("--port", type=int, default=18095)
+    p.add_argument("--server-extra", default="", help="extra llama-server arguments, e.g. '--ctx-checkpoints 96'")
     p.add_argument("--keep-llama-swap", action="store_true", help="don't pause llama-swap during the run")
     p.add_argument("--no-mute", action="store_true", help="leave the game's sound on")
     p.add_argument("--runs-dir", default=str(ROOT / "runs"))
@@ -126,7 +127,8 @@ class StopSwitch:
 def start_server(a, log_path):
     cmd = [a.server_bin, "-m", a.model, "--mmproj", a.mmproj, "-ngl", "99", "--host", "127.0.0.1",
            "--port", str(a.port), "--ctx-size", "32768", "--parallel", "1", "--special",
-           "--reasoning-format", "none", "--no-webui", "--spec-type", "draft-mtp"]
+           "--reasoning-format", "none", "--no-webui", "--spec-type", "draft-mtp",
+           "--ctx-checkpoints", "64"] + shlex.split(getattr(a, "server_extra", "") or "")
     proc = subprocess.Popen(cmd, stdout=open(log_path, "w"), stderr=subprocess.STDOUT, start_new_session=True)
     url = f"http://127.0.0.1:{a.port}"
     for _ in range(180):
