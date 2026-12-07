@@ -278,8 +278,8 @@ def main(argv=None):
                 played_before, ran_since_capture = pending, True
             elif mode == "bridge":
                 n0 = cap.count
-                t_act0, t_act1 = hold_slot(x, tail(pending), gs, a.realtime)
-                n_act, slots, ran_since_capture = cap.count - n0, 1, True
+                hold_slot(x, tail(pending), gs, a.realtime)
+                n_act, slots, ran_since_capture = n_act + cap.count - n0, slots + 1, True
             action, text, timing = future.result()
             t_reply = time.monotonic()
             pending = action
