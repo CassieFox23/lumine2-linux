@@ -296,14 +296,14 @@ def main(argv=None):
                   f"{' | '.join(' '.join(c) for c in action.chunks)}"
                   + (f"  ~ {action.thought[:80]}" if action.thought else ""), flush=True)
     finally:
-        if pool:
-            pool.shutdown(wait=True, cancel_futures=True)
         if x:
             try:
                 x.release_all()
             except Exception:
                 pass
             x.close()
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
         if cap:
             cap.stop()
         if gs:
