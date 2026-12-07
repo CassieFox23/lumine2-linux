@@ -99,8 +99,11 @@ llama-server hashes, decodes and preprocesses every image of every request (`too
 |---|---|---|
 | Overhead with 0-5 / 6-11 / 12-17 / 18-23 history frames | 100 / 181 / 255 / 334 ms | 58 / 102 / 157 / 205 ms |
 | Median step, window 24 | 1535 ms | 1489 ms |
-| Prefill on the step after a thought (1 episode) | 2051 ms | 1702 ms |
-| Temperature-0 actions, 60 steps with history | | identical to stock on all 60; `cache_n` identical |
+| Temperature-0 actions, 60 steps with history (no thoughts) | | identical to stock on all 60; `cache_n` identical |
+| Seeded run with thoughts (temperature 1, seed 7, frames 0-149, `seeded_*.json`) | median step 1469 ms | 1360 ms; all 150 actions and the 3 thoughts identical to stock |
+| Prefill on the six re-read steps of that run, same prompt sizes | 1017-4249 ms | 330-906 ms less (e.g. 3139 -> 2491 ms with 2 episodes, 4249 -> 3343 ms with 3) |
+
+A first version of the patch (003416d) keyed the encoder cache for llama-server's merged image batches on the first image only, so a batch [A,B] and a later [A,C] could share an entry. Fixed in c1d00d8. Batch runs 164212 and 165341 ran on the first version and may have had wrong frames at some re-read steps; their logs can't show it. Their speed numbers stand.
 
 The overhead still grows about 8 ms per history frame. One piece of that is measured: the client spends 21 ms JSON-encoding a full-window request (7.5 MB). The rest is unknown, because two `perf` attempts hit the wrong process.
 
@@ -128,20 +131,30 @@ None is 3% faster, so Q4_K_M stays.
 
 FP16 weights for the 9B LLM are ~18 GB, so a PyTorch port can't fit it on this card, and without BF16, int8 or Triton it would be slower. The headroom is in llama.cpp's own vision kernels.
 
-### Live runs, llama-swap paused
+### Live runs, llama-swap paused (except the baseline)
 
-| Run | Setup | Real step (median, non-thought) | Game speed in play | Outcome |
-|---|---|---|---|---|
-| 141849 | baseline, old code (`--keep-llama-swap`) | 1.84 s | 1/10.5 | alive at end, one level-up |
-| 163554 | control: old code 3d0ec34, stock server, 150 steps | 1.97 s | ~1/11.8 (steps 121-149, timer +/-1 s) | entered play, clicking LB |
-| 164212 | batch: overlap, repeat auto, patched server | 1.47 s | ~1/8.8 (steps 150-190, mostly seq) | clicked LB, never moved, died at 0:13 |
-| 165341 | batch, second run | 1.44 s | ~1/7.5 in game 1 (clicking, seq); **~1/4.5 in game 2** (steps 296-329, all pipe, 26 of 33 moving) | died at 0:13 in game 1; game 2 alive at 0:15 when the run ended |
+Compared on gameplay stretches, with game time read off the in-game timer (+/- 1 s). Real time includes thought steps.
 
-In run 165341's game 2, the logged slots (56, 11.2 s) match the timer (12 +/- 1 s), so the time shim holds under overlap. Repeat auto fired on 25 of 330 steps.
+| Run | Setup | Stretch | Real per step (median without thoughts) | Looks per game second | Game speed |
+|---|---|---|---|---|---|
+| 141849 | baseline, old code, `--keep-llama-swap` | steps 125-200, 1 thought | 2.12 s (1.93) | 5.0 | 1/10.6 |
+| 163554 | control: old code 3d0ec34, stock server | steps 121-149, 1 thought | 2.53 s (2.13) | 4.7 | 1/11.8 |
+| 164212 | batch: overlap, repeat auto, patched server (first version) | steps 150-190, Lumine clicking | 1.99 s (1.89) | 4.4 | 1/8.8 |
+| 165341 | batch, second run | steps 146-170, Lumine clicking, 1 thought | 1.87 s (1.70) | 4.0 | 1/7.5 |
+| 165341 | batch, second run | steps 296-329, Lumine walking, all pipe | 1.64 s (1.53) | 2.75 | 1/4.5 |
 
-On the earlier action logs, 90% of actions were continuous and repeat auto would have fired on 26-30% of steps (rule replayed on runs 141849 and 143846).
+The walking stretch's 1/4.5 has two parts:
+- At one look per 200 ms its 1.53 s step would give about 1/7.7. That part is overlap, settle and patch.
+- The rest is `--repeat auto`: 2.75 looks per game second there, against 5, which is close to `--repeat 2`'s 2.5. The one earlier `--repeat 2` run died at 0:56.
 
-Play is weaker in all three afternoon runs than in the morning's. Lumine decided it had to hold the mouse to attack, in the control too, so that comes from Lumine, not the new loop. One run each, not enough to judge play.
+Other notes:
+- Logged slots in that stretch (56, 11.2 s) match the timer (12 +/- 1 s), so the time shim holds under overlap.
+- Whole runs, median real step without thoughts: control 1.97 s, batch 1.47 s and 1.44 s.
+
+Play:
+- Steps from launch to the timer moving: control about 120, batch runs 148 and 144.
+- In all three afternoon runs Lumine said it had to hold the mouse to attack, and clicked LB instead of walking for long stretches. The control had 30 gameplay steps and ended at 0:08. Both batch runs died at 0:13 in their first game.
+- The morning runs walked about half the time. The cause is unknown: it shows in the control too, but one run each can't separate it from the new loop.
 
 ### Research notes (upstream cloned at `~/code/Lumine2`, 7132939)
 
