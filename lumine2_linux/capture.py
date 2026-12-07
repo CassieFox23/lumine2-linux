@@ -3,6 +3,7 @@ import io
 import subprocess
 import threading
 import time
+from collections import deque
 
 from PIL import Image, ImageDraw
 
@@ -21,6 +22,8 @@ class Capture:
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
         self.lock = threading.Lock()
         self.frame, self.stamp, self.count = None, 0.0, 0
+        self.last_change = 0.0
+        self.arrivals = deque(maxlen=512)  # (monotonic time, bytes differ from the previous frame)
         self.thread = threading.Thread(target=self._read, daemon=True)
         self.thread.start()
 
@@ -33,9 +36,15 @@ class Capture:
                 return
             buf += chunk
             if len(buf) == self.size:
+                now = time.monotonic()
+                data = bytes(buf)
                 with self.lock:
-                    self.frame, self.stamp = bytes(buf), time.monotonic()
+                    changed = data != self.frame
+                    self.frame, self.stamp = data, now
+                    if changed:
+                        self.last_change = now
                     self.count += 1
+                    self.arrivals.append((now, changed))
                 buf = bytearray()
 
     def wait_first(self, timeout=30):
@@ -47,6 +56,17 @@ class Capture:
                 raise RuntimeError("frame capture exited")
             time.sleep(0.1)
         raise RuntimeError("no frames from gamescope's PipeWire node")
+
+    def wait_settled(self, since, quiet=0.035, timeout=0.12):
+        """Wait until no frame has arrived for `quiet` s, counting from `since` (the pause,
+        monotonic s), at most `timeout` s past it. Gamescope streams at 60 fps while the game
+        runs and stops within ~22 ms of a SIGSTOP (tools/settleprobe.py, 7 Dec)."""
+        end = since + timeout
+        while True:
+            now = time.monotonic()
+            if now - max(self.stamp, since) >= quiet or now >= end:
+                return
+            time.sleep(0.003)
 
     def latest_image(self):
         with self.lock:

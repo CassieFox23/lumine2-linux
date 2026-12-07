@@ -222,7 +222,7 @@ def main(argv=None):
             n1 = cap.count
             t_set = time.monotonic()
             if not a.realtime:
-                time.sleep(0.12)  # let gamescope present the paused frame
+                cap.wait_settled(gs.paused_at / 1e9)
             rel = lambda t: round((t - t0) * 1000)
             rec = {"step": step, **timing, "mode": "seq", "slots": a.repeat,
                    "t_capture": rel(t_cap), "t_reply": rel(t_reply), "t_act0": rel(t_act0), "t_act1": rel(t_act1),
