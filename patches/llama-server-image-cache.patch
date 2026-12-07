@@ -55,7 +55,7 @@ index 165936d80..9216a72ed 100644
              mtmd_bitmap_set_id(result, id.empty() ? nullptr : id.c_str());
              stbi_image_free(data);
 diff --git a/tools/mtmd/mtmd.cpp b/tools/mtmd/mtmd.cpp
-index 5c5c671d0..d856c67ea 100644
+index 5c5c671d0..6d3eab98c 100644
 --- a/tools/mtmd/mtmd.cpp
 +++ b/tools/mtmd/mtmd.cpp
 @@ -6,6 +6,7 @@
@@ -127,7 +127,7 @@ index 5c5c671d0..d856c67ea 100644
          }
 -        return mtmd_encode_impl(ctx, chunk->tokens_image.get(), out_embd);
 +        const auto * it = chunk->tokens_image.get();
-+        const bool use_cache = lumine_cache_enabled() && !it->id.empty() && it->pos != MTMD_POS_TYPE_CANVAS;
++        const bool use_cache = lumine_cache_enabled() && !it->id.empty() && it->pos != MTMD_POS_TYPE_CANVAS && it->batch_f32.entries.size() == 1;
 +        std::string cache_key;
 +        if (use_cache) {
 +            cache_key = it->id + ":" + std::to_string(it->nx) + "x" + std::to_string(it->ny) + ":"
@@ -145,6 +145,37 @@ index 5c5c671d0..d856c67ea 100644
      } else if (chunk->type == MTMD_INPUT_CHUNK_TYPE_AUDIO) {
          if (chunk->tokens_audio == nullptr) {
              LOG_ERR("%s: audio tokens are null\n", __func__);
+@@ -4643,10 +4694,30 @@ static int32_t mtmd_batch_encode_impl(mtmd_batch * batch) {
+ 
+     LOG_DBG("%s: encoding batch with %zu entries and total %zu tokens\n",
+             __func__, batch->entries.size(), mtmd_input_chunk_get_n_tokens(batch_chunk.get()));
++    std::string cache_key;
++    if (lumine_cache_enabled() && batch_chunk->tokens_image && batch->entries.size() > 1) {
++        for (const auto * chunk : batch->entries) {
++            const auto * t = chunk->tokens_image.get();
++            if (!t || t->id.empty() || t->pos == MTMD_POS_TYPE_CANVAS) {
++                cache_key.clear();
++                break;
++            }
++            cache_key += t->id + ":" + std::to_string(t->n_tokens()) + "|";
++        }
++        if (!cache_key.empty()) {
++            if (auto hit = lumine_embd_cache().get(cache_key)) {
++                batch->output_embd = *hit;
++                return 0;
++            }
++        }
++    }
+     int32_t res = mtmd_encode_chunk_impl(
+         batch->ctx,
+         batch_chunk.get(),
+         batch->output_embd);
++    if (res == 0 && !cache_key.empty()) {
++        lumine_embd_cache().put(cache_key, batch->output_embd);
++    }
+     return res;
+ }
+ 
 diff --git a/tools/mtmd/mtmd-lumine-cache.h b/tools/mtmd/mtmd-lumine-cache.h
 new file mode 100644
 index 000000000..393913eec

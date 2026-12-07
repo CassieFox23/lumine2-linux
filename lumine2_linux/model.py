@@ -48,11 +48,12 @@ def parse_action(text):
 
 class LumineClient:
     def __init__(self, url, system_prompt, mode="instant", window=24, history_rounds=4,
-                 temperature=1.0, top_p=0.99, timeout=120):
+                 temperature=1.0, top_p=0.99, timeout=120, extra=None):
         self.url = url.rstrip("/")
         self.system = {"role": "system", "content": system_prompt}
         self.mode, self.window, self.history_rounds = mode, window, history_rounds
         self.temperature, self.top_p, self.timeout = temperature, top_p, timeout
+        self.extra = extra or {}
         self.episodes = []     # reasoning rounds: [user, assistant] pairs
         self.recent = []       # sawtooth window of [user, assistant] pairs
 
@@ -69,7 +70,7 @@ class LumineClient:
             self.recent = []
         req = {"messages": self._messages(user), "max_tokens": 512 if self.mode == "reasoning" else 64,
                "temperature": self.temperature, "top_p": self.top_p, "top_k": 0, "min_p": 0.0,
-               "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}}
+               "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}, **self.extra}
         t = time.perf_counter()
         r = urllib.request.urlopen(urllib.request.Request(
             self.url + "/v1/chat/completions", data=json.dumps(req).encode(),

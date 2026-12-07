@@ -40,6 +40,7 @@ def main():
     p.add_argument("--no-history", action="store_true")
     p.add_argument("--n", type=int, default=150)
     p.add_argument("--start", type=int, default=0, help="first frame index")
+    p.add_argument("--seed", type=int, default=None, help="fixed sampling seed, for exact A/B at temperature 1")
     a = p.parse_args()
 
     out = Path(a.out)
@@ -50,7 +51,8 @@ def main():
         vram = int(open("/sys/class/drm/card1/device/mem_info_vram_used").read()) // 2**20
         client = LumineClient(url, build_system_prompt(a.game, a.mode, INSTRUCTION), mode=a.mode,
                               window=a.window, temperature=a.temperature,
-                              top_p=0.95 if a.mode == "reasoning" else 0.99)
+                              top_p=0.95 if a.mode == "reasoning" else 0.99,
+                              extra=None if a.seed is None else {"seed": a.seed})
         frames = sorted(Path(a.frames).glob("*.jpg"))[a.start:a.start + a.n]
         rows = []
         c0, t0 = cpu_secs(server.pid), time.perf_counter()
