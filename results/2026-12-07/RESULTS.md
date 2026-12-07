@@ -167,3 +167,49 @@ Play:
   - Pin threads to one CCD.
 - **Their server can't run on this card:** it needs NVIDIA or RDNA3, FP8 and 16 GB or more. The 7900 XTX number (865 ms) is from PR #10.
 - **Consecutive frames (run 141849):** menus change 0-8% of the 510 image tokens per step; moving play changes ~100% (the camera scrolls); 28 of 329 pairs are identical.
+
+## Phase 2, first pass (7 Dec evening, `phase2/` and `phase1/seeded_*`)
+
+### The re-read after every thought (475591c)
+
+Trace logs (`-lv 4`, seeded replay) show the cause:
+- llama-server saves the hybrid model's recurrent state (55.5 MiB a time, host RAM) at each request's last user message. After a thought or a reset, that point is the end of the episodes.
+- Each step adds two such checkpoints. Once the default 32 are full, llama-server first erases checkpoints within 8192 tokens of an earlier one, and the episode-boundary checkpoint goes first.
+- The next reset or thought then falls back to the system prompt (`cache_n` 1122) and re-reads every episode.
+
+`--ctx-checkpoints 64` (now the default, up to 3.5 GB RAM) keeps the boundary for a whole window. Same seeded replay:
+
+| | 32 checkpoints | 64 checkpoints |
+|---|---|---|
+| Second thought's re-read | 1744 tokens, 2491 ms | 1151 tokens from `cache_n` 1715, 1782 ms |
+| Later thoughts | grows to 2340 tokens, 3343 ms with 3 episodes | ~1100 tokens, the new episode only |
+| Window reset | every episode again (2.5 s with 2, ~4 s with 4) | one frame, ~1.08 s |
+
+The sampled actions drift from step 57 on, because a restore changes how the batches split (63% exact after that). All 150 stay valid.
+
+### Frame size (`phase2/res_*.json`, 706bf95)
+
+60 gameplay frames from a 720p run, scaled down, no history, temperature 0:
+
+| Size | Median step | Same keys as 720p | Moving steps |
+|---|---|---|---|
+| 720p (twice) | 1811 ms | 1.000 | 3 |
+| 540p | 1190 ms | 0.683 | 17 |
+| 450p | 909 ms | 0.789 | 12 |
+
+Frame size changes the choice on 20-30% of steps. 450p is no further from 720p than the 540p we use, and 24% faster. Which plays better needs a live A/B, so 540p stays.
+
+### Play: the instruction and the game size (aa94b3a)
+
+The instruction now spells out the game: "...survive as long as possible. Weapons fire on their own, so never click to attack: keep walking with W A S D to stay away from enemies, and walk over the gems they drop. On a level-up screen, click one of the upgrade cards with LB."
+
+| Run | Game size | In play | Moving | LB clicks | End |
+|---|---|---|---|---|---|
+| 164212, 165341, 174312 (old instruction) | 720p | 45-50 steps each | 0-29 | many | died at 0:13 |
+| 180112 (new instruction) | 720p | 234 steps, ~1/4.7 speed | 183 of 210 | 0 | alive at 1:27 |
+| 181136 (new instruction) | 1080p | 84 steps, ~1/5.5 speed | 60 of 84 | 0 | alive at 0:29 (idled 144 steps on the warning screen first) |
+
+- **Instruction.** One run each, but the change from the old instruction is large.
+- **Game size.** The game now renders at 1080p by default, as the model card asks (`--game-size 1920x1080`). At 720p the HUD layout differs from training, and each mouse count crosses 1.5x as much of the screen.
+- **Mouse.** XTest moves land 1:1 in pixels in gamescope's Xwayland (probed), so there is no pointer acceleration to correct.
+- **Keyboard.** Enter confirmed the character pick in run 181136's frames. No run has reached a level-up yet.
