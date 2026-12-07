@@ -16,6 +16,7 @@ import sys
 import threading
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .capture import Capture
@@ -48,8 +49,14 @@ def parse_args(argv=None):
     p.add_argument("--frame-size", default="960x540", help="size of frames sent to the model")
     p.add_argument("--window", type=int, default=24, help="recent frames kept before a sawtooth reset")
     p.add_argument("--max-steps", type=int, default=300)
-    p.add_argument("--repeat", type=int, default=1,
-                   help="200 ms slots per model look: 2 holds each move's last keys one slot longer")
+    p.add_argument("--repeat", default="1",
+                   help="200 ms slots per model look: 2 holds each move's last keys one slot longer; "
+                        "'auto' adds the slot only on overlapped steps whose held keys repeat")
+    p.add_argument("--overlap", action="store_true",
+                   help="while the model reads a frame, play the previous action if it is plain held "
+                        "movement (see --hold-keys); menus, clicks and presses stay sequential")
+    p.add_argument("--hold-keys", default="W,A,S,D,Up,Down,Left,Right",
+                   help="keys that count as continuous movement for --overlap and --repeat auto")
     p.add_argument("--startup-wait", type=float, default=20.0, help="seconds to let the game boot before step 1")
     p.add_argument("--realtime", action="store_true", help="don't freeze the game between steps")
     p.add_argument("--no-timeshim", action="store_true",
@@ -164,15 +171,41 @@ def do_action(x, action, gs, realtime, repeat=1):
     return t_start, time.monotonic()
 
 
+def hold_slot(x, keys, gs, realtime):
+    """Keep `keys` held for one more 200 ms slot of game time."""
+    if not realtime:
+        gs.resume()
+    t_start = time.monotonic()
+    x.hold(set(keys))
+    x.flush()
+    time.sleep(max(0.0, t_start + 6 * CHUNK_S - time.monotonic()))
+    if not realtime:
+        gs.pause()
+    return t_start, time.monotonic()
+
+
+def is_continuous(action, hold_keys):
+    """Plain held movement: no mouse, no wheel, only movement keys (or none)."""
+    return (action.valid and not action.dx and not action.dy and not action.wheel
+            and all(k in hold_keys for chunk in action.chunks for k in chunk))
+
+
+def tail(action):
+    return frozenset(action.chunks[-1]) if action and action.valid else frozenset()
+
+
 def main(argv=None):
     a = parse_args(argv)
+    repeat_auto = a.repeat == "auto"
+    fixed_slots = 1 if repeat_auto else int(a.repeat)
+    hold_keys = frozenset(k.strip() for k in a.hold_keys.split(",") if k.strip())
     gw, gh = wh(a.game_size)
     fw, fh = wh(a.frame_size)
     run_dir = Path(a.runs_dir) / time.strftime("%Y%m%d-%H%M%S")
     (run_dir / "frames").mkdir(parents=True)
     CACHE.mkdir(parents=True, exist_ok=True)
     stop = StopSwitch(CACHE / "stop")
-    swap_paused = server = gs = cap = x = None
+    swap_paused = server = gs = cap = x = pool = None
     log = open(run_dir / "steps.jsonl", "w")
     (run_dir / "args.json").write_text(json.dumps(vars(a), indent=1))
     t0 = time.monotonic()
@@ -206,37 +239,65 @@ def main(argv=None):
         if not a.realtime:
             gs.pause()
             time.sleep(0.15)
+        pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="lumine-request")
+        rel = lambda t: None if t is None else round((t - t0) * 1000)
+        pending = played_before = None   # decided but not yet played; the last action played
+        ran_since_capture = False
         for step in range(a.max_steps):
             if stop.stopped() or gs.proc.poll() is not None:
                 break
             if not a.no_mute and step % 25 == 0:
                 gs.mute_game_audio()
+            cont = a.overlap and pending is not None and is_continuous(pending, hold_keys)
+            mode = "pipe" if cont and ran_since_capture else "bridge" if cont else "seq"
+            t_act0 = t_act1 = None
+            slots, n_act = 0, 0
+            if pending is not None and mode != "pipe":
+                n0 = cap.count
+                slots = fixed_slots
+                t_act0, t_act1 = do_action(x, pending, gs, a.realtime, slots)
+                n_act = cap.count - n0
+                played_before, ran_since_capture = pending, True
+            t_set = time.monotonic()
+            if not a.realtime and gs.paused_at is not None:
+                cap.wait_settled(gs.paused_at / 1e9)
+            settle_ms = round((time.monotonic() - t_set) * 1000)
             t_cap = time.monotonic()
             jpeg = cap.latest_jpeg(cursor=x.pointer(), game_size=(gw, gh))
             stamp, paused_at = cap.stamp, gs.paused_at
             (run_dir / "frames" / f"{step:05d}.jpg").write_bytes(jpeg)
-            action, text, timing = client.step(jpeg)
+            ran_since_capture = False
+            future = pool.submit(client.step, jpeg)
+            if mode == "pipe":
+                same = (played_before is not None and tail(pending) and tail(pending) == tail(played_before)
+                        and is_continuous(played_before, hold_keys))
+                slots = 2 if repeat_auto and same else fixed_slots
+                n0 = cap.count
+                t_act0, t_act1 = do_action(x, pending, gs, a.realtime, slots)
+                n_act = cap.count - n0
+                played_before, ran_since_capture = pending, True
+            elif mode == "bridge":
+                n0 = cap.count
+                t_act0, t_act1 = hold_slot(x, tail(pending), gs, a.realtime)
+                n_act, slots, ran_since_capture = cap.count - n0, 1, True
+            action, text, timing = future.result()
             t_reply = time.monotonic()
-            n0 = cap.count
-            t_act0, t_act1 = do_action(x, action, gs, a.realtime, a.repeat)
-            n1 = cap.count
-            t_set = time.monotonic()
-            if not a.realtime:
-                cap.wait_settled(gs.paused_at / 1e9)
-            rel = lambda t: round((t - t0) * 1000)
-            rec = {"step": step, **timing, "mode": "seq", "slots": a.repeat,
+            pending = action
+            rec = {"step": step, **timing, "mode": mode, "slots": slots,
                    "t_capture": rel(t_cap), "t_reply": rel(t_reply), "t_act0": rel(t_act0), "t_act1": rel(t_act1),
-                   "settle_ms": round((time.monotonic() - t_set) * 1000), "frames_in_action": n1 - n0,
+                   "settle_ms": settle_ms, "frames_in_action": n_act,
                    "frame_age_ms": round((t_cap - stamp) * 1000),
                    "since_pause_ms": None if paused_at is None else round((stamp - paused_at / 1e9) * 1000),
                    "valid": action.valid, "dx": action.dx, "dy": action.dy,
                    "wheel": action.wheel, "chunks": action.chunks, "thought": action.thought}
             log.write(json.dumps(rec) + "\n")
             log.flush()
-            print(f"{step:4d} {timing['wall_ms']:5d} ms  {action.dx:+5d} {action.dy:+5d}  "
+            print(f"{step:4d} {mode:6s} {timing['wall_ms']:5d} ms  {action.dx:+5d} {action.dy:+5d}  "
                   f"{' | '.join(' '.join(c) for c in action.chunks)}"
                   + (f"  ~ {action.thought[:80]}" if action.thought else ""), flush=True)
     finally:
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
         if x:
             try:
                 x.release_all()
