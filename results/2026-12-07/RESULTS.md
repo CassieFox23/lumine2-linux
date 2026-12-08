@@ -3,7 +3,7 @@
 Lumine2-EN on an RX 6700 XT (12 GB, RDNA2), Ryzen 9 5900X, llama.cpp Vulkan build a105b1924.
 Model: mradermacher `Lumine2-EN.i1-Q4_K_M.gguf` with `Lumine2-EN.mmproj-f16.gguf`.
 
-**Note, 8 Dec 2026.** The [case study](../../docs/case-study.md) recomputes every number it uses from the committed files (`docs/case-study/make_numbers.py`). Two differ from this file:
+**Note, 8 Dec 2026.** The [case study](../../docs/case-study.md) recomputes every measured number it uses from the committed files (`docs/case-study/make_numbers.py`). Two differ from this file:
 - Steps outside play: 1351 of 2400 from `phase2b/playsegs.jsonl`, where "Time outside play" below says 1345. Both round to 56%.
 - LLM prefill matmuls: 14.5 TFLOP/s, 55% of the FP16 vector peak, weighted by time from `profile/perf.txt`. "Step time" below gives text prefill as a whole at about 13.9 TFLOP/s (53%), a different measure.
 
