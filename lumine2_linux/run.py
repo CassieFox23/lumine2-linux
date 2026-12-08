@@ -228,36 +228,44 @@ def main(argv=None):
     stop = StopSwitch(CACHE / "stop")
     swap_paused = server = gs = cap = x = pool = None
     log = open(run_dir / "steps.jsonl", "w")
-    cleaned = []
+    cleaned = set()
 
     def cleanup(x_alive=True):
-        """Undo everything the run started. Also called from Xlib's I/O error handler when
-        the game's display dies mid-step, since Xlib then exits without running finally."""
-        if cleaned:
-            return
-        cleaned.append(True)
-        if x and x_alive:
+        """Undo everything the run started, one guarded step at a time. Also called from
+        Xlib's I/O error handler when the game's display dies; Xlib exits right after, so
+        that call (which can land inside this one, from the X step) runs the steps left."""
+        def step(name, fn):
+            if name in cleaned:
+                return
+            cleaned.add(name)
             try:
-                x.release_all()
-            except Exception:
-                pass
-            x.close()
-        if pool:
-            pool.shutdown(wait=True, cancel_futures=True)
-        if cap:
-            cap.stop()
-        if gs:
-            gs.stop()
-        if server and server.poll() is None:
+                fn()
+            except Exception as e:
+                print(f"cleanup {name}: {e}", flush=True)
+
+        def stop_server():
             os.killpg(server.pid, signal.SIGTERM)
             try:
                 server.wait(15)
             except subprocess.TimeoutExpired:
                 os.killpg(server.pid, signal.SIGKILL)
+
+        if x and x_alive:
+            step("x", lambda: (x.release_all(), x.close()))
+        if pool:
+            step("pool", lambda: pool.shutdown(wait=True, cancel_futures=True))
+        if cap:
+            step("capture", cap.stop)
+        if gs:
+            step("gamescope", gs.stop)
+        if server and server.poll() is None:
+            step("server", stop_server)
         if swap_paused:
-            subprocess.run(["systemctl", "--user", "start", "llama-swap"])
-        log.close()
-        print(f"run saved in {run_dir}" + ("" if x_alive else " (the game's display closed)"), flush=True)
+            step("llama-swap", lambda: subprocess.run(["systemctl", "--user", "start", "llama-swap"]))
+        step("log", log.close)
+        if "saved" not in cleaned:
+            cleaned.add("saved")
+            print(f"run saved in {run_dir}" + ("" if x_alive else " (the game's display closed)"), flush=True)
 
     (run_dir / "args.json").write_text(json.dumps(vars(a), indent=1))
     t0 = time.monotonic()
