@@ -30,6 +30,12 @@ CACHE = Path(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))) /
 CHUNK_S = 0.2 / 6
 
 
+def home_tilde(args):
+    home = os.path.expanduser("~")
+    return {k: "~" + v[len(home):] if isinstance(v, str) and (v == home or v.startswith(home + "/")) else v
+            for k, v in args.items()}
+
+
 def build_timeshim():
     src, so = ROOT / "shim" / "timeshim.c", ROOT / "build" / "timeshim.so"
     if not so.exists() or so.stat().st_mtime < src.stat().st_mtime:
@@ -267,7 +273,7 @@ def main(argv=None):
             cleaned.add("saved")
             print(f"run saved in {run_dir}" + ("" if x_alive else " (the game's display closed)"), flush=True)
 
-    (run_dir / "args.json").write_text(json.dumps(vars(a), indent=1))
+    (run_dir / "args.json").write_text(json.dumps(home_tilde(vars(a)), indent=1))
     t0 = time.monotonic()
     try:
         if a.server_url:

@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 from lumine2_linux.model import LumineClient, build_system_prompt
-from lumine2_linux.run import start_server
+from lumine2_linux.run import home_tilde, start_server
 
 INSTRUCTION = "Start a new run from the main menu, then survive as long as possible"
 
@@ -87,7 +87,7 @@ def main():
                    "vram_mib": vram, "cpu_cores_busy": round(cpu, 2),
                    "mtp_loaded": "creating MTP draft context" in log,
                    "draft_acceptance": [float(x) for x in re.findall(r"draft acceptance = ([\d.]+)", log)[:5]]}
-        res = {"config": {k: v for k, v in vars(a).items()}, "summary": summary, "steps": rows}
+        res = {"config": home_tilde(vars(a)), "summary": summary, "steps": rows}
         out.write_text(json.dumps(res, indent=1))
         print(json.dumps(summary), flush=True)
     finally:
