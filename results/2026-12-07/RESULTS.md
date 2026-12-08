@@ -89,8 +89,8 @@ Ideas 1, 2, 4 and 5 stacked: roughly 1.5 s a step, so 1/7 speed acting once and 
 
 ### What changed in the client
 
-- **Settle on the frame stream** (abafc78). `tools/settleprobe.py`, 20 pause cycles: gamescope streams 60 fps while the game runs, and after SIGSTOP only 1-2 more frames arrive, all within 22 ms. The fixed 0.12 s sleep became "no frame for 35 ms", about 50 ms in practice.
-- **`--overlap`** (d1ac956, e033adb, afdff1d). The model request runs in a worker thread. When the decided action is plain held movement (no mouse, no wheel, only W A S D and arrows), the next frame is captured first and the action plays while the model reads it (pipe). Anything else plays first, as before (seq). A bridge step joins the two without sending a duplicate frame.
+- **Settle on the frame stream** (f4aa766). `tools/settleprobe.py`, 20 pause cycles: gamescope streams 60 fps while the game runs, and after SIGSTOP only 1-2 more frames arrive, all within 22 ms. The fixed 0.12 s sleep became "no frame for 35 ms", about 50 ms in practice.
+- **`--overlap`** (020a0e3, e1fbe1a, 8041b49). The model request runs in a worker thread. When the decided action is plain held movement (no mouse, no wheel, only W A S D and arrows), the next frame is captured first and the action plays while the model reads it (pipe). Anything else plays first, as before (seq). A bridge step joins the two without sending a duplicate frame.
 - **`--repeat auto`**: on pipe steps, an action whose last keys repeat the previous action's holds a second 200 ms slot, hidden behind the model's time.
 
 ### Window size, stock server (`window_*_stock.json`, data only)
@@ -103,7 +103,7 @@ Ideas 1, 2, 4 and 5 stacked: roughly 1.5 s a step, so 1/7 speed acting once and 
 
 The window stays 24. Upstream keeps 120 frames.
 
-### llama-server image cache (`patches/llama-server-image-cache.patch`, 003416d)
+### llama-server image cache (`patches/llama-server-image-cache.patch`, 89b06f9)
 
 llama-server hashes, decodes and preprocesses every image of every request (`tools/mtmd/mtmd-helper.cpp:440-470`), and re-runs the vision encoder on images past the cached prompt. The patch keeps decoded frames, preprocessed patches and encoder output in three 64-entry caches keyed by the image's sha256. It is built in `~/code/llama.cpp-lumine`.
 
@@ -115,7 +115,7 @@ llama-server hashes, decodes and preprocesses every image of every request (`too
 | Seeded run with thoughts (temperature 1, seed 7, frames 0-149, `seeded_*.json`) | median step 1469 ms | 1360 ms; all 150 actions and the 3 thoughts identical to stock |
 | Prefill on the six re-read steps of that run, same prompt sizes | 1017-4249 ms | 330-906 ms less (e.g. 3139 -> 2491 ms with 2 episodes, 4249 -> 3343 ms with 3) |
 
-A first version of the patch (003416d) keyed the encoder cache for llama-server's merged image batches on the first image only, so a batch [A,B] and a later [A,C] could share an entry. Fixed in c1d00d8. Batch runs 164212 and 165341 ran on the first version and may have had wrong frames at some re-read steps; their logs can't show it. Their speed numbers stand.
+A first version of the patch (89b06f9) keyed the encoder cache for llama-server's merged image batches on the first image only, so a batch [A,B] and a later [A,C] could share an entry. Fixed in c4905ef. Batch runs 164212 and 165341 ran on the first version and may have had wrong frames at some re-read steps; their logs can't show it. Their speed numbers stand.
 
 The overhead still grows about 8 ms per history frame. One piece of that is measured: the client spends 21 ms JSON-encoding a full-window request (7.5 MB). The rest is unknown, because two `perf` attempts hit the wrong process.
 
@@ -150,7 +150,7 @@ Compared on gameplay stretches, with game time read off the in-game timer (+/- 1
 | Run | Setup | Stretch | Real per step (median without thoughts) | Looks per game second | Game speed |
 |---|---|---|---|---|---|
 | 141849 | baseline, old code, `--keep-llama-swap` | steps 125-200, 1 thought | 2.12 s (1.93) | 5.0 | 1/10.6 |
-| 163554 | control: old code 3d0ec34, stock server | steps 121-149, 1 thought | 2.53 s (2.13) | 4.7 | 1/11.8 |
+| 163554 | control: old code 1c3a775, stock server | steps 121-149, 1 thought | 2.53 s (2.13) | 4.7 | 1/11.8 |
 | 164212 | batch: overlap, repeat auto, patched server (first version) | steps 150-190, Lumine clicking | 1.99 s (1.89) | 4.4 | 1/8.8 |
 | 165341 | batch, second run | steps 146-170, Lumine clicking, 1 thought | 1.87 s (1.70) | 4.0 | 1/7.5 |
 | 165341 | batch, second run | steps 296-329, Lumine walking, all pipe | 1.64 s (1.53) | 2.75 | 1/4.5 |
@@ -182,7 +182,7 @@ Play:
 
 ## Phase 2, first pass (7 Dec evening, `phase2/` and `phase1/seeded_*`)
 
-### The re-read after every thought (475591c)
+### The re-read after every thought (cb901cb)
 
 Trace logs (`-lv 4`, seeded replay) show the cause:
 - llama-server saves the hybrid model's recurrent state (55.5 MiB a time, host RAM) at each request's last user message. After a thought or a reset, that point is the end of the episodes.
@@ -199,7 +199,7 @@ Trace logs (`-lv 4`, seeded replay) show the cause:
 
 The sampled actions drift from step 57 on, because a restore changes how the batches split (63% exact after that). All 150 stay valid.
 
-### Frame size (`phase2/res_*.json`, 706bf95)
+### Frame size (`phase2/res_*.json`, fad6fb6)
 
 60 gameplay frames from a 720p run, scaled down, no history, temperature 0:
 
@@ -211,7 +211,7 @@ The sampled actions drift from step 57 on, because a restore changes how the bat
 
 Frame size changes the choice on 20-30% of steps. 450p is no further from 720p than the 540p we use, and 24% faster. Which plays better needs a live A/B, so 540p stays.
 
-### Play: the instruction and the game size (aa94b3a)
+### Play: the instruction and the game size (0893a0b)
 
 The instruction now spells out the game: "...survive as long as possible. Weapons fire on their own, so never click to attack: keep walking with W A S D to stay away from enemies, and walk over the gems they drop. On a level-up screen, click one of the upgrade cards with LB."
 
@@ -235,7 +235,7 @@ The instruction now spells out the game: "...survive as long as possible. Weapon
 
 ## Phase 2, second pass (7 Dec night, `phase2b/`)
 
-### Forcing a thought (e10438a)
+### Forcing a thought (00f736c)
 
 Upstream forces a thought after 119 frames without one, and every thought clears the frames. `--force-thought` does the same when our 24-frame window fills, instead of the silent reset.
 - **How it's forced.** llama-server's assistant prefill puts an empty `<think>\n\n</think>\n\n` before the prefix (its auto-parser builds the continuation itself), which Lumine never saw in training. So the forced request is a normal request plus a GBNF grammar whose first token must be `<|thought_start|>`. The prompt is the same as any step's.
