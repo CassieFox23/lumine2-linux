@@ -1,0 +1,29 @@
+name: Results on my hardware
+description: Step times or play results from your own card, for the case study
+body:
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU, VRAM and driver
+      placeholder: RX 6800 16 GB, Mesa 26.3.1
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: llama.cpp build and backend, model file and quant
+      placeholder: a105b1924 Vulkan, Lumine2-EN i1-Q4_K_M with mmproj f16
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Your numbers
+      description: Median step time and frame size at least, and how you measured it (a `tools/replay.py` run, or a live run's `steps.jsonl`). Attach the replay JSON or `steps.jsonl` if you can; never frames.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Flags you changed, how the game played, problems you hit.

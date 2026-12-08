@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pillow, libX11 and libXtst
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends python3-pil libx11-6 libxtst6
+      - name: Compile
+        run: python3 -m py_compile lumine2_linux/*.py tools/*.py docs/case-study/*.py
+      - name: Help
+        run: python3 -m lumine2_linux --help > /dev/null
+      - name: Case study rebuilds from the committed results
+        run: |
+          python3 docs/case-study/numbers.py
+          python3 docs/case-study/render.py
+          git diff --exit-code -- docs/

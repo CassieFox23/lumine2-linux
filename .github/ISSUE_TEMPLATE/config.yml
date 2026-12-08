@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: The case study
+    url: https://github.com/CassieFox23/lumine2-linux/blob/master/docs/case-study.md
+    about: What was measured on the RX 6700 XT, and what isn't measured yet.
+  - name: A security problem
+    url: https://github.com/CassieFox23/lumine2-linux/blob/master/SECURITY.md
+    about: Input reaching anything but the client's own display, or similar. Don't open a public issue.

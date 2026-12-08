@@ -1,0 +1,34 @@
+name: Bug
+description: A crash, a run that won't start, or something the client does wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran
+      description: The full `python3 -m lumine2_linux ...` line. Replace your own paths with `~/...` if you'd rather not show them.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What happened
+      description: The full output or traceback, and the end of `runs/<run>/gamescope.log` or `llama-server.log` if they matter. Don't attach frames; they can show your account name.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: System
+      description: Distribution and desktop, GPU and driver (Mesa version for AMD), gamescope version, llama.cpp build (commit and backend), Python version.
+      placeholder: Fedora 44, KDE Plasma 6; RX 6700 XT, Mesa 26.3.1; gamescope 3.16.23; llama.cpp a105b1924 Vulkan; Python 3.14
+    validations:
+      required: true
