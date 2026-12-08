@@ -1,20 +1,33 @@
 # lumine2-linux
 
-Run the Lumine 2 game agent on Linux with an AMD GPU, through llama.cpp and a hidden gamescope.
+Run the Lumine 2 game agent on Linux through llama.cpp and a headless gamescope, on a GPU too slow for real time.
 
-[Lumine 2](https://github.com/LumineResearch/Lumine2) watches a game's screen and plays with keyboard and mouse. Its official client is Windows-only and its engine targets RTX 5090 and H100 cards. This client runs a Lumine 2 GGUF on `llama-server` (tested with the Vulkan build), runs the game inside a headless gamescope, reads frames from gamescope's PipeWire stream and sends input with XTest to that gamescope's own X display only.
+[Lumine 2](https://github.com/LumineResearch/Lumine2) watches a game's screen and plays with keyboard and mouse. Its official engine needs an NVIDIA RTX 40- or 50-series card or an H100, with at least 16 GB of VRAM, and plays in real time at a 200 ms step. This is a personal research project that runs it on an AMD Radeon RX 6700 XT (12 GB, RDNA2) instead. One look takes about 1.2 to 1.8 s there, so the game can't run in real time.
 
-On a GPU too slow for the model's 200 ms step, step mode freezes the game while the model thinks and lets it run for one 200 ms action between frames, so the game plays in slow motion instead of the agent acting on stale frames. A game that steps its clock by wall time would jump ahead on each resume (Vampire Survivors advanced about 0.57 s of game time per step instead of 0.2 s), so a small preloaded shim (`shim/timeshim.c`, built with gcc on first use) subtracts the frozen time from the game's monotonic clocks.
+**[The case study](docs/case-study.md)** compares this card with what Lumine 2 was built for: step times, where the time goes, the hardware gap, and how it plays. The same numbers as charts are in [`docs/case-study.html`](docs/case-study.html) (download it and open it in a browser).
 
-## Requirements
+## How it differs from upstream's client
 
-- Linux with PipeWire, `gamescope`, GStreamer with the PipeWire plugin, `pactl`
+Upstream's client gained an experimental Linux mode on 7 Dec 2026. It captures the desktop and sends input through a virtual device, in real time. This client is built for a GPU that can't keep up:
+
+- **Step mode.** The game is paused while the model thinks, then runs for one 200 ms action between frames, so Lumine never acts on stale frames. A game that steps its clock by wall time would jump ahead on each resume. A small preloaded shim (`shim/timeshim.c`, built with gcc on first use) hides the paused time from the game's clocks.
+- **A headless gamescope.** The game renders off screen, and frames come from gamescope's PipeWire stream.
+- **Fenced input.** XTest input goes only to the Xwayland display this client's own gamescope started. It refuses any display that existed before launch.
+- **llama.cpp.** The model runs as a GGUF on `llama-server`, tested with the Vulkan build.
+
+## Needs
+
+- Linux with PipeWire, `gamescope`, GStreamer with the PipeWire plugin, and `pactl`
 - Python 3 with Pillow; `python-evdev` for the Ctrl+F12 stop key
-- `libX11` and `libXtst`
+- `libX11` and `libXtst`, and gcc for the time shim
 - A llama.cpp `llama-server` build with multimodal support
 - A Lumine 2 GGUF and its `mmproj` file, for example from `mradermacher/Lumine2-EN-GGUF`
 
-## Usage
+Tested on an RX 6700 XT 12 GB with a Ryzen 9 5900X, on Nobara 44 (Fedora-based) with KDE Plasma, llama.cpp at a105b1924 (Vulkan), and the Lumine2-EN i1-Q4_K_M GGUF.
+
+## Use
+
+From a clone of this repo:
 
 ```bash
 python3 -m lumine2_linux \
@@ -31,8 +44,7 @@ Stop a run with Ctrl+F12 on any keyboard, Ctrl+C, or by creating `~/.cache/lumin
 
 ## How it works
 
-- **Frames**: gamescope renders the game headless; GStreamer reads its PipeWire node and scales frames to `--frame-size` (default 960x540).
-- **Input**: XTest events go only to the Xwayland display that this gamescope started. The client refuses any display that existed before launch.
+- **Frames**: gamescope renders the game headless; GStreamer reads its PipeWire node and scales frames to `--frame-size` (default 960x540). The pointer is drawn onto each frame, since the stream leaves it out and the model trained with one.
 - **Memory**: recent frames pile up to `--window`, then clear at once (a sawtooth), so llama-server can keep reusing its prompt cache. In reasoning mode, steps with a thought are kept as episodes.
 - **Sound**: the game's own audio streams are muted unless `--no-mute` is given.
 - **Game size**: the game renders at `--game-size` (default 1920x1080), as the model card asks.
@@ -40,12 +52,22 @@ Stop a run with Ctrl+F12 on any keyboard, Ctrl+C, or by creating `~/.cache/lumin
 - **Forced thoughts** (`--force-thought`): when the window fills without a thought, the next step must think, as upstream's SASH inference does. It's forced with a GBNF grammar on the first token, since llama-server's assistant prefill adds an empty think block. `--think-first` forces one on step 0; `--rounds` and `--rounds-drop-to` set how many thought rounds stay in context.
 - **Start screens**: `--start-keys Space` presses keys once before step 1, for a start screen the model would wait on.
 - **Server**: the client starts llama-server with MTP drafting and `--ctx-checkpoints 64`, and refuses a port something already answers on. `patches/llama-server-image-cache.patch` makes llama-server keep decoded, preprocessed and encoded frames between requests (same actions as stock in a seeded test). If the game closes mid-step, the run still cleans up.
-- **Tools**: `tools/replay.py` replays a run's frames through a fresh server and times every step; `tools/agree.py` and `tools/keycount.py` compare the chosen inputs; `tools/runstats.py` and `tools/playsegs.py` summarise live runs; `tools/batch.sh` runs live A/B arms. Results are in `results/`.
+- **Tools**: `tools/replay.py` replays a run's frames through a fresh server and times every step; `tools/agree.py` and `tools/keycount.py` compare the chosen inputs; `tools/runstats.py` and `tools/playsegs.py` summarise live runs; `tools/batch.sh` runs live A/B arms. Results are in `results/`; the 7 Dec notes are [`results/2026-12-07/RESULTS.md`](results/2026-12-07/RESULTS.md).
+
+## Help
+
+Open a GitHub issue.
+
+## Contributing
+
+Issues are welcome. This is a personal research project, so there's no roadmap and pull requests may wait.
 
 ## Credits
 
-- Lumine 2 by Lumine Research, Apache-2.0. The shared prompt header and the mode endings in `prompts/` come from its client.
-- llama.cpp, gamescope, PipeWire and GStreamer.
+- [Lumine 2](https://github.com/LumineResearch/Lumine2) by Lumine Research, Apache-2.0. `prompts/_header_en.txt` is the shared opening of its English game prompts, and the two `_mode_*_en.txt` files are its English mode endings, unchanged. Its licence is in [`prompts/LICENSE-Apache-2.0`](prompts/LICENSE-Apache-2.0).
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), which `patches/llama-server-image-cache.patch` applies to.
+- gamescope, PipeWire and GStreamer.
+- [Archify](https://github.com/tt-a1i/archify) (MIT) builds `docs/case-study.html`, which carries its viewer. Its licence is in [`docs/LICENSE-Archify-MIT`](docs/LICENSE-Archify-MIT).
 
 ## Licence
 
