@@ -7,6 +7,8 @@ Model: mradermacher `Lumine2-EN.i1-Q4_K_M.gguf` with `Lumine2-EN.mmproj-f16.gguf
 - Steps outside play: 1351 of 2400 from `phase2b/playsegs.jsonl`, where "Time outside play" below says 1345. Both round to 56%.
 - LLM prefill matmuls: 14.5 TFLOP/s, 55% of the FP16 vector peak, weighted by time from `profile/perf.txt`. "Step time" below gives text prefill as a whole at about 13.9 TFLOP/s (53%), a different measure.
 
+Where the case study reads a result differently from this notebook (after a blind review on 8 Dec), the case study is the corrected reading.
+
 Rechecked on 8 Dec: upstream merged experimental ROCm support for RDNA 3 (PR #10) and an experimental Linux client on 7 Dec. The "nobody else has published" line below still held then, searched by repo and model name: GitHub repo search and Hugging Face model search for "lumine2", upstream's issues and PRs for GGUF, llama.cpp, Vulkan and RDNA2, and reddit. None showed an RDNA2 run or a llama.cpp GGUF run that played.
 
 ## The day in one screen
