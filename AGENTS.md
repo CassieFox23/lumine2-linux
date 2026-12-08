@@ -16,14 +16,14 @@ Read this before changing anything; the README says what the client is, and `doc
 | `prompts/` | the shared prompt header, mode endings (from Lumine 2, Apache-2.0) and per-game prompts |
 | `tools/` | replay, comparison and run-summary scripts used for the results |
 | `results/<date>/` | committed results: replay JSONs, step logs, profiles, and that day's `RESULTS.md` |
-| `docs/case-study/` | `numbers.py` (every number in the case study), `render.py`, the templates, and the files they generate |
+| `docs/case-study/` | `numbers.py` (every measured number and ratio in the case study), `render.py`, the templates, and the files they generate |
 
 ## Rules
 
 1. **Input stays fenced.** Input goes only to the Xwayland display this client's own gamescope started. Never weaken the ownership check, and never send input to a display that existed before launch.
 2. **No real-desktop runs.** Don't run the client or a replay unless the person you work for asks: both start llama-server on the GPU, and the client launches a game.
-3. **Frames stay out of git.** `runs/` holds screenshots that can show account names. Commit step logs and JSON results only, never frames.
-4. **Numbers come from files.** Every number in the case study comes from `docs/case-study/numbers.py`, which reads committed results or names an outside source. Edit the templates (`*.tmpl.md`), never the generated `docs/case-study.md` or `case-study.archify.md`, and rerun `numbers.py` then `render.py`.
+3. **Frames stay out of git.** `runs/` holds screenshots that can show account names. Commit step logs and JSON results only, never frames, and search a step log's thoughts for account names first: they describe what's on screen.
+4. **Numbers come from files.** Every measured number and every ratio in the case study comes from `docs/case-study/numbers.py`, which reads committed results or names an outside source. Fixed facts (layer counts, frame sizes, versions) may be typed, with their source beside them. Edit the templates (`*.tmpl.md`), never the generated `docs/case-study.md` or `case-study.archify.md`, and rerun `numbers.py` then `render.py`.
 5. **Say what was measured.** A claim names its run, file or source, and says when it rests on one run. A cause is stated as a cause only when it was measured.
 6. **Style.** Match the files: plain Python, no new dependencies without a reason in the commit message. The why of a change goes in the commit message, not a comment.
 7. **Commits.** One per piece of work, staged by named path, the message says what and why. Never push.

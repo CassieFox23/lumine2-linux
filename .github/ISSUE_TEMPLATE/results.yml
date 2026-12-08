@@ -19,7 +19,7 @@ body:
     id: numbers
     attributes:
       label: Your numbers
-      description: Median step time and frame size at least, and how you measured it (a `tools/replay.py` run, or a live run's `steps.jsonl`). Attach the replay JSON or `steps.jsonl` if you can; never frames.
+      description: Median step time and frame size at least, and how you measured it (a `tools/replay.py` run, or a live run's `steps.jsonl`). Attach the replay JSON or `steps.jsonl` if you can, after searching its thoughts for your account name; never frames.
     validations:
       required: true
   - type: textarea

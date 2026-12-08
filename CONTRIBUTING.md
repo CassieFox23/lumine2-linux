@@ -8,7 +8,7 @@ Issues and pull requests are welcome. This is a personal research project kept b
 - **A bug** (a crash, a run that won't start, input going somewhere it shouldn't): use the "Bug" template.
 - **A security problem**, including input reaching anything but the client's own gamescope display: don't open an issue. See [SECURITY.md](SECURITY.md).
 
-Don't attach frames from `runs/`: they can show your account name and anything else the game displays. Step logs (`steps.jsonl`) and replay JSONs are fine.
+Don't attach frames from `runs/`: they can show your account name and anything else the game displays. Step logs (`steps.jsonl`) and replay JSONs are usually fine, but the model's thoughts in them describe what's on screen, so search them for your account name before you share one.
 
 ## Pull requests
 
@@ -20,7 +20,7 @@ A change is ready when:
 - any AI help is named in the pull request, as [AI_POLICY.md](AI_POLICY.md) asks
 - `python3 -m py_compile lumine2_linux/*.py tools/*.py docs/case-study/*.py` passes
 - `python3 -m lumine2_linux --help` still prints the options
-- if it touches the case study, `python3 docs/case-study/numbers.py && python3 docs/case-study/render.py` leaves `git status` clean, and every number comes from `numbers.py`
+- if it touches the case study, `python3 docs/case-study/numbers.py && python3 docs/case-study/render.py` leaves `git status` clean, and every measured number comes from `numbers.py`
 - a change to the run loop, the server flags or the patch says which card it was tested on, with a replay or a live run's numbers before and after
 
 By contributing you agree your work is released under the GPL-3.0, the same as the rest of the project.
