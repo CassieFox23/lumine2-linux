@@ -42,6 +42,12 @@ def main():
     p.add_argument("--n", type=int, default=150)
     p.add_argument("--start", type=int, default=0, help="first frame index")
     p.add_argument("--seed", type=int, default=None, help="fixed sampling seed, for exact A/B at temperature 1")
+    p.add_argument("--instruction", default=INSTRUCTION)
+    p.add_argument("--force-thought", action="store_true")
+    p.add_argument("--rounds", type=int, default=4)
+    p.add_argument("--think-first", action="store_true")
+    p.add_argument("--rounds-drop-to", type=int, default=None)
+    p.add_argument("--frame-list", default=None, help="comma-separated frame indices, instead of --start/--n")
     a = p.parse_args()
 
     out = Path(a.out)
@@ -50,11 +56,16 @@ def main():
     server, url = start_server(a, log_path)
     try:
         vram = int(open("/sys/class/drm/card1/device/mem_info_vram_used").read()) // 2**20
-        client = LumineClient(url, build_system_prompt(a.game, a.mode, INSTRUCTION), mode=a.mode,
-                              window=a.window, temperature=a.temperature,
+        client = LumineClient(url, build_system_prompt(a.game, a.mode, a.instruction, a.rounds), mode=a.mode,
+                              window=a.window, temperature=a.temperature, history_rounds=a.rounds,
+                              rounds_drop_to=a.rounds_drop_to, force_thought=a.force_thought, think_first=a.think_first,
                               top_p=0.95 if a.mode == "reasoning" else 0.99,
                               extra=None if a.seed is None else {"seed": a.seed})
-        frames = sorted(Path(a.frames).glob("*.jpg"))[a.start:a.start + a.n]
+        frames = sorted(Path(a.frames).glob("*.jpg"))
+        if a.frame_list:
+            frames = [frames[int(i)] for i in a.frame_list.split(",")]
+        else:
+            frames = frames[a.start:a.start + a.n]
         rows = []
         c0, t0 = cpu_secs(server.pid), time.perf_counter()
         for i, f in enumerate(frames):
@@ -64,7 +75,7 @@ def main():
             action, text, tm = client.step(f.read_bytes())
             rows.append({"i": i, "frame": f.name, "hist_frames": hist, "episodes": len(client.episodes),
                          **tm, "overhead_ms": tm["wall_ms"] - tm["prompt_ms"] - tm["gen_ms"],
-                         "thought": bool(action.thought), "valid": action.valid,
+                         "thought": bool(action.thought), "thought_text": action.thought, "valid": action.valid,
                          "dx": action.dx, "dy": action.dy, "wheel": action.wheel, "chunks": action.chunks})
         cpu = (cpu_secs(server.pid) - c0) / (time.perf_counter() - t0)
         log = log_path.read_text(errors="replace")

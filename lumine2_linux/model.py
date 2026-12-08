@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
+THOUGHT_START = "<|thought_start|>"
+FORCE_GRAMMAR = "root ::= <|thought_start|> rest\nrest ::= !<|thought_start|>*"
 ACTION_RE = re.compile(
     r"^(?:<\|thought_start\|>(?P<thought>.*?)<\|thought_end\|>)?"
     r"<\|action_start\|>(?P<dx>-?\d+) (?P<dy>-?\d+) (?P<wheel>-?\d+)"
@@ -48,12 +50,17 @@ def parse_action(text):
 
 class LumineClient:
     def __init__(self, url, system_prompt, mode="instant", window=24, history_rounds=4,
-                 temperature=1.0, top_p=0.99, timeout=120, extra=None):
+                 temperature=1.0, top_p=0.99, timeout=120, extra=None, force_thought=False, rounds_drop_to=None,
+                 think_first=False):
         self.url = url.rstrip("/")
         self.system = {"role": "system", "content": system_prompt}
         self.mode, self.window, self.history_rounds = mode, window, history_rounds
+        self.rounds_drop_to = history_rounds if rounds_drop_to is None else rounds_drop_to
         self.temperature, self.top_p, self.timeout = temperature, top_p, timeout
         self.extra = extra or {}
+        self.force_thought = force_thought and mode == "reasoning"
+        self.think_first = think_first and mode == "reasoning"
+        self.steps = 0
         self.episodes = []     # reasoning rounds: [user, assistant] pairs
         self.recent = []       # sawtooth window of [user, assistant] pairs
 
@@ -66,11 +73,16 @@ class LumineClient:
     def step(self, jpeg_bytes):
         user = {"role": "user", "content": [{"type": "image_url", "image_url": {
             "url": "data:image/jpeg;base64," + base64.b64encode(jpeg_bytes).decode()}}]}
-        if len(self.recent) >= self.window:
+        full = len(self.recent) >= self.window
+        force = (full and self.force_thought) or (self.think_first and self.steps == 0)
+        self.steps += 1
+        if full and not force:
             self.recent = []
         req = {"messages": self._messages(user), "max_tokens": 512 if self.mode == "reasoning" else 64,
                "temperature": self.temperature, "top_p": self.top_p, "top_k": 0, "min_p": 0.0,
                "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}, **self.extra}
+        if force:
+            req["grammar"] = FORCE_GRAMMAR
         t = time.perf_counter()
         r = urllib.request.urlopen(urllib.request.Request(
             self.url + "/v1/chat/completions", data=json.dumps(req).encode(),
@@ -78,14 +90,20 @@ class LumineClient:
         reply = json.load(r)
         wall_ms = (time.perf_counter() - t) * 1000
         text = reply["choices"][0]["message"]["content"].removesuffix("<|im_end|>")
+        if force and not text.startswith(THOUGHT_START):
+            text = THOUGHT_START + text
         action = parse_action(text)
         pair = [user, {"role": "assistant", "content": text}]
         if action.thought and self.mode == "reasoning":
-            self.episodes = (self.episodes + [pair])[-self.history_rounds:]
+            self.episodes = self.episodes + [pair]
+            if len(self.episodes) > self.history_rounds:
+                self.episodes = self.episodes[-self.rounds_drop_to:]
             self.recent = []
+        elif force:
+            self.recent = [pair]
         else:
             self.recent.append(pair)
         tm = reply.get("timings", {})
-        return action, text, {"wall_ms": round(wall_ms), "prompt_n": tm.get("prompt_n"),
+        return action, text, {"forced": force, "wall_ms": round(wall_ms), "prompt_n": tm.get("prompt_n"),
                               "prompt_ms": round(tm.get("prompt_ms", 0)), "gen_n": tm.get("predicted_n"),
                               "gen_ms": round(tm.get("predicted_ms", 0)), "cache_n": tm.get("cache_n")}

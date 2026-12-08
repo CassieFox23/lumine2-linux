@@ -48,6 +48,12 @@ def parse_args(argv=None):
     p.add_argument("--game-size", default="1920x1080", help="gamescope render size (the model card asks for 1080p)")
     p.add_argument("--frame-size", default="960x540", help="size of frames sent to the model")
     p.add_argument("--window", type=int, default=24, help="recent frames kept before a sawtooth reset")
+    p.add_argument("--force-thought", action="store_true",
+                   help="when the window is full, force a thought instead of a silent reset (upstream SASH)")
+    p.add_argument("--think-first", action="store_true", help="force a thought on the first step, to plan from the start")
+    p.add_argument("--rounds", type=int, default=4, help="thought rounds kept in context (upstream keeps 15)")
+    p.add_argument("--rounds-drop-to", type=int, default=None,
+                   help="past --rounds, keep only this many newest rounds (default: slide one at a time)")
     p.add_argument("--max-steps", type=int, default=300)
     p.add_argument("--repeat", default="1",
                    help="200 ms slots per model look: 2 holds each move's last keys one slot longer; "
@@ -220,9 +226,10 @@ def main(argv=None):
                 subprocess.run(["systemctl", "--user", "stop", "llama-swap"], check=True)
                 swap_paused = True
             server, url = start_server(a, run_dir / "llama-server.log")
-        client = LumineClient(url, build_system_prompt(a.game, a.mode, a.instruction),
-                              mode=a.mode, window=a.window,
-                              top_p=0.95 if a.mode == "reasoning" else 0.99)
+        client = LumineClient(url, build_system_prompt(a.game, a.mode, a.instruction, a.rounds),
+                              mode=a.mode, window=a.window, history_rounds=a.rounds,
+                              rounds_drop_to=a.rounds_drop_to, force_thought=a.force_thought,
+                              think_first=a.think_first, top_p=0.95 if a.mode == "reasoning" else 0.99)
         env = dict(kv.split("=", 1) for kv in a.env)
         shim = None if (a.realtime or a.no_timeshim) else (build_timeshim(), CACHE / "frozen-ns")
         gs = Gamescope(shlex.split(a.cmd), a.cwd, gw, gh, run_dir / "gamescope.log", env, shim)
