@@ -196,6 +196,7 @@ put("ours.menu_share_pct", round(100 * outside / (400 * len(played))), "%", "der
 first = [s for s in segs if s["run"] in ("20261207-202154", "20261207-203359", "20261207-204624", "20261207-205252", "20261207-210326",
                                          "20261207-211039", "20261207-212205", "20261207-212824", "20261207-213729", "20261207-214756")]
 put("ours.played_runs", len(played), "runs", "ours", "first-pass runs that reached play")
+put("ours.firstpass_runs", len(first), "runs", "ours", "first-pass runs in all")
 put("ours.unplayed_runs", len(first) - len(played), "runs", "ours", "first-pass runs that never left the menus")
 put("ours.menu_share_all_pct", round(100 * (400 * len(first) - sum(s["play_steps"] for s in first)) / (400 * len(first))), "%", "derived",
     f"phase2b/playsegs.jsonl: all {len(first)} first-pass runs, counting the ones that never reached play")

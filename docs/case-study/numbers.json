@@ -630,6 +630,12 @@
    "source": "ours",
    "note": "first-pass runs that reached play"
   },
+  "ours.firstpass_runs": {
+   "value": 10,
+   "unit": "runs",
+   "source": "ours",
+   "note": "first-pass runs in all"
+  },
   "ours.unplayed_runs": {
    "value": 4,
    "unit": "runs",

@@ -199,18 +199,18 @@ Other 4-bit quants ran within {{ours.quant_max_gain_pct}}% of Q4_K_M at 540p ({{
 
 The setups differ in too many ways to compare play directly; this is not a hardware result. Everything below is one game, one prompt and one evening.
 
-- **Menus.** In the {{ours.played_runs}} first-pass runs that reached play, {{ours.menu_share_pct}}% of steps ({{ours.outside_play_steps}} of {{ours.outside_play_total}}) were outside play: menus, character select and death screens. Counting the {{ours.unplayed_runs}} that never left the menus, it was {{ours.menu_share_all_pct}}% (`results/2026-12-07/phase2b/playsegs.jsonl`; "in play" is spotted by the game HUD's border).
+- **Menus.** In the {{ours.played_runs}} first-pass runs that reached play, {{ours.menu_share_pct}}% of steps ({{ours.outside_play_steps}} of {{ours.outside_play_total}}) were outside play: menus, character select and death screens. Counting the {{ours.unplayed_runs}} that never left the menus too, {{ours.firstpass_runs}} runs in all, it was {{ours.menu_share_all_pct}}% (`results/2026-12-07/phase2b/playsegs.jsonl`; "in play" is spotted by the game HUD's border).
 - **Start screens.** Lumine waited on start screens unless it stopped to think. Forcing a thought, or pressing Space once at start, got it past them.
 - **Level-ups.** On one recorded level-up, replayed {{ours.levelup_probes}} times ({{ours.levelup_wordings}} instruction wordings, {{ours.levelup_seeds}} seeds each), Lumine never pressed Enter: it moused over the cards to read them (`results/2026-12-07/phase2b/lvhist_*.json`). One live run did get through a level-up, by mouse.
-- **The instruction.** With a bare instruction, the first runs clicked to "attack" in a game whose weapons fire on their own. The two runs with the controls spelled out (180112 and 181136) never clicked LB in play. Later default runs clicked LB {{ours.lb_clicks_min}} to {{ours.lb_clicks_max}} times in play, and LB is also how upgrades are picked. So spelling the controls out went with less clicking, on few runs.
+- **The instruction.** With a bare instruction, the first runs clicked to "attack" in a game whose weapons fire on their own. The two runs with the controls spelled out (180112 and 181136) never clicked LB in play. Later default runs clicked LB {{ours.lb_clicks_min}} to {{ours.lb_clicks_max}} times in play, and LB is also how upgrades are picked. Spelling the controls out went with less clicking, though on few runs.
 
-## Lessons for RDNA2 and other cards below the floor
+## Lessons for RDNA2 and other cards below upstream's 16 GB floor
 
 - **Vulkan beat ROCm** for llama.cpp in this build and configuration.
-- **The card's FP16 vector path is what there is.** AMD lists no matrix or 8-bit peak for it, BF16 ran at {{ours.torch_bf16_best_tflops}} TFLOP/s in PyTorch, and llama.cpp's prefill matmuls reach {{ours.llm_prefill_pct_peak}}% of the FP16 vector peak, if they run as FP16 maths.
+- **Plain FP16 arithmetic is the main path.** AMD lists no matrix or 8-bit peak for this card, BF16 ran at {{ours.torch_bf16_best_tflops}} TFLOP/s in PyTorch, and llama.cpp's prefill matmuls reach {{ours.llm_prefill_pct_peak}}% of the FP16 vector peak, if they run as FP16 maths.
 - **Vision attention is the soft spot**: {{ours.vision_attn_pct_peak}}% of that peak, against {{ours.llm_prefill_pct_peak}}% for LLM prefill matmuls.
-- **Pausing the game is what makes it playable.** Below real time, a step mode and a clock shim matter more than any single speedup.
-- **Deciding less often bought more than faster steps.** Adaptive repeat did most of the walking gain.
+- **Pausing the game is what makes it playable.** Below real time, a step mode and a time shim matter more than any single speedup.
+- **Deciding less often gained more than faster steps did.** Adaptive repeat did most of the walking gain.
 - **Menus cost as much as speed.** In these runs, over half the steps went to screens outside play.
 
 ## Not measured yet
@@ -260,17 +260,23 @@ Upstream, vendor and report numbers were read on 8 Dec 2026. Our measurements ar
 | Term | Meaning here |
 | --- | --- |
 | Look, step | One screenshot in, one 200 ms action out. Lumine 2 was built to take a look five times a second. |
+| Run 182139 and the like | A live run, named by its start time (18:21:39 on 7 Dec 2026). Each ran to a step cap (`--max-steps`, 400 or 650 here). |
+| Game agent | An AI that plays a game through the same screen, keyboard and mouse a person uses. |
+| LB, HUD | Lumine's key name for the left mouse button; the game's on-screen display of health, level and time. |
 | Lumine2, Lumine2-EN | The model in the report, which usually thinks in Chinese, and its English-leaning sibling, which this study runs. |
 | Official engine, SASH | Upstream's own server for the model. SASH is its memory layout: recent frames, cleared whenever the model thinks, plus a short list of past thoughts. |
 | llama.cpp, llama-server | An open engine for running language models on ordinary hardware, and its HTTP server. This study runs the model there instead of the official engine. |
 | GGUF, mmproj | llama.cpp's model file format. The mmproj file is the vision part of the model, kept in its own file. |
-| Q4_K_M | A 4-bit-class quantization in llama.cpp: each weight is stored in under 5 bits instead of 16, at some cost in accuracy. |
+| Q4_K_M, Q4_K_S, IQ4_XS, Q4_0, i1 | 4-bit-class quantizations in llama.cpp: each weight is stored in under 5 bits instead of 16, at some cost in accuracy. The `i1` builds were quantized with an importance matrix. |
+| W4A16, INT8 W8A8 | Weights in 4 bits with 16-bit activations; weights and activations both in 8-bit integers. |
+| Matmul | A matrix multiplication, most of the work in a model like this. |
 | FP16, BF16, FP8, INT8 | Number formats, 16, 16, 8 and 8 bits wide. Fewer bits means less memory to read and, on cards built for it, faster maths. |
 | Vector peak, matrix or tensor peak | A card's top speed on plain arithmetic, against its speed on the dedicated matrix units (tensor cores on NVIDIA). The RX 6700 XT's spec page lists only the first. |
 | RDNA2, RDNA 3 | AMD graphics generations: the RX 6000 series and the RX 7000 series. |
 | Vulkan, ROCm, HIP | Two ways to compute on an AMD card: Vulkan is a graphics API that llama.cpp can also compute through; ROCm is AMD's compute stack, and HIP its CUDA-like programming interface. |
-| Triton | A compiler for GPU kernels that upstream's engine relies on. In one test here it failed to compile a matmul kernel. |
-| Vision encoder (ViT) | The part of the model that turns a screenshot into tokens the language model can read. |
+| Triton, hipBLASLt | A compiler for GPU kernels that upstream's engine relies on (in one test here it failed to compile a matmul kernel), and AMD's matrix-multiply library (its error stopped the INT8 test). |
+| gfx1031, gfx1030, HSA_OVERRIDE_GFX_VERSION | AMD's names for this card's chip and a close sibling; the variable makes ROCm treat the card as the sibling, which it supports better. |
+| Vision encoder (ViT), head size | The part of the model that turns a screenshot into tokens the language model can read; head size is the width of each attention head inside it (72 here). |
 | Prefill, decode | Reading the prompt (here mostly the image's tokens) in one pass, then writing the answer one token at a time. |
 | Context, KV cache | How much the model has in view at once, counted in tokens, and the memory that holds it. |
 | MTP drafting | A small extra head guesses the next few tokens, and the model checks them all in one pass, so the answer comes out faster. |
@@ -280,3 +286,5 @@ Upstream, vendor and report numbers were read on 8 Dec 2026. Our measurements ar
 | gamescope, Xwayland, XTest | Valve's compositor, which runs the game off screen here; the X server inside it; and the X extension the client uses to send key and mouse events to it. |
 | PipeWire, GStreamer | The Linux media layer gamescope streams its frames through, and the pipeline tool that reads them. |
 | Step mode, time shim | Pausing the game while the model thinks, and the small preloaded library that hides those pauses from the game's clock. |
+| Overlap, adaptive repeat, image cache | This client's speedups: play plain movement while the model reads the next frame; hold a repeated movement for a second 200 ms slot; keep already-processed frames in llama-server instead of redoing them. |
+| llama-swap | A server that swaps local models in and out. The client pauses it for a run so the two don't share the GPU. |
