@@ -271,7 +271,7 @@ Same instruction as 180112 and 182139. Play stretches are found from the frames 
 
 No run reached a level-up.
 
-- **Forced thought.** Both forced runs were alive past 1:13 when they ended. Every life without it ended by 0:47 (five deaths, plus one second game cut off at 0:31). That's two runs against five lives, so it points one way but proves little. The forced runs also left the start screen on a forced thought (steps 75 and 74), with no help.
+- **Forced thought.** Both forced runs were alive past 1:13 when they ended. Every life without it ended by 0:47 (four deaths, plus one second game cut off at 0:31). That's two runs against five lives, so it points one way but proves little. The forced runs also left the start screen on a forced thought (step 75 in both), with no help.
 - **15 rounds.** No difference from 4 rounds visible in one run each (1:13 vs 1:15). It cost 146 ms more per step in play (1723 vs 1577), from the larger context.
 - **450p.** Four runs, one reached play. Two sat on the warning screen (the forced first thought said "I have officially entered the game" and waited), and one missed START 28 times. Steps were 22% faster (1175 ms). Whether the menu misses come from 450p is unverified (one run each), but 540p stays.
 - **Original Lumine2.** Died at 0:47, inside the EN model's range. With English prompts its thoughts switch language mid-sentence, with broken words: "I will move鼠标 to the center of下方 the screen", "reachedLOORed to5 character selectio0n". All 8 thoughts had Chinese in them. One run.
