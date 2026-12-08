@@ -11,5 +11,5 @@ run	arm	frames	force_thought	rounds	start_keys	model	reached_play_step	outcome
 20261207-214756	450p + Space	800x450	no	4	Space	EN	-	390 steps on the main menu, 28 clicks missed START
 20261207-222917	rerun 450p	800x450	yes	4	Space	EN	140	died 0:32
 20261207-223925	rerun 540p	960x540	yes	4	Space	EN	81	died 0:29, then quit the game (step 352)
-20261207-225107	rerun 450p	800x450	yes	4	Space	EN	-	396 steps in the menus
-20261207-230104	rerun 540p	960x540	yes	4	Space	EN	64	1:35, alive at end
+20261207-225107	rerun 450p	800x450	yes	4	Space	EN	-	396 steps in the menus (ran on 223925's leftover server)
+20261207-230104	rerun 540p	960x540	yes	4	Space	EN	64	1:35, alive at end (ran on 223925's leftover server)

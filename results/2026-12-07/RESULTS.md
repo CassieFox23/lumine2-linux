@@ -9,7 +9,7 @@ The detail is in the sections below, in the order it happened.
 
 - **Speed.** ~1.4–1.6 s a look at 540p, against 136 ms on an RTX 5090 (their number). Game speed in play is ~1/5 to 1/7 at 540p, from overlap, `--repeat auto`, the image-cache patch and `--ctx-checkpoints 64`; the baseline that morning was 1/10.6. Porting the official engine gains nothing on RDNA2, and the remaining software ideas come to roughly 0.8–0.9 s a look (estimate).
 - **Play.** The best lives were 2:05 (182139, no forced thoughts) and 1:35 (230104, forced), both still alive when the run ended. The report has Lumine at about 5 minutes in this game in real time, close to a novice human, picking its own upgrades. The spelled-out instruction cut the clicking to "attack" (none in 180112, though forced run 203359 still clicked LB on 18 play steps).
-- **What's settled.** 540p over 450p: 450p reached play in 2 of 6 runs, 540p with forced thoughts in 4 of 4. Q4_K_M over the other 4-bit quants. A 24-frame window with 4 thought rounds: 15 rounds cost ~110 ms a step for no visible gain. `--ctx-checkpoints 64`. The image-cache patch is exact (150 of 150 seeded steps).
+- **Kept defaults** (chosen, not proven best). 540p over 450p: 450p reached play in 2 of 6 runs, 540p under the same flags in 4 of 5, and time alive didn't separate them. Q4_K_M over the other 4-bit quants. A 24-frame window with 4 thought rounds (15 rounds cost ~110 ms a step and showed nothing in one run). `--ctx-checkpoints 64` and the image-cache patch are measured exact or better (150 of 150 seeded steps for the patch).
 - **What's unsettled.** Whether forced thoughts help play (two good forced runs, but the best run had none), and what `--think-first` does to play (every night run had it). The original Lumine2 died at 0:47 in one run, mixing languages mid-word with English prompts; Chinese prompts are untested.
 - **Menus are the big loss.** 56% of steps were outside play. Lumine waits on start screens unless it thinks (forced thoughts or `--start-keys Space` fix that), can't be prompted to press Enter on a level-up (0 of 12), and once set out to quit the game after a death.
 - **Not tried yet.** Action sampling at top-p 0.99 as upstream does (we use 0.95 for the whole reasoning-mode reply), and a run long enough to reach a level-up with forced thoughts on.
@@ -295,7 +295,7 @@ Across the six runs that played, 1345 of 2400 steps (56%) were outside play: men
 
 ### 450p rerun (7 Dec, 10:29–11:13 PM, all with `--force-thought --think-first --start-keys Space`)
 
-Four runs, interleaved 450p / 540p, nothing else running.
+Four runs, interleaved 450p / 540p. Caveat: 225107 and 230104 ran on 223925's leftover llama-server, because their own couldn't bind the port ("couldn't bind HTTP server socket" in their logs). Same binary, model and flags, so their numbers should be comparable, but they aren't clean starts.
 
 | Run | Frames | Reached play | Game time | Moving, play steps | Median step in play | Game speed in play |
 |---|---|---|---|---|---|---|
@@ -304,6 +304,6 @@ Four runs, interleaved 450p / 540p, nothing else running.
 | 223925 | 540p | step 81 | died 0:29 | 40% of 114 | 1553 ms | 1/7.1 |
 | 230104 | 540p | step 64 | **1:35, alive at end** | 62% of 336 | 1583 ms | 1/6.4 |
 
-**Verdict: 540p stays.** Across both passes, 450p reached play in 2 of 6 runs; 540p with forced thoughts did in 4 of 4. Both 450p lives ended by 0:32. Steps in play were 24% faster at 450p. The runs are few, but every count points the same way. Why 450p is worse at menus is unverified; mouse targets are smaller in the frame, which is one guess.
+**Verdict: 540p stays.** Across both passes, 450p reached play in 2 of 6 runs; 540p under the same flags did in 4 of 5 (202154, 210326, 213729, 223925, 230104). Time alive doesn't separate them: the 450p lives ended at 0:24 and 0:32, the matched 540p lives at 0:17, 0:29 and 0:38, with one alive at 1:35. Steps in play were 24% faster at 450p. The menu count is the only clear difference, on few runs. Why 450p is worse at menus is unverified; mouse targets are smaller in the frame, which is one guess.
 
 **New failure after a death (223925).** After GAME OVER, Lumine decided the task was to quit: "I had planned to move the mouse over the QUIT button and click to quit the game". It pressed Esc for a while, then clicked QUIT on the results screen and later on the main menu, and the game closed at step 352 (the client exits with code 1 when the game is gone).
