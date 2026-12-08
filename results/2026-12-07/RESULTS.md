@@ -220,3 +220,35 @@ The instruction now spells out the game: "...survive as long as possible. Weapon
 - It walked on 264 of 434 play steps.
 - **The level-up** came at 1:08 (step 418). Lumine took about 50 steps on that screen, mostly small mouse moves toward a card, then clicked Magic Wand at step 467. The goal is under 15.
 - The game highlights the first card when the screen opens, so Enter may take it at once. That's unverified.
+
+## Phase 2, second pass (7 Dec night, `phase2b/`)
+
+### Forcing a thought (e10438a)
+
+Upstream forces a thought after 119 frames without one, and every thought clears the frames. `--force-thought` does the same when our 24-frame window fills, instead of the silent reset.
+- **How it's forced.** llama-server's assistant prefill puts an empty `<think>\n\n</think>\n\n` before the prefix (its auto-parser builds the continuation itself), which Lumine never saw in training. So the forced request is a normal request plus a GBNF grammar whose first token must be `<|thought_start|>`. The prompt is the same as any step's.
+- **Check** (seeded, window 3, 9 steps): both forced thoughts were valid, with a thought and an action. The step after each re-read only the new round (`cache_n` 1109 then 1730), the same as after a natural thought.
+- `--think-first` forces a thought on step 0 the same way.
+
+### More thought rounds (`rounds15_*.json`, seeded, window 6, forced thoughts, 140 frames)
+
+| Rule | Re-read after a thought, under the cap | Past the cap | Mean step |
+|---|---|---|---|
+| 15 rounds, drop the oldest (upstream) | ~1.1K tokens, 2.0–2.4 s | ~10K tokens, 13–15 s, every thought | 2335 ms |
+| 15 rounds, drop back to 8 | same | one 5.6K-token re-read (8.2 s) per 8 thoughts | 1963 ms |
+
+Dropping the oldest round changes the prompt's start, so llama-server re-reads every round left. Upstream's engine doesn't: it cuts the round out of the attention cache, shifts the positions back, and keeps the GDN recurrent state as it is, with no re-read (`evict_turn_span`, `server/sash/engine.py:1813`). That is an approximation llama-server has no way to make. Peak context was 14.5K here; with window 24 it's ~24K of 32K. The live arm uses `--rounds 15 --rounds-drop-to 8`.
+
+### Start screens and level-ups: instruction probes (`*hist_*.json`)
+
+Replays of real frames with history, three seeds each, where the frames don't react to the actions:
+
+| Probe | Result |
+|---|---|
+| Photosensitivity screen, 61 frames, old vs new instruction | Space pressed in 1 of 3 seeds, the same seed for both instructions: the one where Lumine thought on step 0 |
+| Same, with `--think-first` | Space in 2 of 3; the third thought "I plan to wait for a new prompt" |
+| Level-up, 23 frames after it opens; 4 instructions (click with LB; press Enter; "don't use the mouse: press Enter at once"; "press Enter right away… never move the mouse") | **Enter 0 of 12.** Lumine moves the mouse toward the cards; one thought: "I want to look at them all before deciding, so I plan to first move the mouse over the Magic Wand option" |
+| Both screens with no history (single frames) | no input at all on any frame |
+
+- **Start screens.** The instruction changes nothing; a thought does. Lumine leaves a start screen when it plans and idles when it doesn't. `--think-first` is on for every live run below.
+- **Level-ups.** No wording got Enter. Lumine reads the cards with the mouse first, as a person would. The instruction stays "click one of the upgrade cards with LB".

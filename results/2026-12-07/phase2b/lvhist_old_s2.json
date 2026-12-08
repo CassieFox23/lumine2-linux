@@ -1,0 +1,1440 @@
+{
+ "config": {
+  "frames": "runs/20261207-182139/frames",
+  "out": "results/2026-12-07/phase2b/lvhist_old_s2.json",
+  "server_bin": "~/code/llama.cpp-lumine/build/bin/llama-server",
+  "model": "~/models/lumine2/Lumine2-EN.i1-Q4_K_M.gguf",
+  "mmproj": "~/models/lumine2/Lumine2-EN.mmproj-f16.gguf",
+  "port": 18096,
+  "server_extra": "",
+  "game": "vampire_survivors_en",
+  "mode": "reasoning",
+  "window": 24,
+  "temperature": 1.0,
+  "no_history": false,
+  "n": 41,
+  "start": 400,
+  "seed": 2,
+  "instruction": "Start a new run from the main menu, then survive as long as possible. Weapons fire on their own, so never click to attack: keep walking with W A S D to stay away from enemies, and walk over the gems they drop. On a level-up screen, click one of the upgrade cards with LB.",
+  "force_thought": false,
+  "rounds": 4,
+  "rounds_drop_to": null,
+  "frame_list": null
+ },
+ "summary": {
+  "steps": 41,
+  "thoughts": 1,
+  "valid": 41,
+  "median_wall_ms": 1400,
+  "median_prompt_ms": 1079,
+  "median_gen_ms": 232,
+  "median_overhead_ms": 94,
+  "vram_mib": 8270,
+  "cpu_cores_busy": 0.37,
+  "mtp_loaded": true,
+  "draft_acceptance": [
+   0.77778,
+   0.72222,
+   0.72222,
+   0.72222,
+   0.72222
+  ]
+ },
+ "steps": [
+  {
+   "i": 0,
+   "frame": "00400.jpg",
+   "hist_frames": 0,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 2610,
+   "prompt_n": 1691,
+   "prompt_ms": 2354,
+   "gen_n": 20,
+   "gen_ms": 235,
+   "cache_n": 0,
+   "overhead_ms": 21,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 1,
+   "frame": "00401.jpg",
+   "hist_frames": 1,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1280,
+   "prompt_n": 521,
+   "prompt_ms": 1021,
+   "gen_n": 20,
+   "gen_ms": 227,
+   "cache_n": 1711,
+   "overhead_ms": 32,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 2,
+   "frame": "00402.jpg",
+   "hist_frames": 2,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1291,
+   "prompt_n": 522,
+   "prompt_ms": 1024,
+   "gen_n": 20,
+   "gen_ms": 226,
+   "cache_n": 2251,
+   "overhead_ms": 41,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 3,
+   "frame": "00403.jpg",
+   "hist_frames": 3,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1319,
+   "prompt_n": 522,
+   "prompt_ms": 1035,
+   "gen_n": 20,
+   "gen_ms": 233,
+   "cache_n": 2792,
+   "overhead_ms": 51,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 4,
+   "frame": "00404.jpg",
+   "hist_frames": 4,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1332,
+   "prompt_n": 522,
+   "prompt_ms": 1039,
+   "gen_n": 20,
+   "gen_ms": 227,
+   "cache_n": 3333,
+   "overhead_ms": 66,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 5,
+   "frame": "00405.jpg",
+   "hist_frames": 5,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1343,
+   "prompt_n": 522,
+   "prompt_ms": 1044,
+   "gen_n": 20,
+   "gen_ms": 230,
+   "cache_n": 3874,
+   "overhead_ms": 69,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 6,
+   "frame": "00406.jpg",
+   "hist_frames": 6,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1367,
+   "prompt_n": 522,
+   "prompt_ms": 1059,
+   "gen_n": 20,
+   "gen_ms": 231,
+   "cache_n": 4415,
+   "overhead_ms": 77,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 7,
+   "frame": "00407.jpg",
+   "hist_frames": 7,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1384,
+   "prompt_n": 522,
+   "prompt_ms": 1062,
+   "gen_n": 20,
+   "gen_ms": 232,
+   "cache_n": 4956,
+   "overhead_ms": 90,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 8,
+   "frame": "00408.jpg",
+   "hist_frames": 8,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1400,
+   "prompt_n": 522,
+   "prompt_ms": 1066,
+   "gen_n": 20,
+   "gen_ms": 236,
+   "cache_n": 5497,
+   "overhead_ms": 98,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 9,
+   "frame": "00409.jpg",
+   "hist_frames": 9,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1420,
+   "prompt_n": 522,
+   "prompt_ms": 1075,
+   "gen_n": 20,
+   "gen_ms": 239,
+   "cache_n": 6038,
+   "overhead_ms": 106,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 10,
+   "frame": "00410.jpg",
+   "hist_frames": 10,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1431,
+   "prompt_n": 522,
+   "prompt_ms": 1080,
+   "gen_n": 20,
+   "gen_ms": 235,
+   "cache_n": 6579,
+   "overhead_ms": 116,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 11,
+   "frame": "00411.jpg",
+   "hist_frames": 11,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1448,
+   "prompt_n": 522,
+   "prompt_ms": 1087,
+   "gen_n": 20,
+   "gen_ms": 235,
+   "cache_n": 7120,
+   "overhead_ms": 126,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 12,
+   "frame": "00412.jpg",
+   "hist_frames": 12,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1460,
+   "prompt_n": 522,
+   "prompt_ms": 1090,
+   "gen_n": 20,
+   "gen_ms": 238,
+   "cache_n": 7661,
+   "overhead_ms": 132,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 13,
+   "frame": "00413.jpg",
+   "hist_frames": 13,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1522,
+   "prompt_n": 522,
+   "prompt_ms": 1130,
+   "gen_n": 20,
+   "gen_ms": 238,
+   "cache_n": 8202,
+   "overhead_ms": 154,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 14,
+   "frame": "00414.jpg",
+   "hist_frames": 14,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1544,
+   "prompt_n": 522,
+   "prompt_ms": 1137,
+   "gen_n": 20,
+   "gen_ms": 240,
+   "cache_n": 8743,
+   "overhead_ms": 167,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 15,
+   "frame": "00415.jpg",
+   "hist_frames": 15,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1557,
+   "prompt_n": 522,
+   "prompt_ms": 1127,
+   "gen_n": 20,
+   "gen_ms": 230,
+   "cache_n": 9284,
+   "overhead_ms": 200,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 16,
+   "frame": "00416.jpg",
+   "hist_frames": 16,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1594,
+   "prompt_n": 522,
+   "prompt_ms": 1147,
+   "gen_n": 20,
+   "gen_ms": 233,
+   "cache_n": 9825,
+   "overhead_ms": 214,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 17,
+   "frame": "00417.jpg",
+   "hist_frames": 17,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1605,
+   "prompt_n": 522,
+   "prompt_ms": 1155,
+   "gen_n": 20,
+   "gen_ms": 233,
+   "cache_n": 10366,
+   "overhead_ms": 217,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 18,
+   "frame": "00418.jpg",
+   "hist_frames": 18,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1621,
+   "prompt_n": 522,
+   "prompt_ms": 1157,
+   "gen_n": 20,
+   "gen_ms": 234,
+   "cache_n": 10907,
+   "overhead_ms": 230,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 19,
+   "frame": "00419.jpg",
+   "hist_frames": 19,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1635,
+   "prompt_n": 522,
+   "prompt_ms": 1165,
+   "gen_n": 20,
+   "gen_ms": 233,
+   "cache_n": 11448,
+   "overhead_ms": 237,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 20,
+   "frame": "00420.jpg",
+   "hist_frames": 20,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1670,
+   "prompt_n": 522,
+   "prompt_ms": 1188,
+   "gen_n": 20,
+   "gen_ms": 234,
+   "cache_n": 11989,
+   "overhead_ms": 248,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 21,
+   "frame": "00421.jpg",
+   "hist_frames": 21,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1674,
+   "prompt_n": 522,
+   "prompt_ms": 1177,
+   "gen_n": 20,
+   "gen_ms": 238,
+   "cache_n": 12530,
+   "overhead_ms": 259,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 22,
+   "frame": "00422.jpg",
+   "hist_frames": 22,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1659,
+   "prompt_n": 522,
+   "prompt_ms": 1147,
+   "gen_n": 20,
+   "gen_ms": 237,
+   "cache_n": 13071,
+   "overhead_ms": 275,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 23,
+   "frame": "00423.jpg",
+   "hist_frames": 23,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1692,
+   "prompt_n": 522,
+   "prompt_ms": 1177,
+   "gen_n": 20,
+   "gen_ms": 235,
+   "cache_n": 13612,
+   "overhead_ms": 280,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ],
+    [
+     "D"
+    ]
+   ]
+  },
+  {
+   "i": 24,
+   "frame": "00424.jpg",
+   "hist_frames": 0,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1597,
+   "prompt_n": 520,
+   "prompt_ms": 1029,
+   "gen_n": 17,
+   "gen_ms": 246,
+   "cache_n": 1171,
+   "overhead_ms": 322,
+   "thought": false,
+   "valid": true,
+   "dx": -40,
+   "dy": -15,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 25,
+   "frame": "00425.jpg",
+   "hist_frames": 1,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1229,
+   "prompt_n": 522,
+   "prompt_ms": 1023,
+   "gen_n": 14,
+   "gen_ms": 182,
+   "cache_n": 1707,
+   "overhead_ms": 24,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 26,
+   "frame": "00426.jpg",
+   "hist_frames": 2,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1301,
+   "prompt_n": 522,
+   "prompt_ms": 1050,
+   "gen_n": 17,
+   "gen_ms": 218,
+   "cache_n": 2242,
+   "overhead_ms": 33,
+   "thought": false,
+   "valid": true,
+   "dx": -40,
+   "dy": -10,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 27,
+   "frame": "00427.jpg",
+   "hist_frames": 3,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1255,
+   "prompt_n": 522,
+   "prompt_ms": 1058,
+   "gen_n": 14,
+   "gen_ms": 153,
+   "cache_n": 2780,
+   "overhead_ms": 44,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 28,
+   "frame": "00428.jpg",
+   "hist_frames": 4,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1268,
+   "prompt_n": 522,
+   "prompt_ms": 1060,
+   "gen_n": 14,
+   "gen_ms": 153,
+   "cache_n": 3315,
+   "overhead_ms": 55,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 29,
+   "frame": "00429.jpg",
+   "hist_frames": 5,
+   "episodes": 0,
+   "forced": false,
+   "wall_ms": 1288,
+   "prompt_n": 522,
+   "prompt_ms": 1079,
+   "gen_n": 14,
+   "gen_ms": 154,
+   "cache_n": 3850,
+   "overhead_ms": 55,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 30,
+   "frame": "00430.jpg",
+   "hist_frames": 6,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 2255,
+   "prompt_n": 522,
+   "prompt_ms": 1074,
+   "gen_n": 67,
+   "gen_ms": 1119,
+   "cache_n": 4385,
+   "overhead_ms": 62,
+   "thought": true,
+   "valid": true,
+   "dx": -65,
+   "dy": -115,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 31,
+   "frame": "00431.jpg",
+   "hist_frames": 0,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 2104,
+   "prompt_n": 1108,
+   "prompt_ms": 1758,
+   "gen_n": 17,
+   "gen_ms": 222,
+   "cache_n": 1171,
+   "overhead_ms": 124,
+   "thought": false,
+   "valid": true,
+   "dx": -70,
+   "dy": 85,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 32,
+   "frame": "00432.jpg",
+   "hist_frames": 1,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 1311,
+   "prompt_n": 522,
+   "prompt_ms": 1054,
+   "gen_n": 17,
+   "gen_ms": 223,
+   "cache_n": 2295,
+   "overhead_ms": 34,
+   "thought": false,
+   "valid": true,
+   "dx": -40,
+   "dy": 55,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 33,
+   "frame": "00433.jpg",
+   "hist_frames": 2,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 1329,
+   "prompt_n": 522,
+   "prompt_ms": 1061,
+   "gen_n": 17,
+   "gen_ms": 226,
+   "cache_n": 2833,
+   "overhead_ms": 42,
+   "thought": false,
+   "valid": true,
+   "dx": -20,
+   "dy": 20,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 34,
+   "frame": "00434.jpg",
+   "hist_frames": 3,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 1345,
+   "prompt_n": 522,
+   "prompt_ms": 1068,
+   "gen_n": 17,
+   "gen_ms": 227,
+   "cache_n": 3371,
+   "overhead_ms": 50,
+   "thought": false,
+   "valid": true,
+   "dx": -20,
+   "dy": 15,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 35,
+   "frame": "00435.jpg",
+   "hist_frames": 4,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 1363,
+   "prompt_n": 522,
+   "prompt_ms": 1086,
+   "gen_n": 17,
+   "gen_ms": 225,
+   "cache_n": 3909,
+   "overhead_ms": 52,
+   "thought": false,
+   "valid": true,
+   "dx": -20,
+   "dy": 15,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 36,
+   "frame": "00436.jpg",
+   "hist_frames": 5,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 1384,
+   "prompt_n": 522,
+   "prompt_ms": 1083,
+   "gen_n": 17,
+   "gen_ms": 224,
+   "cache_n": 4447,
+   "overhead_ms": 77,
+   "thought": false,
+   "valid": true,
+   "dx": -30,
+   "dy": 20,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 37,
+   "frame": "00437.jpg",
+   "hist_frames": 6,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 1346,
+   "prompt_n": 522,
+   "prompt_ms": 1089,
+   "gen_n": 14,
+   "gen_ms": 190,
+   "cache_n": 4985,
+   "overhead_ms": 67,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": 0,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 38,
+   "frame": "00438.jpg",
+   "hist_frames": 7,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 1579,
+   "prompt_n": 522,
+   "prompt_ms": 1091,
+   "gen_n": 17,
+   "gen_ms": 256,
+   "cache_n": 5520,
+   "overhead_ms": 232,
+   "thought": false,
+   "valid": true,
+   "dx": -40,
+   "dy": 20,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 39,
+   "frame": "00439.jpg",
+   "hist_frames": 8,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 1420,
+   "prompt_n": 522,
+   "prompt_ms": 1079,
+   "gen_n": 15,
+   "gen_ms": 254,
+   "cache_n": 6058,
+   "overhead_ms": 87,
+   "thought": false,
+   "valid": true,
+   "dx": 0,
+   "dy": -10,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "i": 40,
+   "frame": "00440.jpg",
+   "hist_frames": 9,
+   "episodes": 1,
+   "forced": false,
+   "wall_ms": 1351,
+   "prompt_n": 522,
+   "prompt_ms": 1069,
+   "gen_n": 14,
+   "gen_ms": 188,
+   "cache_n": 6594,
+   "overhead_ms": 94,
+   "thought": false,
+   "valid": true,
+   "dx": 5,
+   "dy": -5,
+   "wheel": 0,
+   "chunks": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  }
+ ]
+}
