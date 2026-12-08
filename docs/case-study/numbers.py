@@ -246,16 +246,5 @@ csv_out("gap.csv", ["measure", "times"], [
     ["Decode, per pass", v("gap.decode_per_pass")],
     ["Whole step, short context", v("gap.720p_vs_5090_1k")],
 ])
-csv_out("spec-ratio.csv", ["ratio", "times"], [
-    ["5090 FP8 tensor / 6700 XT FP16 vector", v("hw.fp8_5090_vs_fp16_ours")],
-    ["5090 BF16 tensor / 6700 XT FP16 vector", v("hw.bf16_5090_vs_fp16_ours")],
-    ["5090 / 6700 XT bandwidth", v("hw.bw_5090_vs_ours")],
-    ["7900 XTX / 6700 XT FP16 vector", v("hw.fp16vec_7900_vs_ours")],
-    ["7900 XTX / 6700 XT bandwidth", v("hw.bw_7900_vs_ours")],
-])
 csv_out("ladder.csv", ["stage", "slowdown"], [[l, sl] for l, sl, *_ in LADDER])
-csv_out("frame-size.csv", ["frames", "ms"], [
-    ["720p", v("ours.720p_step_ms")], ["540p", v("ours.540p_step_ms")], ["450p", v("ours.450p_step_ms")],
-    ["360p (stock)", v("ours.360p_stock_ms")],
-])
-print(f"{len(N)} numbers, 5 CSVs")
+print(f"{len(N)} numbers, 3 CSVs")

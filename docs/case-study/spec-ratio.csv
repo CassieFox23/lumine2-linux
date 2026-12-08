@@ -1,6 +1,0 @@
-ratio,times
-5090 FP8 tensor / 6700 XT FP16 vector,20.4
-5090 BF16 tensor / 6700 XT FP16 vector,10.2
-5090 / 6700 XT bandwidth,3.5
-7900 XTX / 6700 XT FP16 vector,2.3
-7900 XTX / 6700 XT bandwidth,2.5
