@@ -1,0 +1,760 @@
+{
+ "sources": {
+  "report": "Lumine 2 technical report, arXiv 2612.02332v1 (1 Dec 2026)",
+  "readme": "LumineResearch/Lumine2 README at 9c0ab7e (read 8 Dec 2026)",
+  "pr10": "LumineResearch/Lumine2 PR #10, merged 7 Dec 2026 (read 8 Dec 2026)",
+  "pr24": "LumineResearch/Lumine2 PR #24, open (read 8 Dec 2026)",
+  "amd6700": "AMD Radeon RX 6700 XT product page, amd.com (read 8 Dec 2026)",
+  "amd7900": "AMD Radeon RX 7900 XTX product page, amd.com (read 8 Dec 2026)",
+  "nvh100": "NVIDIA H100 product page, H100 NVL column, nvidia.com (read 8 Dec 2026)",
+  "ours": "measured on the RX 6700 XT, 7 Dec 2026, results/2026-12-07",
+  "timer": "in-game timer read off saved run frames by eye, +/- 1 s (RESULTS.md, 7 Dec 2026)",
+  "derived": "computed by numbers.py from the rows it names"
+ },
+ "numbers": {
+  "their.r3_5090_123k_ms": {
+   "value": 156,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7 / §6.2: R3 engine, RTX 5090 D v2, 20-token action, 123K context, 720p"
+  },
+  "their.r3_5090_1k_ms": {
+   "value": 120,
+   "unit": "ms",
+   "source": "report",
+   "note": "§6.2: standalone RTX 5090 at 1K context"
+  },
+  "their.live_5090_mean_ms": {
+   "value": 136,
+   "unit": "ms",
+   "source": "report",
+   "note": "§6.2: live mean co-running Genshin at 30 fps, SASH, 41.4K mean context"
+  },
+  "their.live_5090_within_budget_pct": {
+   "value": 99.6,
+   "unit": "%",
+   "source": "report",
+   "note": "§6.2: share of action turns within 200 ms"
+  },
+  "their.r3_h100_123k_ms": {
+   "value": 100,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7: R3, one H100 NVL, 123K context"
+  },
+  "their.r0_5090_123k_ms": {
+   "value": 745,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7: R0, BF16 eager baseline, RTX 5090 D v2"
+  },
+  "their.r0_h100_123k_ms": {
+   "value": 552,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7: R0, BF16 eager baseline, one H100 NVL"
+  },
+  "their.r3_5090_vit_ms": {
+   "value": 22,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7, R3 row, RTX 5090 D v2 (read off the rendered figure)"
+  },
+  "their.r3_5090_prefill_ms": {
+   "value": 70,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7, R3 row, RTX 5090 D v2 (read off the rendered figure)"
+  },
+  "their.r3_5090_decode_ms": {
+   "value": 61,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7, R3 row, RTX 5090 D v2 (read off the rendered figure)"
+  },
+  "their.r3_5090_host_ms": {
+   "value": 3,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7, R3 row, RTX 5090 D v2 (read off the rendered figure)"
+  },
+  "their.r0_5090_vit_ms": {
+   "value": 34,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7, R0 row, RTX 5090 D v2 (read off the rendered figure)"
+  },
+  "their.r0_5090_prefill_ms": {
+   "value": 155,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7, R0 row, RTX 5090 D v2 (read off the rendered figure)"
+  },
+  "their.r0_5090_decode_ms": {
+   "value": 554,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7, R0 row, RTX 5090 D v2 (read off the rendered figure)"
+  },
+  "their.r0_5090_host_ms": {
+   "value": 3,
+   "unit": "ms",
+   "source": "report",
+   "note": "Fig. 7, R0 row, RTX 5090 D v2 (read off the rendered figure)"
+  },
+  "their.decode_tokens": {
+   "value": 20,
+   "unit": "tokens",
+   "source": "report",
+   "note": "Fig. 7: matched 20-token action turns"
+  },
+  "their.frame_tokens": {
+   "value": 880,
+   "unit": "tokens",
+   "source": "report",
+   "note": "§6.2: a 720p frame is 880 visual tokens"
+  },
+  "their.prefill_tokens": {
+   "value": 892,
+   "unit": "tokens",
+   "source": "report",
+   "note": "App. B.2: warm turns prefill T=892 tokens"
+  },
+  "their.peak_vram_5090_gb": {
+   "value": 14.1,
+   "unit": "GB",
+   "source": "report",
+   "note": "Fig. 7, R3, PyTorch peak allocated"
+  },
+  "their.min_vram_gb": {
+   "value": 16,
+   "unit": "GB",
+   "source": "readme",
+   "note": "Server needs ≥16 GB VRAM (24 GB+ recommended)"
+  },
+  "their.r3_5090_decode_step_ms": {
+   "value": 10.36,
+   "unit": "ms",
+   "source": "report",
+   "note": "Table 6: one T=4 decode step (draft + verify), 123K context"
+  },
+  "pr24.w4a16_alloc_gb": {
+   "value": 7.17,
+   "unit": "GB",
+   "source": "pr24",
+   "note": "RTX 3080 Ti 12 GB, w4a16 checkpoint, allocated; smoke test only, no step time posted"
+  },
+  "pr24.int8w4a16_alloc_gb": {
+   "value": 8.16,
+   "unit": "GB",
+   "source": "pr24",
+   "note": "same PR, int8-w4a16 checkpoint, allocated"
+  },
+  "their.sol_e2e_pct": {
+   "value": 71.7,
+   "unit": "%",
+   "source": "report",
+   "note": "Table 6: end-to-end turn, % of speed-of-light"
+  },
+  "their.sol_vit_pct": {
+   "value": 51.4,
+   "unit": "%",
+   "source": "report",
+   "note": "Table 6: ViT"
+  },
+  "their.sol_prefill_gemm_pct": {
+   "value": 86.6,
+   "unit": "%",
+   "source": "report",
+   "note": "Table 6: LLM prefill FP8 GEMMs"
+  },
+  "their.train_h100s": {
+   "value": 256,
+   "unit": "GPUs",
+   "source": "report",
+   "note": "Table 2"
+  },
+  "their.train_hours_cpt": {
+   "value": 250,
+   "unit": "h",
+   "source": "report",
+   "note": "Table 2: continual pretraining"
+  },
+  "their.train_hours_reason": {
+   "value": 21,
+   "unit": "h",
+   "source": "report",
+   "note": "Table 2: reasoning training"
+  },
+  "their.vs_survive_min": {
+   "value": 5,
+   "unit": "min",
+   "source": "report",
+   "note": "§8.2: about 5 minutes in Vampire Survivors, real time, H100 inference"
+  },
+  "pr10.xtx_720p_median_ms": {
+   "value": 865.0,
+   "unit": "ms",
+   "source": "pr10",
+   "note": "RX 7900 XTX, upstream engine on ROCm 7.2.1 in WSL2, 720p, 893 prefill + 13 generated tokens, turns 3-12, kv up to 11,752"
+  },
+  "pr10.xtx_peak_vram_gib": {
+   "value": 13.13,
+   "unit": "GiB",
+   "source": "pr10",
+   "note": "allocated peak across 12 turns"
+  },
+  "hw.rx_6700_xt_ours.fp16_tflops": {
+   "value": 26.43,
+   "unit": "TFLOPS",
+   "source": "amd6700",
+   "note": "FP16 vector peak"
+  },
+  "hw.rx_6700_xt_ours.fp8_tflops": {
+   "value": null,
+   "unit": "TFLOPS",
+   "source": "amd6700",
+   "note": "none listed"
+  },
+  "hw.rx_6700_xt_ours.bandwidth_gbs": {
+   "value": 384,
+   "unit": "GB/s",
+   "source": "amd6700",
+   "note": "memory bandwidth as listed"
+  },
+  "hw.rx_6700_xt_ours.vram_gb": {
+   "value": 12,
+   "unit": "GB",
+   "source": "amd6700",
+   "note": ""
+  },
+  "hw.rx_7900_xtx.fp16_tflops": {
+   "value": 123,
+   "unit": "TFLOPS",
+   "source": "amd7900",
+   "note": "FP16 matrix peak"
+  },
+  "hw.rx_7900_xtx.fp8_tflops": {
+   "value": 123,
+   "unit": "TFLOPS",
+   "source": "amd7900",
+   "note": "INT8 matrix peak (TOPS)"
+  },
+  "hw.rx_7900_xtx.bandwidth_gbs": {
+   "value": 960,
+   "unit": "GB/s",
+   "source": "amd7900",
+   "note": "memory bandwidth as listed"
+  },
+  "hw.rx_7900_xtx.vram_gb": {
+   "value": 24,
+   "unit": "GB",
+   "source": "amd7900",
+   "note": ""
+  },
+  "hw.rtx_5090_d_v2.fp16_tflops": {
+   "value": 269.0,
+   "unit": "TFLOPS",
+   "source": "report",
+   "note": "BF16 tensor, dense, FP32 accumulate"
+  },
+  "hw.rtx_5090_d_v2.fp8_tflops": {
+   "value": 537.9,
+   "unit": "TFLOPS",
+   "source": "report",
+   "note": "FP8 tensor, dense, FP32 accumulate"
+  },
+  "hw.rtx_5090_d_v2.bandwidth_gbs": {
+   "value": 1344,
+   "unit": "GB/s",
+   "source": "report",
+   "note": "memory bandwidth as listed"
+  },
+  "hw.rtx_5090_d_v2.vram_gb": {
+   "value": 24,
+   "unit": "GB",
+   "source": "report",
+   "note": ""
+  },
+  "hw.h100_nvl.fp16_tflops": {
+   "value": 1671,
+   "unit": "TFLOPS",
+   "source": "nvh100",
+   "note": "FP16/BF16 tensor, with sparsity"
+  },
+  "hw.h100_nvl.fp8_tflops": {
+   "value": 3341,
+   "unit": "TFLOPS",
+   "source": "nvh100",
+   "note": "FP8 tensor, with sparsity"
+  },
+  "hw.h100_nvl.bandwidth_gbs": {
+   "value": 3900,
+   "unit": "GB/s",
+   "source": "nvh100",
+   "note": "memory bandwidth as listed"
+  },
+  "hw.h100_nvl.vram_gb": {
+   "value": 94,
+   "unit": "GB",
+   "source": "nvh100",
+   "note": ""
+  },
+  "hw.rx_7900_xtx.fp16_vector_tflops": {
+   "value": 61.4,
+   "unit": "TFLOPS",
+   "source": "amd7900",
+   "note": "FP16 vector peak, same basis as the 6700 XT's"
+  },
+  "ours.720p_step_ms": {
+   "value": 1811,
+   "unit": "ms",
+   "source": "ours",
+   "note": "phase2/res_720_a.json: patched server, Q4_K_M, temperature 0, 60 frames, no history (~2K context), MTP on"
+  },
+  "ours.720p_step_b_ms": {
+   "value": 1791,
+   "unit": "ms",
+   "source": "ours",
+   "note": "phase2/res_720_b.json: same, second pass"
+  },
+  "ours.720p_prompt_ms": {
+   "value": 1603,
+   "unit": "ms",
+   "source": "ours",
+   "note": "vision encoder + LLM prefill + preprocessing, as llama-server reports it"
+  },
+  "ours.720p_gen_ms": {
+   "value": 154,
+   "unit": "ms",
+   "source": "ours",
+   "note": "action decode"
+  },
+  "ours.720p_overhead_ms": {
+   "value": 30,
+   "unit": "ms",
+   "source": "ours",
+   "note": "request time outside prompt and decode"
+  },
+  "ours.720p_frame_tokens": {
+   "value": 890.0,
+   "unit": "tokens",
+   "source": "ours",
+   "note": "prompt tokens per new 720p frame"
+  },
+  "ours.720p_gen_tokens": {
+   "value": 14.0,
+   "unit": "tokens",
+   "source": "ours",
+   "note": "tokens per action"
+  },
+  "ours.540p_step_ms": {
+   "value": 1190,
+   "unit": "ms",
+   "source": "ours",
+   "note": "phase2/res_540_a.json, same setup as the 720p row"
+  },
+  "ours.450p_step_ms": {
+   "value": 909,
+   "unit": "ms",
+   "source": "ours",
+   "note": "phase2/res_450_a.json, same setup"
+  },
+  "ours.720p_hist_stock_ms": {
+   "value": 2332,
+   "unit": "ms",
+   "source": "ours",
+   "note": "sweep/A_ub512.json: stock server, 12 steps"
+  },
+  "ours.720p_hist_stock_mtp_ms": {
+   "value": 2289,
+   "unit": "ms",
+   "source": "ours",
+   "note": "sweep/C_ub2048_mtp.json: stock server, 12 steps"
+  },
+  "ours.720p_rocm_ms": {
+   "value": 3156,
+   "unit": "ms",
+   "source": "ours",
+   "note": "sweep/hip_try3_A_ub512.json: stock server, 12 steps"
+  },
+  "ours.540p_rocm_ms": {
+   "value": 1671,
+   "unit": "ms",
+   "source": "ours",
+   "note": "sweep/hip_try3_S_r540_nohist_ub512.json: stock server, 12 steps"
+  },
+  "ours.540p_vulkan_stock_ms": {
+   "value": 1322,
+   "unit": "ms",
+   "source": "ours",
+   "note": "sweep/S_r540_nohist_ub512.json: stock server, 12 steps"
+  },
+  "ours.360p_stock_ms": {
+   "value": 856,
+   "unit": "ms",
+   "source": "ours",
+   "note": "sweep/R_r360_nohist.json: stock server, 12 steps"
+  },
+  "ours.agree_720p_vs_720p": {
+   "value": 1.0,
+   "unit": "share",
+   "source": "ours",
+   "note": "phase2/res_720_b.json against res_720_a.json: share of 33 ms key chunks that match (temperature 0, 60 frames)"
+  },
+  "ours.agree_540p_vs_720p": {
+   "value": 0.683,
+   "unit": "share",
+   "source": "ours",
+   "note": "phase2/res_540_a.json against res_720_a.json: share of 33 ms key chunks that match (temperature 0, 60 frames)"
+  },
+  "ours.agree_450p_vs_720p": {
+   "value": 0.789,
+   "unit": "share",
+   "source": "ours",
+   "note": "phase2/res_450_a.json against res_720_a.json: share of 33 ms key chunks that match (temperature 0, 60 frames)"
+  },
+  "ours.quant_q4_k_m_ms": {
+   "value": 1179,
+   "unit": "ms",
+   "source": "ours",
+   "note": "phase1/quant_Q4_K_M_a.json: 540p, no history, temperature 0, 80 frames, patched server"
+  },
+  "ours.quant_q4_k_s_ms": {
+   "value": 1166,
+   "unit": "ms",
+   "source": "ours",
+   "note": "phase1/quant_Q4_K_S_a.json: 540p, no history, temperature 0, 80 frames, patched server"
+  },
+  "ours.quant_iq4_xs_ms": {
+   "value": 1201,
+   "unit": "ms",
+   "source": "ours",
+   "note": "phase1/quant_IQ4_XS_a.json: 540p, no history, temperature 0, 80 frames, patched server"
+  },
+  "ours.quant_q4_0_ms": {
+   "value": 1155,
+   "unit": "ms",
+   "source": "ours",
+   "note": "phase1/quant_Q4_0_a.json: 540p, no history, temperature 0, 80 frames, patched server"
+  },
+  "ours.540p_vision_ms": {
+   "value": 317,
+   "unit": "ms",
+   "source": "ours",
+   "note": "profile/perf.txt: vision encoder graph, median"
+  },
+  "ours.540p_llm_prefill_ms": {
+   "value": 517,
+   "unit": "ms",
+   "source": "ours",
+   "note": "profile/perf.txt: LLM prefill graph (510 image tokens), median"
+  },
+  "ours.540p_decode_graph_ms": {
+   "value": 21,
+   "unit": "ms",
+   "source": "ours",
+   "note": "profile/perf.txt: one decode pass, median"
+  },
+  "ours.vision_attn_tflops": {
+   "value": 3.88,
+   "unit": "TFLOP/s",
+   "source": "ours",
+   "note": "profile/perf.txt: vision attention, head size 72"
+  },
+  "ours.llm_prefill_matmul_tflops": {
+   "value": 14.5,
+   "unit": "TFLOP/s",
+   "source": "ours",
+   "note": "profile/perf.txt: LLM prefill matmuls (q4_K/q6_K), throughput weighted by time; matmul time only"
+  },
+  "ours.torch_bf16_best_tflops": {
+   "value": 5.89,
+   "unit": "TFLOP/s",
+   "source": "ours",
+   "note": "phase1/torchbench.json: best BF16 GEMM in PyTorch ROCm"
+  },
+  "ours.torch_fp16_best_tflops": {
+   "value": 19.18,
+   "unit": "TFLOP/s",
+   "source": "ours",
+   "note": "phase1/torchbench.json: best FP16 GEMM in PyTorch ROCm"
+  },
+  "ours.540p_live_min_ms": {
+   "value": 1498,
+   "unit": "ms",
+   "source": "ours",
+   "note": "phase2b/playsegs.jsonl: lowest per-run median step in play, 540p EN runs"
+  },
+  "ours.540p_live_max_ms": {
+   "value": 1589,
+   "unit": "ms",
+   "source": "ours",
+   "note": "same, highest"
+  },
+  "ours.540p_live_runs": {
+   "value": 5,
+   "unit": "runs",
+   "source": "ours",
+   "note": "runs in the live 540p rows"
+  },
+  "ours.540p_live_median_ms": {
+   "value": 1577,
+   "unit": "ms",
+   "source": "ours",
+   "note": "same, median of 5 runs (540p, EN model, 4 thought rounds)"
+  },
+  "ours.outside_play_steps": {
+   "value": 1351,
+   "unit": "steps",
+   "source": "ours",
+   "note": "phase2b/playsegs.jsonl: steps outside play in the 6 first-pass runs that played, 400 steps each"
+  },
+  "ours.outside_play_total": {
+   "value": 2400,
+   "unit": "steps",
+   "source": "ours",
+   "note": "same runs, all steps"
+  },
+  "ours.menu_share_pct": {
+   "value": 56,
+   "unit": "%",
+   "source": "derived",
+   "note": "outside_play_steps / outside_play_total"
+  },
+  "ours.vram_card_mib": {
+   "value": 8266,
+   "unit": "MiB",
+   "source": "ours",
+   "note": "phase2/res_540_a.json: whole card in use during the replay (sysfs), desktop included"
+  },
+  "ours.ladder_0_slowdown": {
+   "value": 10.6,
+   "unit": "x slower than real time",
+   "source": "timer",
+   "note": "Morning baseline: step mode + time shim: run 141849, steps 125-200"
+  },
+  "ours.ladder_0_looks": {
+   "value": 5.0,
+   "unit": "looks per game second",
+   "source": "timer",
+   "note": "run 141849, steps 125-200"
+  },
+  "ours.ladder_0_timer_err_pct": {
+   "value": 7,
+   "unit": "%",
+   "source": "derived",
+   "note": "+/- 1 s on about 15 s of game time"
+  },
+  "ours.ladder_1_slowdown": {
+   "value": 11.8,
+   "unit": "x slower than real time",
+   "source": "timer",
+   "note": "Same code, afternoon control: run 163554, steps 121-149"
+  },
+  "ours.ladder_1_looks": {
+   "value": 4.7,
+   "unit": "looks per game second",
+   "source": "timer",
+   "note": "run 163554, steps 121-149"
+  },
+  "ours.ladder_1_timer_err_pct": {
+   "value": 17,
+   "unit": "%",
+   "source": "derived",
+   "note": "+/- 1 s on about 6 s of game time"
+  },
+  "ours.ladder_2_slowdown": {
+   "value": 7.5,
+   "unit": "x slower than real time",
+   "source": "timer",
+   "note": "+ overlap, repeat auto, image cache; clicking: run 165341, steps 146-170"
+  },
+  "ours.ladder_2_looks": {
+   "value": 4.0,
+   "unit": "looks per game second",
+   "source": "timer",
+   "note": "run 165341, steps 146-170"
+  },
+  "ours.ladder_2_timer_err_pct": {
+   "value": 17,
+   "unit": "%",
+   "source": "derived",
+   "note": "+/- 1 s on about 6 s of game time"
+  },
+  "ours.ladder_3_slowdown": {
+   "value": 4.5,
+   "unit": "x slower than real time",
+   "source": "timer",
+   "note": "+ same build; walking: run 165341, steps 296-329"
+  },
+  "ours.ladder_3_looks": {
+   "value": 2.75,
+   "unit": "looks per game second",
+   "source": "timer",
+   "note": "run 165341, steps 296-329"
+  },
+  "ours.ladder_3_timer_err_pct": {
+   "value": 8,
+   "unit": "%",
+   "source": "derived",
+   "note": "+/- 1 s on about 12 s of game time"
+  },
+  "ours.walk_full_look_rate_slowdown": {
+   "value": 7.7,
+   "unit": "x",
+   "source": "timer",
+   "note": "RESULTS.md: the walking stretch's 1.53 s step at one look per 200 ms"
+  },
+  "ours.play_slowdown_min": {
+   "value": 5.6,
+   "unit": "x",
+   "source": "timer",
+   "note": "in-play game speed, fastest of the default-arm runs (540p, EN, 4 rounds)"
+  },
+  "ours.play_slowdown_max": {
+   "value": 7.1,
+   "unit": "x",
+   "source": "timer",
+   "note": "same, slowest"
+  },
+  "ours.best_life_s": {
+   "value": 125,
+   "unit": "s",
+   "source": "timer",
+   "note": "run 182139: alive at 2:05 when the 650-step run ended"
+  },
+  "ours.best_forced_life_s": {
+   "value": 95,
+   "unit": "s",
+   "source": "timer",
+   "note": "run 230104: alive at 1:35 when the 400-step run ended"
+  },
+  "ours.levelup_probes": {
+   "value": 12,
+   "unit": "probes",
+   "source": "ours",
+   "note": "phase2b/lvhist_*.json: 4 instruction wordings x 3 seeds on level-up frames"
+  },
+  "ours.levelup_enter": {
+   "value": 0,
+   "unit": "probes",
+   "source": "ours",
+   "note": "probes in which Lumine pressed Enter at all"
+  },
+  "budget_ms": {
+   "value": 200,
+   "unit": "ms",
+   "source": "report",
+   "note": "§6: one frame every 200 ms (5 Hz)"
+  },
+  "gap.720p_vs_budget": {
+   "value": 9.1,
+   "unit": "x",
+   "source": "derived",
+   "note": "ours.720p_step_ms / budget_ms: our 720p step against the 200 ms budget"
+  },
+  "gap.540p_live_vs_budget": {
+   "value": 7.9,
+   "unit": "x",
+   "source": "derived",
+   "note": "ours.540p_live_median_ms / budget_ms: our 540p step in live play against the budget"
+  },
+  "gap.720p_vs_5090_1k": {
+   "value": 15.1,
+   "unit": "x",
+   "source": "derived",
+   "note": "ours.720p_step_ms / their.r3_5090_1k_ms: both at short context (ours ~2K, theirs 1K)"
+  },
+  "gap.720p_vs_5090_123k": {
+   "value": 11.6,
+   "unit": "x",
+   "source": "derived",
+   "note": "ours.720p_step_ms / their.r3_5090_123k_ms: theirs at 123K context, ours ~2K: flatters us"
+  },
+  "gap.720p_vs_7900xtx": {
+   "value": 2.1,
+   "unit": "x",
+   "source": "derived",
+   "note": "ours.720p_step_ms / pr10.xtx_720p_median_ms: both 720p, short context; different engines"
+  },
+  "their.r3_5090_vit_prefill_ms": {
+   "value": 92,
+   "unit": "ms",
+   "source": "derived",
+   "note": "ViT + LLM prefill, R3 row"
+  },
+  "gap.prefill": {
+   "value": 17.4,
+   "unit": "x",
+   "source": "derived",
+   "note": "ours.720p_prompt_ms / their.r3_5090_vit_prefill_ms: image + prefill; theirs at 123K, ours ~2K"
+  },
+  "ours.720p_ms_per_token": {
+   "value": 11.0,
+   "unit": "ms/token",
+   "source": "derived",
+   "note": "720p decode / tokens"
+  },
+  "their.r3_5090_ms_per_token": {
+   "value": 3.05,
+   "unit": "ms/token",
+   "source": "derived",
+   "note": "R3 decode / 20 tokens"
+  },
+  "gap.decode_per_token": {
+   "value": 3.6,
+   "unit": "x",
+   "source": "derived",
+   "note": "ours.720p_ms_per_token / their.r3_5090_ms_per_token: both with MTP drafting; theirs at 123K"
+  },
+  "gap.decode_per_pass": {
+   "value": 2.0,
+   "unit": "x",
+   "source": "derived",
+   "note": "ours.540p_decode_graph_ms / their.r3_5090_decode_step_ms: our median decode graph (draft and verify mixed) vs their T=4 step"
+  },
+  "hw.bw_5090_vs_ours": {
+   "value": 3.5,
+   "unit": "x",
+   "source": "derived",
+   "note": "hw.rtx_5090_d_v2.bandwidth_gbs / hw.rx_6700_xt_ours.bandwidth_gbs: pin bandwidth, same basis"
+  },
+  "hw.bf16_5090_vs_fp16_ours": {
+   "value": 10.2,
+   "unit": "x",
+   "source": "derived",
+   "note": "hw.rtx_5090_d_v2.fp16_tflops / hw.rx_6700_xt_ours.fp16_tflops: 5090 dense BF16 tensor vs 6700 XT FP16 vector: each card's best half-precision path"
+  },
+  "hw.fp8_5090_vs_fp16_ours": {
+   "value": 20.4,
+   "unit": "x",
+   "source": "derived",
+   "note": "hw.rtx_5090_d_v2.fp8_tflops / hw.rx_6700_xt_ours.fp16_tflops: 5090 dense FP8 tensor vs 6700 XT FP16 vector: the format their engine runs in"
+  },
+  "hw.bw_7900_vs_ours": {
+   "value": 2.5,
+   "unit": "x",
+   "source": "derived",
+   "note": "hw.rx_7900_xtx.bandwidth_gbs / hw.rx_6700_xt_ours.bandwidth_gbs: AMD pages, same basis"
+  },
+  "hw.fp16vec_7900_vs_ours": {
+   "value": 2.3,
+   "unit": "x",
+   "source": "derived",
+   "note": "hw.rx_7900_xtx.fp16_vector_tflops / hw.rx_6700_xt_ours.fp16_tflops: AMD pages, FP16 vector, same basis"
+  },
+  "ours.llm_prefill_pct_peak": {
+   "value": 55,
+   "unit": "%",
+   "source": "derived",
+   "note": "LLM prefill matmul TFLOP/s / FP16 vector peak (AMD's basis, not a roofline)"
+  },
+  "ours.vision_attn_pct_peak": {
+   "value": 15,
+   "unit": "%",
+   "source": "derived",
+   "note": "vision attention TFLOP/s / FP16 vector peak"
+  }
+ }
+}

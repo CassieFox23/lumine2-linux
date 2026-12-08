@@ -1,0 +1,87 @@
+{
+ "schema_version": 1,
+ "diagram_type": "waterfall",
+ "meta": {
+  "title": "One 720p look, RX 6700 XT against RTX 5090 D v2",
+  "subtitle": "Ours: median parts of 60 replayed steps (their medians need not add up to the median step). Theirs: report Fig. 7, R3 engine at 123K context.",
+  "evidence": "measured",
+  "unit": "ms",
+  "quality_profile": "showcase"
+ },
+ "spans": [
+  {
+   "id": "ours",
+   "name": "RX 6700 XT, llama.cpp Vulkan",
+   "service": "ours",
+   "start": 0,
+   "end": 1811,
+   "detail": "Median step, Q4_K_M, about 2K context, 14 tokens"
+  },
+  {
+   "id": "ours-prompt",
+   "name": "Image encode + prefill",
+   "service": "ours",
+   "parent": "ours",
+   "start": 0,
+   "duration": 1603,
+   "detail": "890 prompt tokens per new frame"
+  },
+  {
+   "id": "ours-decode",
+   "name": "Action decode",
+   "service": "ours",
+   "parent": "ours",
+   "start": 1603,
+   "duration": 154,
+   "detail": "14 tokens with MTP drafting"
+  },
+  {
+   "id": "ours-host",
+   "name": "Request overhead",
+   "service": "ours",
+   "parent": "ours",
+   "start": 1757,
+   "duration": 30
+  },
+  {
+   "id": "theirs",
+   "name": "RTX 5090 D v2, official engine",
+   "service": "upstream",
+   "start": 0,
+   "end": 156,
+   "detail": "FP8 weights and KV cache, CUDA graphs, 20 tokens"
+  },
+  {
+   "id": "theirs-vit",
+   "name": "ViT encode",
+   "service": "upstream",
+   "parent": "theirs",
+   "start": 0,
+   "duration": 22
+  },
+  {
+   "id": "theirs-prefill",
+   "name": "LLM prefill",
+   "service": "upstream",
+   "parent": "theirs",
+   "start": 22,
+   "duration": 70
+  },
+  {
+   "id": "theirs-decode",
+   "name": "Decode",
+   "service": "upstream",
+   "parent": "theirs",
+   "start": 92,
+   "duration": 61
+  },
+  {
+   "id": "theirs-host",
+   "name": "Host",
+   "service": "upstream",
+   "parent": "theirs",
+   "start": 153,
+   "duration": 3
+  }
+ ]
+}

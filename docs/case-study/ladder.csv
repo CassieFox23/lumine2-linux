@@ -1,0 +1,5 @@
+stage,slowdown
+Morning baseline: step mode + time shim,10.6
+"Same code, afternoon control",11.8
+"+ overlap, repeat auto, image cache; clicking",7.5
++ same build; walking,4.5

@@ -1,0 +1,5 @@
+measure,times
+Image + prefill,17.4
+"Decode, per token",3.6
+"Decode, per pass",2.0
+"Whole step, short context",15.1
