@@ -1,0 +1,15 @@
+run	arm	frames	force_thought	rounds	start_keys	model	reached_play_step	outcome
+20261207-202154	control	960x540	no	4	-	EN	67	died 0:17; 2nd game 0:31, alive at end
+20261207-203359	forced	960x540	yes	4	-	EN	141	1:15, alive at end
+20261207-204624	450p	800x450	no	4	-	EN	-	400 steps on the photosensitivity screen
+20261207-205252	original model	960x540	no	4	-	original	136	died 0:47
+20261207-210326	control	960x540	no	4	-	EN	-	400 steps on the photosensitivity screen
+20261207-211039	forced, 15 rounds	960x540	yes	15 (drop to 8)	-	EN	191	1:13, alive at end
+20261207-212205	450p	800x450	no	4	-	EN	-	400 steps on the photosensitivity screen
+20261207-212824	450p + Space	800x450	no	4	Space	EN	98	died 0:24, then 150+ steps on character select
+20261207-213729	control + Space	960x540	no	4	Space	EN	91	died 0:38
+20261207-214756	450p + Space	800x450	no	4	Space	EN	-	390 steps on the main menu, 28 clicks missed START
+20261207-222917	rerun 450p	800x450	yes	4	Space	EN	140	died 0:32
+20261207-223925	rerun 540p	960x540	yes	4	Space	EN	81	died 0:29, then quit the game (step 352)
+20261207-225107	rerun 450p	800x450	yes	4	Space	EN	-	396 steps in the menus
+20261207-230104	rerun 540p	960x540	yes	4	Space	EN	64	1:35, alive at end

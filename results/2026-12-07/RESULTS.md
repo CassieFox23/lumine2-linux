@@ -3,6 +3,18 @@
 Lumine2-EN on an RX 6700 XT (12 GB, RDNA2), Ryzen 9 5900X, llama.cpp Vulkan build a105b1924.
 Model: mradermacher `Lumine2-EN.i1-Q4_K_M.gguf` with `Lumine2-EN.mmproj-f16.gguf`.
 
+## The day in one screen
+
+The detail is in the sections below, in the order it happened.
+
+- **Speed.** ~1.4–1.6 s a look at 540p, against 136 ms on an RTX 5090 (their number). Game speed in play is ~1/5 to 1/7 at 540p, from overlap, `--repeat auto`, the image-cache patch and `--ctx-checkpoints 64`; the baseline that morning was 1/10.6. Porting the official engine gains nothing on RDNA2, and the remaining software ideas come to roughly 0.8–0.9 s a look (estimate).
+- **Play.** The best lives were 2:05 (182139, no forced thoughts) and 1:35 (230104, forced), both still alive when the run ended. The report has Lumine at about 5 minutes in this game in real time, close to a novice human, picking its own upgrades. The spelled-out instruction cut the clicking to "attack" (none in 180112, though forced run 203359 still clicked LB on 18 play steps).
+- **What's settled.** 540p over 450p: 450p reached play in 2 of 6 runs, 540p with forced thoughts in 4 of 4. Q4_K_M over the other 4-bit quants. A 24-frame window with 4 thought rounds: 15 rounds cost ~110 ms a step for no visible gain. `--ctx-checkpoints 64`. The image-cache patch is exact (150 of 150 seeded steps).
+- **What's unsettled.** Whether forced thoughts help play (two good forced runs, but the best run had none), and what `--think-first` does to play (every night run had it). The original Lumine2 died at 0:47 in one run, mixing languages mid-word with English prompts; Chinese prompts are untested.
+- **Menus are the big loss.** 56% of steps were outside play. Lumine waits on start screens unless it thinks (forced thoughts or `--start-keys Space` fix that), can't be prompted to press Enter on a level-up (0 of 12), and once set out to quit the game after a death.
+- **Not tried yet.** Action sampling at top-p 0.99 as upstream does (we use 0.95 for the whole reasoning-mode reply), and a run long enough to reach a level-up with forced thoughts on.
+- **Nobody else has published** Lumine 2 on an RDNA2 card or a llama.cpp GGUF run that played (GitHub, Hugging Face, Reddit and web searched at 10:30 PM; Chinese forums and Discord not searched). The public reports are an RX 7900 XTX on the official engine (~865 ms, PR #10) and an RTX 3080 Ti 12 GB fork (issue #18, PR #24).
+
 ## Does the GGUF behave like Lumine 2?
 
 - The five Lumine tokens tokenize as single ids 248077–248081, matching upstream `special_tokens.py`.
