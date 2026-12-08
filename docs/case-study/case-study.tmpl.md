@@ -9,7 +9,9 @@ The charts and comparison tables are in [case-study.html](case-study.html): down
 - At the trained 720p, one look takes **{{ours.720p_step_ms}} ms**: {{gap.720p_vs_budget}}x the 200 ms budget. At 540p in live play the median is {{ours.540p_live_median_ms}} ms ({{gap.540p_live_vs_budget}}x).
 - At similar short context, the RTX 5090 D v2 takes {{their.r3_5090_1k_ms}} ms, {{gap.720p_vs_5090_1k}}x faster. An RX 7900 XTX running upstream's own engine takes {{pr10.xtx_720p_median_ms}} ms, {{gap.720p_vs_7900xtx}}x faster.
 - The gap is mostly image encoding and prefill: {{gap.prefill}}x, even with the 5090 at 123K context. Here, LLM prefill matmuls already reach {{ours.llm_prefill_pct_peak}}% of the card's FP16 vector peak, and AMD lists no matrix or 8-bit peak for this card.
-- So Lumine plays here only with the game paused between looks: 1/{{ours.play_slowdown_min}} to 1/{{ours.play_slowdown_max}} speed in play.
+- So Lumine plays here only with the game paused between looks: 1/{{ours.play_slowdown_min}} to 1/{{ours.play_slowdown_max}} speed in play, across the {{ours.540p_live_runs}} default live runs.
+
+Each number is sourced in the sections below.
 
 ## What Lumine 2 was built for
 
@@ -45,7 +47,7 @@ From the technical report (arXiv 2612.02332v1) and the upstream README at 9c0ab7
 | RX 6700 XT, this client | 540p | about 2K | 14 | {{ours.540p_step_ms}} ms |
 | RX 6700 XT, live play, {{ours.540p_live_runs}} runs | 540p | up to {{ours.540p_live_peak_ctx_k}}K | varies | {{ours.540p_live_min_ms}} to {{ours.540p_live_max_ms}} ms |
 
-Upstream rows are theirs: the report's Fig. 7 and §6.2, and PR #10. Our 720p and 540p rows replay the same 60 gameplay frames at temperature 0, with no history, on the patched server. A second 720p pass gave {{ours.720p_step_b_ms}} ms. The live row is the median step while in play, per run.
+Upstream rows are theirs: the report's Fig. 7 and §6.2, and PR #10. Our 720p and 540p rows replay the same 60 gameplay frames at temperature 0, with no history, on the patched server. A second 720p pass gave {{ours.720p_step_b_ms}} ms (`results/2026-12-07/phase2/res_720_*.json`). The live row is the median step while in play, per run, from `phase2b/playsegs.jsonl`; the context peak is from the runs' step logs.
 
 Our short context flatters us against the 123K rows. At similar short context the 5090 is {{gap.720p_vs_5090_1k}}x faster.
 
@@ -66,7 +68,7 @@ A 540p frame on this card, from the Vulkan per-op timer (`results/2026-12-07/pro
 | Vision encoder (27 layers, 2,040 patches) | {{ours.540p_vision_ms}} ms |
 | LLM prefill (510 image tokens) | {{ours.540p_llm_prefill_ms}} ms |
 
-LLM prefill matmuls run at {{ours.llm_prefill_matmul_tflops}} TFLOP/s, {{ours.llm_prefill_pct_peak}}% of the card's FP16 vector peak. Vision attention (head size 72) runs at {{ours.vision_attn_tflops}} TFLOP/s, {{ours.vision_attn_pct_peak}}%. Upstream's whole turn reaches {{their.sol_e2e_pct}}% of its own roofline (report Table 6), a different measure from our share of a vendor peak.
+From the same profile: LLM prefill matmuls run at {{ours.llm_prefill_matmul_tflops}} TFLOP/s, {{ours.llm_prefill_pct_peak}}% of the card's FP16 vector peak (weighted by time). Vision attention (head size 72) runs at {{ours.vision_attn_tflops}} TFLOP/s, {{ours.vision_attn_pct_peak}}%. Upstream's whole turn reaches {{their.sol_e2e_pct}}% of its own roofline (report Table 6), a different measure from our share of a vendor peak.
 
 ## How much of the gap is the hardware
 
@@ -78,7 +80,7 @@ Measured against the RTX 5090 D v2's official engine:
 | Decode, per token (theirs at 123K) | {{gap.decode_per_token}} |
 | Whole step (theirs at 1K) | {{gap.720p_vs_5090_1k}} |
 
-From the vendors' own figures, each on its own basis:
+Computed from the figures in [The cards on paper](#the-cards-on-paper), each on its own basis:
 
 | Ratio | Times |
 | --- | --- |
@@ -99,7 +101,7 @@ The prefill gap sits between the BF16 and FP8 compute ratios, and the per-token 
 | RTX 5090 D v2 | {{hw.rtx_5090_d_v2.fp16_tflops}} TFLOPS, BF16 tensor, dense | {{hw.rtx_5090_d_v2.fp8_tflops}} TFLOPS, FP8 tensor, dense | {{hw.rtx_5090_d_v2.bandwidth_gbs}} GB/s | {{hw.rtx_5090_d_v2.vram_gb}} GB | report App. B.2 |
 | H100 NVL | {{hw.h100_nvl.fp16_tflops}} TFLOPS, with sparsity | {{hw.h100_nvl.fp8_tflops}} TFLOPS, with sparsity | {{hw.h100_nvl.bandwidth_gbs}} GB/s | {{hw.h100_nvl.vram_gb}} GB | NVIDIA product page |
 
-Vendor pages read 8 Dec 2026. The RX 7900 XTX's FP16 vector peak is {{hw.rx_7900_xtx.fp16_vector_tflops}} TFLOPS, the same basis as the 6700 XT's.
+Vendor pages read 8 Dec 2026. AMD's RX 7900 XTX page also lists an FP16 vector peak of {{hw.rx_7900_xtx.fp16_vector_tflops}} TFLOPS, the same basis as the 6700 XT's.
 
 ## Why not run the official engine here
 
@@ -111,7 +113,7 @@ Vendor pages read 8 Dec 2026. The RX 7900 XTX's FP16 vector peak is {{hw.rx_7900
 | Memory | {{pr10.xtx_peak_vram_gib}} GiB peak on an RX 7900 XTX | {{ours.vram_card_mib}} MiB in use on the whole card during a replay |
 | 720p step | {{pr10.xtx_720p_median_ms}} ms on an RX 7900 XTX | {{ours.720p_step_ms}} ms here |
 
-Our numbers are from `results/2026-12-07/phase1/torchbench.json` (PyTorch 2.15 with HIP 7.15). Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026 (PR #10). It was not tried here with upstream's installer; the memory peak and the Triton failure rule it out on 12 GB.
+Our speed numbers are from `results/2026-12-07/phase1/torchbench.json` (PyTorch 2.15 with HIP 7.15). The {{pr10.xtx_peak_vram_gib}} GiB peak is PR #10's; our {{ours.vram_card_mib}} MiB is from `phase2/res_540_a.json`, read from the card's own counter. Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026 (PR #10). It was not tried here with upstream's installer; the memory peak and the Triton failure rule it out on 12 GB.
 
 A 12 GB NVIDIA port is in review upstream (PR #24, RTX 3080 Ti): it allocates {{pr24.w4a16_alloc_gb}} GB with W4A16 weights, or {{pr24.int8w4a16_alloc_gb}} GB with INT8 and W4A16. No step time is posted there yet.
 
@@ -122,7 +124,7 @@ A 12 GB NVIDIA port is in review upstream (PR #24, RTX 3080 Ti): it allocates {{
   - input goes by XTest **only to that gamescope's own display**, so a wrong action can't reach the desktop;
   - the pointer is drawn onto each frame, because the stream leaves it out and the model trained with one.
 - **Step mode.** A real-time loop can't work at {{ours.720p_step_ms}} ms a look. The client pauses the game while the model thinks, then lets it run for one 200 ms action. A small preloaded shim hides the paused time from the game's clock.
-- **llama.cpp instead of the official engine**, on Vulkan. The ROCm build of llama.cpp was slower here: {{ours.720p_rocm_ms}} ms against {{ours.720p_hist_stock_ms}} ms at 720p (stock servers, 12 steps), and it only ran with `-fa off --image-max-tokens 1024`.
+- **llama.cpp instead of the official engine**, on Vulkan. The ROCm build of llama.cpp was slower here: {{ours.720p_rocm_ms}} ms against {{ours.720p_hist_stock_ms}} ms at 720p (stock servers, 12 steps, `results/2026-12-07/sweep/`), and it only ran with `-fa off --image-max-tokens 1024`.
 
 ## What software won back
 
@@ -133,14 +135,14 @@ A 12 GB NVIDIA port is in review upstream (PR #24, RTX 3080 Ti): it allocates {{
 | Overlap, adaptive repeat, image cache; Lumine clicking | {{ours.ladder_2_slowdown}}x | {{ours.ladder_2_looks}} | ±{{ours.ladder_2_timer_err_pct}}% |
 | Same build; Lumine walking | {{ours.ladder_3_slowdown}}x | {{ours.ladder_3_looks}} | ±{{ours.ladder_3_timer_err_pct}}% |
 
-Game time is read off the in-game timer in saved frames, ±1 s. Part of the walking gain is looking less often; at the full look rate that stretch would be {{ours.walk_full_look_rate_slowdown}}x slower than real time.
+Runs and stretches, from `RESULTS.md` (Phase 1 live runs): 141849 steps 125–200; 163554 steps 121–149; 165341 steps 146–170 and 296–329. Game time is read off the in-game timer in saved frames, ±1 s. Part of the walking gain is looking less often; at the full look rate that stretch would be {{ours.walk_full_look_rate_slowdown}}x slower than real time.
 
 - **Overlap**: while the action is plain held movement, the game plays it as the model reads the next frame.
 - **Adaptive repeat**: a repeated movement is held for a second 200 ms slot during that wait.
-- **Image cache** (`patches/llama-server-image-cache.patch`): llama-server keeps decoded, preprocessed and encoded frames instead of redoing them every request. A seeded 150-step replay chose the same actions as the stock server.
+- **Image cache** (`patches/llama-server-image-cache.patch`): llama-server keeps decoded, preprocessed and encoded frames instead of redoing them every request. A seeded 150-step replay chose the same actions as the stock server (`phase1/seeded_*.json`).
 - **64 context checkpoints**, so the save point after old thoughts survives a full window.
 
-Frame size trades speed for faithfulness:
+Frame size trades speed for faithfulness. Same 60 frames, temperature 0, no history (`phase2/res_*.json`); matching is the share of 33 ms key chunks equal to the 720p run's:
 
 | Frames | Median step | Key chunks matching 720p |
 | --- | --- | --- |
@@ -148,7 +150,7 @@ Frame size trades speed for faithfulness:
 | 540p | {{ours.540p_step_ms}} ms | {{ours.agree_540p_vs_720p}} |
 | 450p | {{ours.450p_step_ms}} ms | {{ours.agree_450p_vs_720p}} |
 
-540p stays the default: live, 450p reached gameplay in fewer runs. Other 4-bit quants were no faster than Q4_K_M ({{ours.quant_q4_k_m_ms}} ms): Q4_K_S {{ours.quant_q4_k_s_ms}}, IQ4_XS {{ours.quant_iq4_xs_ms}}, Q4_0 {{ours.quant_q4_0_ms}}.
+540p stays the default: live, 450p reached gameplay in fewer runs. Other 4-bit quants were no faster than Q4_K_M at 540p ({{ours.quant_q4_k_m_ms}} ms, `phase1/quant_*_a.json`): Q4_K_S {{ours.quant_q4_k_s_ms}}, IQ4_XS {{ours.quant_iq4_xs_ms}}, Q4_0 {{ours.quant_q4_0_ms}}.
 
 ## How it plays at a fraction of real time
 
@@ -160,13 +162,15 @@ Frame size trades speed for faithfulness:
 | Recent frames kept | 120 | 24 |
 | Frame size | 720p | 540p |
 | Game clock | real time | paused between looks |
-| Vampire Survivors | about {{their.vs_survive_min}} minutes (§8.2) | best lives {{ours.best_life_s}} s and {{ours.best_forced_life_s}} s, both cut off by the step cap |
+| Vampire Survivors | about {{their.vs_survive_min}} minutes (§8.2) | best lives {{ours.best_life_s}} s (run 182139) and {{ours.best_forced_life_s}} s (run 230104), both cut off by the step cap |
 
 The setups differ in too many ways to compare play directly; this is not a hardware result.
 
-- {{ours.menu_share_pct}}% of steps fell outside play ({{ours.outside_play_steps}} of {{ours.outside_play_total}}): menus, character select and death screens.
+In play, the {{ours.540p_live_runs}} default runs (540p, 4 thought rounds) ran at 1/{{ours.play_slowdown_min}} to 1/{{ours.play_slowdown_max}} of real speed, read off the in-game timer (`RESULTS.md`, Phase 2 live runs).
+
+- {{ours.menu_share_pct}}% of steps fell outside play ({{ours.outside_play_steps}} of {{ours.outside_play_total}}, the six first-pass runs that reached play, `phase2b/playsegs.jsonl`): menus, character select and death screens.
 - Lumine waits on start screens unless it stops to think. Forcing a thought, or pressing Space once at start, gets it past them.
-- On level-up screens it mouses over the cards to read them. No instruction wording got it to press Enter: {{ours.levelup_enter}} of {{ours.levelup_probes}} probes.
+- On level-up screens it mouses over the cards to read them. No instruction wording got it to press Enter: {{ours.levelup_enter}} of {{ours.levelup_probes}} probes (`phase2b/lvhist_*.json`).
 - Spelling out the controls in the instruction mattered. Without it, Lumine clicked to "attack" in a game whose weapons fire on their own.
 
 ## Lessons for RDNA2 and other cards below the floor
