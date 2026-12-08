@@ -252,3 +252,31 @@ Replays of real frames with history, three seeds each, where the frames don't re
 
 - **Start screens.** The instruction changes nothing; a thought does. Lumine leaves a start screen when it plans and idles when it doesn't. `--think-first` is on for every live run below.
 - **Level-ups.** No wording got Enter. Lumine reads the cards with the mouse first, as a person would. The instruction stays "click one of the upgrade cards with LB".
+
+### Live runs, second pass (10 runs, 400 steps each, `--overlap --repeat auto --think-first`, patched server)
+
+Same instruction as 180112 and 182139. Play stretches are found from the frames (`tools/playsegs.py`: the in-play HUD has a gold XP-bar border on the top row), and game times are read off the timer at each stretch's first and last frame.
+
+| Run | Arm | Reached play | Game time | Moving, play steps | Median step in play | Game speed in play |
+|---|---|---|---|---|---|---|
+| 202154 | control | step 67 | died 0:17; 2nd game 0:31, alive at end | 44% of 183 | 1589 ms | 1/7.0 |
+| 210326 | control | never: 400 steps on the photosensitivity screen | | | | |
+| 213729 | control + `--start-keys Space` | step 91 | died 0:38 | 63% of 125 | 1498 ms | 1/5.6 |
+| 203359 | `--force-thought` | step 141 | **1:15, alive at end** | 53% of 259 | 1577 ms | 1/6.6 |
+| 211039 | `--force-thought --rounds 15 --rounds-drop-to 8` | step 191 | **1:13, alive at end** | 90% of 209 | 1723 ms | 1/5.3 |
+| 205252 | original Lumine2, English prompts | step 136 | died 0:47 | 46% of 169 | 1518 ms | 1/5.6 |
+| 204624, 212205 | 450p | never: 400 steps each on the photosensitivity screen | | | | |
+| 212824 | 450p + Space | step 98 | died 0:24, then 150+ steps on character select | 48% of 104 | 1175 ms | 1/6.0 |
+| 214756 | 450p + Space | never: 390 steps on the main menu, 28 clicks that missed START | | | | |
+
+No run reached a level-up.
+
+- **Forced thought.** Both forced runs were alive past 1:13 when they ended. Every life without it ended by 0:47 (five deaths, plus one second game cut off at 0:31). That's two runs against five lives, so it points one way but proves little. The forced runs also left the start screen on a forced thought (steps 75 and 74), with no help.
+- **15 rounds.** No difference from 4 rounds visible in one run each (1:13 vs 1:15). It cost 146 ms more per step in play (1723 vs 1577), from the larger context.
+- **450p.** Four runs, one reached play. Two sat on the warning screen (the forced first thought said "I have officially entered the game" and waited), and one missed START 28 times. Steps were 22% faster (1175 ms). Whether the menu misses come from 450p is unverified (one run each), but 540p stays.
+- **Original Lumine2.** Died at 0:47, inside the EN model's range. With English prompts its thoughts switch language mid-sentence, with broken words: "I will move鼠标 to the center of下方 the screen", "reachedLOORed to5 character selectio0n". All 8 thoughts had Chinese in them. One run.
+- **Start screens.** Without help, 3 of 5 EN runs never left the first screens. `--think-first` alone wasn't enough: the thought read the warning screen as one to wait on. Forced thoughts (every 25 steps) and `--start-keys Space` both got past it every time.
+
+### Time outside play (frame reuse sizing)
+
+Across the six runs that played, 1345 of 2400 steps (56%) were outside play: menus, character select, death screens. 435 of those repeated the previous frame byte for byte, which the image cache already reuses. The other 910 are where near-identical reuse (Eventful-style) could act. If it skipped the whole vision encoder on each (~317 ms at 540p, measured 7 Dec), it would save ~288 s of these runs' 3947 s, about 7% (an upper bound, estimate). The bigger cost is Lumine spending half its steps in menus at all.
