@@ -15,6 +15,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -138,8 +139,17 @@ def start_server(a, log_path):
            "--port", str(a.port), "--ctx-size", "32768", "--parallel", "1", "--special",
            "--reasoning-format", "none", "--no-webui", "--spec-type", "draft-mtp",
            "--ctx-checkpoints", "64"] + shlex.split(getattr(a, "server_extra", "") or "")
-    proc = subprocess.Popen(cmd, stdout=open(log_path, "w"), stderr=subprocess.STDOUT, start_new_session=True)
     url = f"http://127.0.0.1:{a.port}"
+    try:
+        urllib.request.urlopen(url + "/health", timeout=2)
+        taken = True
+    except urllib.error.HTTPError:
+        taken = True
+    except OSError:
+        taken = False
+    if taken:
+        raise RuntimeError(f"something already answers on port {a.port} (a leftover llama-server?); stop it first")
+    proc = subprocess.Popen(cmd, stdout=open(log_path, "w"), stderr=subprocess.STDOUT, start_new_session=True)
     for _ in range(180):
         if proc.poll() is not None:
             raise RuntimeError(f"llama-server exited, see {log_path}")
@@ -218,6 +228,37 @@ def main(argv=None):
     stop = StopSwitch(CACHE / "stop")
     swap_paused = server = gs = cap = x = pool = None
     log = open(run_dir / "steps.jsonl", "w")
+    cleaned = []
+
+    def cleanup(x_alive=True):
+        """Undo everything the run started. Also called from Xlib's I/O error handler when
+        the game's display dies mid-step, since Xlib then exits without running finally."""
+        if cleaned:
+            return
+        cleaned.append(True)
+        if x and x_alive:
+            try:
+                x.release_all()
+            except Exception:
+                pass
+            x.close()
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
+        if cap:
+            cap.stop()
+        if gs:
+            gs.stop()
+        if server and server.poll() is None:
+            os.killpg(server.pid, signal.SIGTERM)
+            try:
+                server.wait(15)
+            except subprocess.TimeoutExpired:
+                os.killpg(server.pid, signal.SIGKILL)
+        if swap_paused:
+            subprocess.run(["systemctl", "--user", "start", "llama-swap"])
+        log.close()
+        print(f"run saved in {run_dir}" + ("" if x_alive else " (the game's display closed)"), flush=True)
+
     (run_dir / "args.json").write_text(json.dumps(vars(a), indent=1))
     t0 = time.monotonic()
     try:
@@ -239,7 +280,7 @@ def main(argv=None):
         gs.wait_ready()
         if not a.no_mute:
             gs.mute_game_audio()
-        x = XInput(gs.display_name())
+        x = XInput(gs.display_name(), on_lost=lambda: cleanup(x_alive=False))
         cap = Capture(gs.node_serial, fw, fh)
         cap.wait_first()
         print(f"game up on {gs.display} (node {gs.node_serial}); booting {a.startup_wait:.0f}s", flush=True)
@@ -315,29 +356,7 @@ def main(argv=None):
                   f"{' | '.join(' '.join(c) for c in action.chunks)}"
                   + (f"  ~ {action.thought[:80]}" if action.thought else ""), flush=True)
     finally:
-        if x:
-            try:
-                x.release_all()
-            except Exception:
-                pass
-            x.close()
-        if pool:
-            pool.shutdown(wait=True, cancel_futures=True)
-        if cap:
-            cap.stop()
-        if gs:
-            gs.stop()
-        if server and server.poll() is None:
-            os.killpg(server.pid, signal.SIGTERM)
-            try:
-                server.wait(15)
-            except subprocess.TimeoutExpired:
-                os.killpg(server.pid, signal.SIGKILL)
-        if swap_paused:
-            subprocess.run(["systemctl", "--user", "start", "llama-swap"])
-        log.close()
-        print(f"run saved in {run_dir}", flush=True)
-
+        cleanup()
 
 if __name__ == "__main__":
     sys.exit(main())

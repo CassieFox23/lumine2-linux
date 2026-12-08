@@ -28,6 +28,10 @@ _X11.XQueryPointer.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(c
                                ctypes.POINTER(ctypes.c_ulong)] + [ctypes.POINTER(ctypes.c_int)] * 4 + [
                                ctypes.POINTER(ctypes.c_uint)]
 
+_IO_HANDLER = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p)
+_X11.XSetIOErrorHandler.restype = ctypes.c_void_p
+_X11.XSetIOErrorHandler.argtypes = [_IO_HANDLER]
+
 BUTTONS = {"LB": 1, "MB": 2, "RB": 3}
 WHEEL_UP, WHEEL_DOWN = 4, 5
 
@@ -48,7 +52,8 @@ VALID_KEYS = set(_KEYSYMS) | set(BUTTONS)
 
 
 class XInput:
-    def __init__(self, display_name: str):
+    def __init__(self, display_name: str, on_lost=None):
+        """on_lost runs if the display dies; Xlib exits the process right after it returns."""
         self.dpy = _X11.XOpenDisplay(display_name.encode())
         if not self.dpy:
             raise RuntimeError(f"cannot open X display {display_name}")
@@ -57,6 +62,13 @@ class XInput:
             raise RuntimeError(f"XTest is missing on {display_name}")
         self._codes = {}
         self.held = set()
+        self._io_handler = None
+        if on_lost:
+            def handler(_dpy):
+                on_lost()
+                return 0
+            self._io_handler = _IO_HANDLER(handler)
+            _X11.XSetIOErrorHandler(self._io_handler)
 
     def _code(self, key):
         if key not in self._codes:
