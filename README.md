@@ -4,7 +4,7 @@ Run the Lumine 2 game agent on Linux through llama.cpp and a headless gamescope,
 
 [Lumine 2](https://github.com/LumineResearch/Lumine2) is an open AI model from Lumine Research that plays PC games the way a person does: it looks at a screenshot five times a second and answers with keyboard and mouse input. Its official engine needs a fast NVIDIA card. Upstream's README lists an RTX 40- or 50-series card or an H100, with at least 16 GB of video memory, to keep up with a new screenshot every 200 ms. Since 7 Dec 2026 the engine also has experimental support for AMD's newer RDNA 3 cards, but it peaks above 12 GB.
 
-This is a personal research project that runs Lumine 2 on an AMD Radeon RX 6700 XT (12 GB, RDNA2, 2021) instead. One look takes about 1.2 to 1.8 seconds there, so the client pauses the game while the model thinks. It uses [llama.cpp](https://github.com/ggml-org/llama.cpp) to run the model and [gamescope](https://github.com/ValveSoftware/gamescope), Valve's compositor, to run the game off screen.
+This is a personal research project that runs Lumine 2 on an AMD Radeon RX 6700 XT (12 GB, RDNA2, 2021) instead. One look takes about 1.2 to 2.3 seconds there, depending on frame size and history, so the client pauses the game while the model thinks. It uses [llama.cpp](https://github.com/ggml-org/llama.cpp) to run the model and [gamescope](https://github.com/ValveSoftware/gamescope), Valve's compositor, to run the game off screen.
 
 **[The case study](docs/case-study.md)** compares this card with what Lumine 2 was built for: step times, where the time goes, the hardware gap, and how it plays. It ends with a list of terms. The same numbers as charts are in [the HTML version](docs/case-study.html): download it and open it in a browser.
 
@@ -12,7 +12,7 @@ This is a personal research project that runs Lumine 2 on an AMD Radeon RX 6700 
 
 Upstream's client gained an experimental Linux mode on 7 Dec 2026. It captures the desktop and sends input through a virtual device, in real time. This client is built for a GPU that can't keep up:
 
-- **Step mode.** The game is paused while the model thinks, then runs for one 200 ms action between frames, so Lumine never acts on stale frames. A game that steps its clock by wall time would jump ahead on each resume. A small preloaded shim (`shim/timeshim.c`, built with gcc on first use) hides the paused time from the game's clocks.
+- **Step mode.** The game is paused while the model thinks, then runs for one 200 ms action between frames, so Lumine acts on the frame in front of it. With `--overlap`, plain movement steps trade that for speed and act on a frame one action old. A game that steps its clock by wall time would jump ahead on each resume. A small preloaded shim (`shim/timeshim.c`, built with gcc on first use) hides the paused time from the game's clocks.
 - **A headless gamescope.** The game renders off screen, and frames come from gamescope's PipeWire stream.
 - **Fenced input.** XTest input goes only to the Xwayland display this client's own gamescope started. It refuses any display that existed before launch.
 - **llama.cpp.** The model runs as a GGUF on `llama-server`, tested with the Vulkan build.
