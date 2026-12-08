@@ -27,9 +27,19 @@ Upstream's client gained an experimental Linux mode on 7 Dec 2026. It captures t
 
 Tested on an RX 6700 XT 12 GB with a Ryzen 9 5900X, on Nobara 44 (Fedora-based) with KDE Plasma, llama.cpp at a105b1924 (Vulkan), and the Lumine2-EN i1-Q4_K_M GGUF.
 
+## Install
+
+The client runs from a clone; there's nothing to build except the time shim, which it compiles with gcc on first use. Get the packages above from your distribution (Pillow and python-evdev too, or from pip inside a virtual environment), build llama.cpp's `llama-server` yourself, then:
+
+```bash
+git clone https://github.com/CassieFox23/lumine2-linux
+cd lumine2-linux
+python3 -m lumine2_linux --help
+```
+
 ## Use
 
-From a clone of this repo:
+From the clone:
 
 ```bash
 python3 -m lumine2_linux \
@@ -62,7 +72,7 @@ Open a GitHub issue. A security problem, such as input reaching anything but the
 
 ## Contributing
 
-Issues and pull requests are welcome, results from other cards most of all. [CONTRIBUTING.md](CONTRIBUTING.md) says how, [AI_POLICY.md](AI_POLICY.md) covers AI-assisted work, and everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md). This is a personal research project kept by one person, so replies can take a while. [DISCLAIMER.md](DISCLAIMER.md) and [PRIVACY.md](PRIVACY.md) say what to watch for when you run it.
+Issues and pull requests are welcome, results from other cards most of all. Claude, Anthropic's AI model, wrote nearly all of the code and docs here, working for the maintainer, who owns every change. [CONTRIBUTING.md](CONTRIBUTING.md) says how, [AI_POLICY.md](AI_POLICY.md) covers AI-assisted work, and everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md). This is a personal research project kept by one person, so replies can take a while. [DISCLAIMER.md](DISCLAIMER.md) and [PRIVACY.md](PRIVACY.md) say what to watch for when you run it.
 
 ## Credits
 
