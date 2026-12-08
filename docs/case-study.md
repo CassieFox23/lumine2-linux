@@ -8,7 +8,7 @@ The charts and comparison tables are in [case-study.html](case-study.html): down
 
 - At the trained 720p, one look takes **1811 ms**: 9.1x the 200 ms budget. At 540p in live play the median is 1577 ms (7.9x).
 - At similar short context, the RTX 5090 D v2 takes 120 ms, 15.1x faster. An RX 7900 XTX running upstream's own engine takes 865 ms, 2.1x faster.
-- The gap is mostly image encoding and prefill (17.4x), which is compute work. This card has no matrix cores, no FP8, and slow BF16.
+- The gap is mostly image encoding and prefill: 17.4x, even with the 5090 at 123K context. Here, LLM prefill matmuls already reach 55% of the card's FP16 vector peak, and AMD lists no matrix or 8-bit peak for this card.
 - So Lumine plays here only with the game paused between looks: 1/5.6 to 1/7.1 speed in play.
 
 ## What Lumine 2 was built for
@@ -43,7 +43,7 @@ From the technical report (arXiv 2612.02332v1) and the upstream README at 9c0ab7
 | RX 7900 XTX, upstream engine on ROCm | 720p | under 12K | 13 | 865 ms |
 | **RX 6700 XT, this client** | 720p | about 2K | 14 | **1811 ms** |
 | RX 6700 XT, this client | 540p | about 2K | 14 | 1190 ms |
-| RX 6700 XT, live play, 5 runs | 540p | up to 24K | varies | 1498 to 1589 ms |
+| RX 6700 XT, live play, 5 runs | 540p | up to 17K | varies | 1498 to 1589 ms |
 
 Upstream rows are theirs: the report's Fig. 7 and §6.2, and PR #10. Our 720p and 540p rows replay the same 60 gameplay frames at temperature 0, with no history, on the patched server. A second 720p pass gave 1791 ms. The live row is the median step while in play, per run.
 
@@ -65,7 +65,6 @@ A 540p frame on this card, from the Vulkan per-op timer (`results/2026-12-07/pro
 | --- | --- |
 | Vision encoder (27 layers, 2,040 patches) | 317 ms |
 | LLM prefill (510 image tokens) | 517 ms |
-| One decode pass | 21 ms |
 
 LLM prefill matmuls run at 14.5 TFLOP/s, 55% of the card's FP16 vector peak. Vision attention (head size 72) runs at 3.88 TFLOP/s, 15%. Upstream's whole turn reaches 71.7% of its own roofline (report Table 6), a different measure from our share of a vendor peak.
 
@@ -75,10 +74,9 @@ Measured against the RTX 5090 D v2's official engine:
 
 | Measure | Times slower |
 | --- | --- |
-| Image encode + prefill | 17.4 |
-| Decode, per token | 3.6 |
-| Decode, per pass | 2 |
-| Whole step, short context | 15.1 |
+| Image encode + prefill (theirs at 123K) | 17.4 |
+| Decode, per token (theirs at 123K) | 3.6 |
+| Whole step (theirs at 1K) | 15.1 |
 
 From the vendors' own figures, each on its own basis:
 
@@ -90,7 +88,7 @@ From the vendors' own figures, each on its own basis:
 | 7900 XTX / 6700 XT FP16 vector | 2.3 |
 | 7900 XTX / 6700 XT memory bandwidth | 2.5 |
 
-The prefill gap sits between the BF16 and FP8 compute ratios, and the per-token decode gap sits near the bandwidth ratio. Per decode pass the gap is 2x, though, so that match may be chance: weight bits, accepted draft tokens and context all differ. Treat it as an observation.
+The prefill gap sits between the BF16 and FP8 compute ratios, and the per-token decode gap sits near the bandwidth ratio. That may be chance: weight bits, accepted draft tokens and context all differ between the two setups. Treat it as an observation.
 
 ## The cards on paper
 
@@ -124,7 +122,7 @@ A 12 GB NVIDIA port is in review upstream (PR #24, RTX 3080 Ti): it allocates 7.
   - input goes by XTest **only to that gamescope's own display**, so a wrong action can't reach the desktop;
   - the pointer is drawn onto each frame, because the stream leaves it out and the model trained with one.
 - **Step mode.** A real-time loop can't work at 1811 ms a look. The client pauses the game while the model thinks, then lets it run for one 200 ms action. A small preloaded shim hides the paused time from the game's clock.
-- **llama.cpp instead of the official engine**, on Vulkan. The ROCm build of llama.cpp was slower here: 3156 ms against 2332 ms at 720p (stock servers, 12 steps).
+- **llama.cpp instead of the official engine**, on Vulkan. The ROCm build of llama.cpp was slower here: 3156 ms against 2332 ms at 720p (stock servers, 12 steps), and it only ran with `-fa off --image-max-tokens 1024`.
 
 ## What software won back
 
@@ -174,7 +172,7 @@ The setups differ in too many ways to compare play directly; this is not a hardw
 ## Lessons for RDNA2 and other cards below the floor
 
 - **Vulkan beat ROCm** for llama.cpp on this card.
-- **The card's FP16 path is the ceiling.** With no matrix cores, FP8 or fast BF16, prefill is compute-bound, and llama.cpp already uses about half the FP16 vector peak there.
+- **The card's FP16 vector path is what there is.** AMD lists no matrix or 8-bit peak for it, BF16 ran at 5.89 TFLOP/s in PyTorch, and llama.cpp's prefill matmuls already reach 55% of the FP16 vector peak.
 - **Vision attention is the soft spot**: 15% of peak, against 55% for LLM prefill matmuls.
 - **Pausing the game is what makes it playable.** Below real time, a step mode and a clock shim matter more than any single speedup.
 - **Menus cost more than speed.** Over half the steps went to screens outside play.
@@ -193,6 +191,12 @@ The client's usage is in the [README](../README.md). The day's notes, run by run
 
 ```bash
 python3 docs/case-study/numbers.py && python3 docs/case-study/render.py
+```
+
+The HTML page is then built with [Archify](https://github.com/tt-a1i/archify):
+
+```bash
+node <archify>/bin/archify.mjs finalize explainer docs/case-study/case-study.archify.md docs/case-study.html
 ```
 
 ## Sources

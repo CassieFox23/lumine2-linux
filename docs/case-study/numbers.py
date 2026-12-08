@@ -136,10 +136,8 @@ for line in open(RES / "profile" / "perf.txt"):
             cur["vision"] = True
 vision = [g["ms"] for g in graphs if g["vision"]]
 prefill = [g["ms"] for g in graphs if not g["vision"] and g["ms"] > 400]
-decode_graphs = [g["ms"] for g in graphs if g["ms"] < 100]
 put("ours.540p_vision_ms", round(statistics.median(vision)), "ms", "ours", "profile/perf.txt: vision encoder graph, median")
 put("ours.540p_llm_prefill_ms", round(statistics.median(prefill)), "ms", "ours", "profile/perf.txt: LLM prefill graph (510 image tokens), median")
-put("ours.540p_decode_graph_ms", round(statistics.median(decode_graphs)), "ms", "ours", "profile/perf.txt: one decode pass, median")
 attn = [float(re.search(r"\(([\d.]+) GFLOPS/s\)", l).group(1)) / 1000 for g in graphs if g["vision"]
         for l in g["lines"] if "FLASH_ATTN_EXT" in l and "q(72,2040" in l]
 put("ours.vision_attn_tflops", round(statistics.median(attn), 2), "TFLOP/s", "ours", "profile/perf.txt: vision attention, head size 72")
@@ -159,6 +157,10 @@ DEFAULT = lambda s: (s["args"]["frame_size"] == "960x540" and s["model"].startsw
 live540 = [s["play_median_ms"] for s in segs if s.get("play_median_ms") and DEFAULT(s)]
 put("ours.540p_live_min_ms", min(live540), "ms", "ours", "phase2b/playsegs.jsonl: lowest per-run median step in play, 540p EN runs")
 put("ours.540p_live_max_ms", max(live540), "ms", "ours", "same, highest")
+live_runs = [s["run"] for s in segs if s.get("play_median_ms") and DEFAULT(s)]
+peak_ctx = max(r["cache_n"] + r["prompt_n"] for run in live_runs
+               for r in map(json.loads, open(RES / "runs" / f"{run}.steps.jsonl")))
+put("ours.540p_live_peak_ctx_k", round(peak_ctx / 1000), "K tokens", "ours", "runs/<run>.steps.jsonl: highest cache_n + prompt_n in the live 540p runs")
 put("ours.540p_live_runs", len(live540), "runs", "ours", "runs in the live 540p rows")
 put("ours.540p_live_median_ms", statistics.median(live540), "ms", "ours", f"same, median of {len(live540)} runs (540p, EN model, 4 thought rounds)")
 played = [s for s in segs if s["run"] in ("20261207-202154", "20261207-203359", "20261207-205252",
@@ -209,7 +211,6 @@ ratio("gap.prefill", "ours.720p_prompt_ms", "their.r3_5090_vit_prefill_ms", "ima
 put("ours.720p_ms_per_token", round(N["ours.720p_gen_ms"]["value"] / N["ours.720p_gen_tokens"]["value"], 2), "ms/token", "derived", "720p decode / tokens")
 put("their.r3_5090_ms_per_token", round(N["their.r3_5090_decode_ms"]["value"] / N["their.decode_tokens"]["value"], 2), "ms/token", "derived", "R3 decode / 20 tokens")
 ratio("gap.decode_per_token", "ours.720p_ms_per_token", "their.r3_5090_ms_per_token", "both with MTP drafting; theirs at 123K")
-ratio("gap.decode_per_pass", "ours.540p_decode_graph_ms", "their.r3_5090_decode_step_ms", "our median decode graph (draft and verify mixed) vs their T=4 step")
 ratio("hw.bw_5090_vs_ours", "hw.rtx_5090_d_v2.bandwidth_gbs", "hw.rx_6700_xt_ours.bandwidth_gbs", "pin bandwidth, same basis")
 ratio("hw.bf16_5090_vs_fp16_ours", "hw.rtx_5090_d_v2.fp16_tflops", "hw.rx_6700_xt_ours.fp16_tflops", "5090 dense BF16 tensor vs 6700 XT FP16 vector: each card's best half-precision path")
 ratio("hw.fp8_5090_vs_fp16_ours", "hw.rtx_5090_d_v2.fp8_tflops", "hw.rx_6700_xt_ours.fp16_tflops", "5090 dense FP8 tensor vs 6700 XT FP16 vector: the format their engine runs in")
@@ -230,21 +231,10 @@ def csv_out(name, header, rows):
 
 
 v = lambda k: N[k]["value"]
-csv_out("step-time.csv", ["setup", "ms"], [
-    ["5090 D v2 R3: 720p, 1K ctx, 20 tok", v("their.r3_5090_1k_ms")],
-    ["5090 D v2 R3: 720p, 123K ctx, 20 tok", v("their.r3_5090_123k_ms")],
-    ["H100 NVL R3: 720p, 123K ctx, 20 tok", v("their.r3_h100_123k_ms")],
-    ["5090 D v2 BF16 eager: 720p, 123K, 20 tok", v("their.r0_5090_123k_ms")],
-    ["7900 XTX upstream ROCm: 720p, <12K ctx, 13 tok", v("pr10.xtx_720p_median_ms")],
-    ["6700 XT ours: 720p, ~2K ctx, 14 tok", v("ours.720p_step_ms")],
-    ["6700 XT ours: 540p, ~2K ctx, 14 tok", v("ours.540p_step_ms")],
-    ["6700 XT ours: 540p live play, up to 24K ctx", v("ours.540p_live_median_ms")],
-])
 csv_out("gap.csv", ["measure", "times"], [
-    ["Image + prefill", v("gap.prefill")],
-    ["Decode, per token", v("gap.decode_per_token")],
-    ["Decode, per pass", v("gap.decode_per_pass")],
-    ["Whole step, short context", v("gap.720p_vs_5090_1k")],
+    ["Image + prefill (theirs at 123K)", v("gap.prefill")],
+    ["Decode per token (theirs at 123K)", v("gap.decode_per_token")],
+    ["Whole step (theirs at 1K)", v("gap.720p_vs_5090_1k")],
 ])
 csv_out("ladder.csv", ["stage", "slowdown"], [[l, sl] for l, sl, *_ in LADDER])
-print(f"{len(N)} numbers, 3 CSVs")
+print(f"{len(N)} numbers, 2 CSVs")

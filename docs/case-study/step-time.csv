@@ -1,9 +1,0 @@
-setup,ms
-"5090 D v2 R3: 720p, 1K ctx, 20 tok",120
-"5090 D v2 R3: 720p, 123K ctx, 20 tok",156
-"H100 NVL R3: 720p, 123K ctx, 20 tok",100
-"5090 D v2 BF16 eager: 720p, 123K, 20 tok",745
-"7900 XTX upstream ROCm: 720p, <12K ctx, 13 tok",865.0
-"6700 XT ours: 720p, ~2K ctx, 14 tok",1811
-"6700 XT ours: 540p, ~2K ctx, 14 tok",1190
-"6700 XT ours: 540p live play, up to 24K ctx",1577

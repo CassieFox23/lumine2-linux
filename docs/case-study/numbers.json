@@ -450,12 +450,6 @@
    "source": "ours",
    "note": "profile/perf.txt: LLM prefill graph (510 image tokens), median"
   },
-  "ours.540p_decode_graph_ms": {
-   "value": 21,
-   "unit": "ms",
-   "source": "ours",
-   "note": "profile/perf.txt: one decode pass, median"
-  },
   "ours.vision_attn_tflops": {
    "value": 3.88,
    "unit": "TFLOP/s",
@@ -491,6 +485,12 @@
    "unit": "ms",
    "source": "ours",
    "note": "same, highest"
+  },
+  "ours.540p_live_peak_ctx_k": {
+   "value": 17,
+   "unit": "K tokens",
+   "source": "ours",
+   "note": "runs/<run>.steps.jsonl: highest cache_n + prompt_n in the live 540p runs"
   },
   "ours.540p_live_runs": {
    "value": 5,
@@ -707,12 +707,6 @@
    "unit": "x",
    "source": "derived",
    "note": "ours.720p_ms_per_token / their.r3_5090_ms_per_token: both with MTP drafting; theirs at 123K"
-  },
-  "gap.decode_per_pass": {
-   "value": 2.0,
-   "unit": "x",
-   "source": "derived",
-   "note": "ours.540p_decode_graph_ms / their.r3_5090_decode_step_ms: our median decode graph (draft and verify mixed) vs their T=4 step"
   },
   "hw.bw_5090_vs_ours": {
    "value": 3.5,
