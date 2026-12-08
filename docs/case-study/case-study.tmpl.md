@@ -110,12 +110,13 @@ Vendor pages read 8 Dec 2026. AMD's RX 7900 XTX page also lists an FP16 vector p
 | Weights | FP8; GPUs without FP8 fall back to BF16 | Q4_K_M GGUF |
 | Half precision on this card | BF16 at {{ours.torch_bf16_best_tflops}} TFLOP/s at best in PyTorch ROCm; FP16 {{ours.torch_fp16_best_tflops}} | FP16 matmuls through Vulkan |
 | Kernels | Triton fails to compile for this card | built in |
+| INT8 matmul, the 12 GB NVIDIA route | `torch._int_mm` stops with a hipBLASLt error | not needed |
 | Memory | {{pr10.xtx_peak_vram_gib}} GiB peak on an RX 7900 XTX | {{ours.vram_card_mib}} MiB in use on the whole card during a replay |
 | 720p step | {{pr10.xtx_720p_median_ms}} ms on an RX 7900 XTX | {{ours.720p_step_ms}} ms here |
 
 Our speed numbers are from `results/2026-12-07/phase1/torchbench.json` (PyTorch 2.15 with HIP 7.15). The {{pr10.xtx_peak_vram_gib}} GiB peak is PR #10's; our {{ours.vram_card_mib}} MiB is from `phase2/res_540_a.json`, read from the card's own counter. Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026 (PR #10). It was not tried here with upstream's installer; the memory peak and the Triton failure rule it out on 12 GB.
 
-A 12 GB NVIDIA port is in review upstream (PR #24, RTX 3080 Ti): it allocates {{pr24.w4a16_alloc_gb}} GB with W4A16 weights, or {{pr24.int8w4a16_alloc_gb}} GB with INT8 and W4A16. No step time is posted there yet.
+A 12 GB NVIDIA port is in review upstream (PR #24, RTX 3080 Ti): it allocates {{pr24.w4a16_alloc_gb}} GB with W4A16 weights, or {{pr24.int8w4a16_alloc_gb}} GB with INT8 and W4A16. No step time is posted there yet. That port's INT8 matmuls and Triton kernels both fail on this card (`torchbench.json`).
 
 ## What had to change on this side
 
@@ -156,7 +157,7 @@ Frame size trades speed for faithfulness. Same 60 frames, temperature 0, no hist
 
 | | Report (H100 inference) | This card |
 | --- | --- | --- |
-| Model | Lumine2 | Lumine2-EN, not evaluated in the report |
+| Model | Lumine2 | Lumine2-EN, which "has **not** been through the full evaluation in the technical report" (its model card) |
 | Weights and KV cache | FP8 weights, BF16 KV cache | Q4_K_M weights |
 | Action sampling | top-p 0.99 | top-p 0.95 |
 | Recent frames kept | 120 | 24 |
@@ -212,5 +213,6 @@ node <archify>/bin/archify.mjs finalize explainer docs/case-study/case-study.arc
 - AMD Radeon RX 6700 XT: <https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700-xt.html>
 - AMD Radeon RX 7900 XTX: <https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html>
 - NVIDIA H100: <https://www.nvidia.com/en-us/data-center/h100/>
+- Lumine2-EN model card: <https://huggingface.co/LumineResearch/Lumine2-EN>
 
 Upstream, vendor and report numbers were read on 8 Dec 2026. Our measurements are from 7 Dec 2026.

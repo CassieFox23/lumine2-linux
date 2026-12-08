@@ -16,6 +16,7 @@ At the trained 720p, one look takes **{{ours.720p_step_ms}} ms** on an RX 6700 X
 @source amd6700 title="AMD Radeon RX 6700 XT specifications" url=https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700-xt.html
 @source amd7900 title="AMD Radeon RX 7900 XTX specifications" url=https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html
 @source nvh100 title="NVIDIA H100 specifications (H100 NVL column)" url=https://www.nvidia.com/en-us/data-center/h100/
+@source modelcard title="Lumine2-EN model card on Hugging Face" url=https://huggingface.co/LumineResearch/Lumine2-EN
 
 ## How long does one look take? {#step-time}
 
@@ -87,10 +88,13 @@ Each peak is on its own basis, as its source lists it.[](source:amd6700)[](sourc
 | Weights | FP8 {bad:Falls back to BF16} | Q4_K_M GGUF |
 | Half precision speed | BF16: {{ours.torch_bf16_best_tflops}} TFLOP/s in PyTorch ROCm at best | FP16 matmuls through Vulkan |
 | Kernels | Triton fails to compile for this card {bad:Fails} | Built in |
+| INT8 matmul, the 12 GB NVIDIA route | `torch._int_mm` stops with a hipBLASLt error {bad:Fails} | not needed |
 | Memory | {{pr10.xtx_peak_vram_gib}} GiB peak on a 7900 XTX {caution:Over 12 GB} | {{ours.vram_card_mib}} MiB, whole card in use |
 | Step at 720p | {{pr10.xtx_720p_median_ms}} ms on a 7900 XTX | {{ours.720p_step_ms}} ms here |
 
-Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026.[](source:pr10) It wasn't tried here with upstream's installer. The memory peak and the Triton failure rule it out on 12 GB. A 12 GB NVIDIA port allocates {{pr24.w4a16_alloc_gb}} GB with W4A16 weights, with no step time posted yet.[](source:pr24)
+Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026.[](source:pr10) It wasn't tried here with upstream's installer. The memory peak and the Triton failure rule it out on 12 GB.
+
+A 12 GB NVIDIA port allocates {{pr24.w4a16_alloc_gb}} GB with W4A16 weights, with no step time posted yet.[](source:pr24) Its INT8 and Triton kernels both fail on this card.
 
 ## What did software win back? {#ladder}
 
@@ -109,7 +113,7 @@ Part of the walking gain comes from looking less often. At the full look rate th
 
 | | Report (H100 inference) | This card |
 | --- | --- | --- |
-| Model | Lumine2 | Lumine2-EN, not evaluated in the report |
+| Model | Lumine2 | Lumine2-EN, not through the report's full evaluation[](source:modelcard) |
 | Weights and KV cache | FP8 weights, BF16 KV cache | Q4_K_M weights |
 | Action sampling | top-p 0.99 | top-p 0.95 |
 | Recent frames kept | 120 | 24 |

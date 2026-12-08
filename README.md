@@ -2,7 +2,7 @@
 
 Run the Lumine 2 game agent on Linux through llama.cpp and a headless gamescope, on a GPU too slow for real time.
 
-[Lumine 2](https://github.com/LumineResearch/Lumine2) watches a game's screen and plays with keyboard and mouse. Its official engine needs an NVIDIA RTX 40- or 50-series card or an H100, with at least 16 GB of VRAM, and plays in real time at a 200 ms step. This is a personal research project that runs it on an AMD Radeon RX 6700 XT (12 GB, RDNA2) instead. One look takes about 1.2 to 1.8 s there, so the game can't run in real time.
+[Lumine 2](https://github.com/LumineResearch/Lumine2) watches a game's screen and plays with keyboard and mouse. Upstream's README lists an NVIDIA RTX 40- or 50-series card or an H100, with at least 16 GB of VRAM, for its engine, which plays in real time at a 200 ms step. The engine also gained experimental ROCm support for RDNA 3 on 7 Dec 2026. This is a personal research project that runs it on an AMD Radeon RX 6700 XT (12 GB, RDNA2) instead. One look takes about 1.2 to 1.8 s there, so the game can't run in real time.
 
 **[The case study](docs/case-study.md)** compares this card with what Lumine 2 was built for: step times, where the time goes, the hardware gap, and how it plays. The same numbers as charts are in [`docs/case-study.html`](docs/case-study.html) (download it and open it in a browser).
 
