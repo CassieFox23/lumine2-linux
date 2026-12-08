@@ -64,6 +64,9 @@ def parse_args(argv=None):
     p.add_argument("--hold-keys", default="W,A,S,D,Up,Down,Left,Right",
                    help="keys that count as continuous movement for --overlap and --repeat auto")
     p.add_argument("--startup-wait", type=float, default=20.0, help="seconds to let the game boot before step 1")
+    p.add_argument("--start-keys", default="",
+                   help="comma-separated keys pressed once each after the boot wait, before step 1 "
+                        "(e.g. Space to pass a start screen the model waits on)")
     p.add_argument("--realtime", action="store_true", help="don't freeze the game between steps")
     p.add_argument("--no-timeshim", action="store_true",
                    help="don't hide frozen time from the game (it may then jump ahead on each resume)")
@@ -245,6 +248,13 @@ def main(argv=None):
             if not a.no_mute:
                 gs.mute_game_audio()
             time.sleep(0.2)
+        for key in filter(None, (k.strip() for k in a.start_keys.split(","))):
+            x.hold({key})
+            x.flush()
+            time.sleep(0.1)
+            x.hold(set())
+            x.flush()
+            time.sleep(1.5)
         if not a.realtime:
             gs.pause()
             time.sleep(0.15)
