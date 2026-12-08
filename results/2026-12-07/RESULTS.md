@@ -237,7 +237,7 @@ Upstream forces a thought after 119 frames without one, and every thought clears
 | 15 rounds, drop the oldest (upstream) | ~1.1K tokens, 2.0–2.4 s | ~10K tokens, 13–15 s, every thought | 2335 ms |
 | 15 rounds, drop back to 8 | same | one 5.6K-token re-read (8.2 s) per 8 thoughts | 1963 ms |
 
-Dropping the oldest round changes the prompt's start, so llama-server re-reads every round left. Upstream's engine doesn't: it cuts the round out of the attention cache, shifts the positions back, and keeps the GDN recurrent state as it is, with no re-read (`evict_turn_span`, `server/sash/engine.py:1813`). That is an approximation llama-server has no way to make. Peak context was 14.5K here; with window 24 it's ~24K of 32K. The live arm uses `--rounds 15 --rounds-drop-to 8`.
+Dropping the oldest round changes the prompt's start, so llama-server re-reads every round left. Upstream's engine doesn't: it cuts the round out of the attention cache, shifts the positions back, and keeps the GDN recurrent state as it is, with no re-read (`evict_turn_span`, `server/sash/engine.py:1813`). That is an approximation llama-server has no way to make. Peak context was 14.5K here; live with window 24 it reached 23,754 tokens of 32,768 (run 211039). The live arm uses `--rounds 15 --rounds-drop-to 8`.
 
 ### Start screens and level-ups: instruction probes (`*hist_*.json`)
 
@@ -271,9 +271,9 @@ Same instruction as 180112 and 182139. Play stretches are found from the frames 
 
 No run reached a level-up.
 
-- **Forced thought.** Both forced runs were alive past 1:13 when they ended. Every life without it ended by 0:47 (four deaths, plus one second game cut off at 0:31). That's two runs against five lives, so it points one way but proves little. The forced runs also left the start screen on a forced thought (step 75 in both), with no help.
-- **15 rounds.** No difference from 4 rounds visible in one run each (1:13 vs 1:15). It cost 146 ms more per step in play (1723 vs 1577), from the larger context.
-- **450p.** Four runs, one reached play. Two sat on the warning screen (the forced first thought said "I have officially entered the game" and waited), and one missed START 28 times. Steps were 22% faster (1175 ms). Whether the menu misses come from 450p is unverified (one run each), but 540p stays.
+- **Forced thought.** Both forced runs were alive past 1:13 when they ended, and tonight's lives without it all ended by 0:47 (four deaths, plus one second game cut off at 0:31). But run 182139 earlier the same evening had the same instruction, no forced thought, and was alive at 2:05; 180112 (720p game) was alive at 1:27. So play quality is unsettled. Every run tonight also had `--think-first`, and its effect on play is untested. What forced thoughts did show: both forced runs left the warning screen on their own, on the forced thought at step 75.
+- **15 rounds.** No difference from 4 rounds visible in one run each (1:13 vs 1:15). Steps were slower: median 1688 vs 1577 ms from step 141 on. The context was larger (median 13.6K vs 9.5K tokens, peak 23.8K), which added ~44 ms of prompt time; the rest is probably the per-image request overhead (Phase 3), unverified.
+- **450p: no answer yet.** Four runs, one reached play (died at 0:24). Two sat on the warning screen, which also took a 540p control (the first thought said "I have officially entered the game" and waited), and one missed START 28 times. Steps in play were 22–26% faster (1175 ms). Whether the menu misses come from 450p is unverified. 540p stays until a rerun with forced thoughts and Space at start.
 - **Original Lumine2.** Died at 0:47, inside the EN model's range. With English prompts its thoughts switch language mid-sentence, with broken words: "I will move鼠标 to the center of下方 the screen", "reachedLOORed to5 character selectio0n". All 8 thoughts had Chinese in them. One run.
 - **Start screens.** Of the 5 runs with neither forced thoughts nor Space at start, 3 never left the photosensitivity screen. `--think-first` alone wasn't enough: the thought read the warning screen as one to wait on. Forced thoughts (every 25 steps) and `--start-keys Space` both got past it every time.
 
