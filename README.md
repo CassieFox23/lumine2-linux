@@ -12,7 +12,7 @@ This is a personal research project, not affiliated with Lumine Research, that r
 
 Upstream's client gained an experimental Linux mode on 7 Dec 2026. It captures the desktop and sends input through a virtual device, in real time. This client is built for a GPU that can't keep up:
 
-- **Step mode.** The game is paused while the model thinks, then runs for one 200 ms action between frames, so Lumine acts on the frame in front of it. With `--overlap`, plain movement steps trade that for speed and act on a frame one action old. A game that steps its clock by wall time would jump ahead on each resume. A small preloaded shim (`shim/timeshim.c`, built with gcc on first use) hides the paused time from the game's clocks.
+- **Step mode.** The game is paused while the model thinks, then runs for one 200 ms action between frames, so Lumine acts on the frame in front of it. With `--overlap`, plain movement steps instead play while the model reads the next frame, so they act on a frame one action old. A game that steps its clock by wall time would jump ahead on each resume. A small preloaded shim (`shim/timeshim.c`, built with gcc on first use) hides the paused time from the game's clocks.
 - **A headless gamescope.** The game renders off screen, and frames come from gamescope's PipeWire stream.
 - **Fenced input.** XTest input goes only to the Xwayland display this client's own gamescope started. It refuses any display that existed before launch.
 - **llama.cpp.** The model runs as a GGUF on `llama-server`, tested with the Vulkan build.
@@ -56,6 +56,8 @@ Stop a run with Ctrl+F12 on any keyboard, Ctrl+C, or by creating `~/.cache/lumin
 
 ## How it works
 
+The terms used here are explained in the case study's [Terms](docs/case-study.md#terms) table.
+
 - **Frames**: gamescope renders the game headless; GStreamer reads its PipeWire node and scales frames to `--frame-size` (default 960x540). The pointer is drawn onto each frame, since the stream leaves it out and the model trained with one.
 - **Memory**: recent frames pile up to `--window`, then clear at once (a sawtooth), so llama-server can keep reusing its prompt cache. In reasoning mode, steps with a thought are kept as episodes.
 - **Sound**: the game's own audio streams are muted unless `--no-mute` is given.
@@ -78,7 +80,7 @@ Issues and pull requests are welcome, results from other cards most of all. Clau
 
 - [Lumine 2](https://github.com/LumineResearch/Lumine2) by Lumine Research, Apache-2.0. `prompts/_header_en.txt` is the opening of its English Cyberpunk 2077 prompt, up to the game-specific part, and the two `_mode_*_en.txt` files are its English mode endings, unchanged. Its licence is in [`prompts/LICENSE-Apache-2.0`](prompts/LICENSE-Apache-2.0).
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), which `patches/llama-server-image-cache.patch` applies to.
-- gamescope, PipeWire and GStreamer.
+- [gamescope](https://github.com/ValveSoftware/gamescope), [PipeWire](https://pipewire.org/) and [GStreamer](https://gstreamer.freedesktop.org/), which the client calls but doesn't include.
 - [Archify](https://github.com/tt-a1i/archify) (MIT) builds `docs/case-study.html`, which carries its viewer. Its licence is in [`docs/LICENSE-Archify-MIT`](docs/LICENSE-Archify-MIT).
 
 ## Licence
