@@ -1,6 +1,6 @@
 """Fill the case-study templates from numbers.json.
 
-python3 docs/case-study/numbers.py && python3 docs/case-study/render.py   (from the repo root)
+python3 docs/case-study/make_numbers.py && python3 docs/case-study/render.py   (from the repo root)
 
 Every {{key}} in a template is a key of numbers.json; an unknown key stops
 the render. {{key}} writes 1,000 and up with commas, {{key:n}} writes a bare

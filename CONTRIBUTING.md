@@ -20,7 +20,7 @@ A change is ready when:
 - any AI help is named in the pull request, as [AI_POLICY.md](AI_POLICY.md) asks
 - `python3 -m py_compile lumine2_linux/*.py tools/*.py docs/case-study/*.py` passes
 - `python3 -m lumine2_linux --help` still prints the options
-- if it touches the case study, `python3 docs/case-study/numbers.py && python3 docs/case-study/render.py` leaves `git status` clean, and every measured number comes from `numbers.py`
+- if it touches the case study, `python3 docs/case-study/make_numbers.py && python3 docs/case-study/render.py` leaves `git status` clean, and every measured number comes from `make_numbers.py`
 - a change to the run loop, the server flags or the patch says which card it was tested on, with a replay or a live run's numbers before and after
 
 By contributing you agree your work is released under the GPL-3.0, the same as the rest of the project.

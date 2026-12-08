@@ -24,6 +24,6 @@ jobs:
         run: python3 -m lumine2_linux --help > /dev/null
       - name: Case study rebuilds from the committed results
         run: |
-          python3 docs/case-study/numbers.py
+          python3 docs/case-study/make_numbers.py
           python3 docs/case-study/render.py
           git diff --exit-code -- docs/

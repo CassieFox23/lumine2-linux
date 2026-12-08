@@ -1,6 +1,6 @@
 """Every number in the case study, from the committed results or a cited outside source.
 
-python3 docs/case-study/numbers.py   (from the repo root)
+python3 docs/case-study/make_numbers.py   (from the repo root)
 
 Writes numbers.json and the chart CSVs next to this file. The case study's
 pages take their numbers from these outputs; nothing is typed in by hand.
@@ -24,7 +24,7 @@ SOURCES = {
     "nvh100": "NVIDIA H100 product page, H100 NVL column, nvidia.com (read 8 Dec 2026)",
     "ours": "measured on the RX 6700 XT, 7 Dec 2026, results/2026-12-07",
     "timer": "in-game timer read off saved run frames by eye, +/- 1 s (RESULTS.md, 7 Dec 2026)",
-    "derived": "computed by numbers.py from the rows it names",
+    "derived": "computed by make_numbers.py from the rows it names",
 }
 
 N = {}

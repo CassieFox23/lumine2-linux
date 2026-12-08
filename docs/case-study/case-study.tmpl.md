@@ -230,7 +230,7 @@ The setups differ in too many ways to compare play directly; this is not a hardw
 The client's usage is in the [README](../README.md). The day's notes, run by run, are in [`results/2026-12-07/RESULTS.md`](../results/2026-12-07/RESULTS.md). To rebuild this page and its numbers from the committed results:
 
 ```bash
-python3 docs/case-study/numbers.py && python3 docs/case-study/render.py
+python3 docs/case-study/make_numbers.py && python3 docs/case-study/render.py
 ```
 
 The HTML page is then built with [Archify](https://github.com/tt-a1i/archify):
@@ -239,7 +239,7 @@ The HTML page is then built with [Archify](https://github.com/tt-a1i/archify):
 node <archify>/bin/archify.mjs finalize explainer docs/case-study/case-study.archify.md docs/case-study.html
 ```
 
-Every measured number and every ratio comes from `numbers.py`. Fixed facts about the model and the setup (layer counts, frame sizes, versions) are typed with their source beside them. A few numbers can't be recomputed from the repo: game times read by eye off frames that aren't committed (they show account names), and the outside sources. `numbers.json` marks those as `timer` or by their source.
+Every measured number and every ratio comes from `make_numbers.py`. Fixed facts about the model and the setup (layer counts, frame sizes, versions) are typed with their source beside them. A few numbers can't be recomputed from the repo: game times read by eye off frames that aren't committed (they show account names), and the outside sources. `numbers.json` marks those as `timer` or by their source.
 
 ## Sources
 
