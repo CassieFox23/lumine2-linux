@@ -3,7 +3,8 @@
 python3 docs/case-study/numbers.py && python3 docs/case-study/render.py   (from the repo root)
 
 Every {{key}} in a template is a key of numbers.json; an unknown key stops
-the render. Writes case-study.archify.md and step.waterfall.json here, and
+the render. {{key}} writes 1,000 and up with commas, {{key:n}} writes a bare
+number (for charts and directive values), and {{key:.3f}} takes a format spec. Writes case-study.archify.md and step.waterfall.json here, and
 docs/case-study.md for GitHub.
 """
 import json
@@ -15,20 +16,24 @@ HERE = Path(__file__).resolve().parent
 N = json.load(open(HERE / "numbers.json"))["numbers"]
 
 
-def fmt(key):
+def fmt(key, spec=""):
     if key not in N:
         sys.exit(f"unknown key in template: {key}")
     v = N[key]["value"]
     if isinstance(v, float) and v.is_integer():
         v = int(v)
-    if isinstance(v, int) and abs(v) >= 10000:
+    if spec == "n":
+        return str(v)
+    if spec:
+        return format(v, spec)
+    if isinstance(v, (int, float)) and abs(v) >= 1000:
         return f"{v:,}"
     return str(v)
 
 
 def render(src, dst):
     text = (HERE / src).read_text()
-    out = re.sub(r"\{\{([a-z0-9_.]+)\}\}", lambda m: fmt(m.group(1)), text)
+    out = re.sub(r"\{\{([a-z0-9_.]+)(?::([^}]+))?\}\}", lambda m: fmt(m.group(1), m.group(2) or ""), text)
     if "{{" in out:
         sys.exit(f"{src}: a placeholder didn't match the key pattern")
     dst.write_text(out)

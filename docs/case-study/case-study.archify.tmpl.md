@@ -20,13 +20,13 @@ At the trained 720p, one look takes **{{ours.720p_step_ms}} ms** on an RX 6700 X
 
 ## How long does one look take? {#step-time}
 
-@metric label="RX 6700 XT, 720p look" value={{ours.720p_step_ms}} limit=200 unit=ms note="median of 60 replayed frames; the budget is one frame every 200 ms"
+@metric label="RX 6700 XT, 720p look" value={{ours.720p_step_ms:n}} limit=200 unit=ms note="median of 60 replayed frames; the budget is one frame every 200 ms"
 
 ```mermaid title="Median time for one look (ms). Upstream rows from the report and PR #10; ours measured 7 Dec 2026"
 xychart-beta horizontal
   x-axis ["5090 1K", "5090 123K", "H100 123K", "5090 BF16", "7900 XTX", "Ours 720p", "Ours 540p", "Ours live"]
   y-axis "ms" 0 --> 2000
-  bar "Median step (ms)" [{{their.r3_5090_1k_ms}}, {{their.r3_5090_123k_ms}}, {{their.r3_h100_123k_ms}}, {{their.r0_5090_123k_ms}}, {{pr10.xtx_720p_median_ms}}, {{ours.720p_step_ms}}, {{ours.540p_step_ms}}, {{ours.540p_live_median_ms}}]
+  bar "Median step (ms)" [{{their.r3_5090_1k_ms:n}}, {{their.r3_5090_123k_ms:n}}, {{their.r3_h100_123k_ms:n}}, {{their.r0_5090_123k_ms:n}}, {{pr10.xtx_720p_median_ms:n}}, {{ours.720p_step_ms:n}}, {{ours.540p_step_ms:n}}, {{ours.540p_live_median_ms:n}}]
 ```
 
 | Bar | Setup |

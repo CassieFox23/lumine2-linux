@@ -147,9 +147,9 @@ Frame size trades speed for faithfulness. Same 60 frames, temperature 0, no hist
 
 | Frames | Median step | Key chunks matching 720p |
 | --- | --- | --- |
-| 720p | {{ours.720p_step_ms}} ms | {{ours.agree_720p_vs_720p}} (second pass) |
-| 540p | {{ours.540p_step_ms}} ms | {{ours.agree_540p_vs_720p}} |
-| 450p | {{ours.450p_step_ms}} ms | {{ours.agree_450p_vs_720p}} |
+| 720p | {{ours.720p_step_ms}} ms | {{ours.agree_720p_vs_720p:.3f}} (second pass) |
+| 540p | {{ours.540p_step_ms}} ms | {{ours.agree_540p_vs_720p:.3f}} |
+| 450p | {{ours.450p_step_ms}} ms | {{ours.agree_450p_vs_720p:.3f}} |
 
 540p stays the default: live, 450p reached gameplay in fewer runs. Other 4-bit quants were no faster than Q4_K_M at 540p ({{ours.quant_q4_k_m_ms}} ms, `phase1/quant_*_a.json`): Q4_K_S {{ours.quant_q4_k_s_ms}}, IQ4_XS {{ours.quant_iq4_xs_ms}}, Q4_0 {{ours.quant_q4_0_ms}}.
 
@@ -206,13 +206,13 @@ node <archify>/bin/archify.mjs finalize explainer docs/case-study/case-study.arc
 
 ## Sources
 
-- Lumine 2 technical report, arXiv 2612.02332v1: <https://arxiv.org/abs/2612.02332>
-- LumineResearch/Lumine2 README at 9c0ab7e: <https://github.com/LumineResearch/Lumine2/blob/9c0ab7ea833663fde46939a7f632b48f2326f7bd/README.md>
-- PR #10, experimental AMD ROCm support: <https://github.com/LumineResearch/Lumine2/pull/10>
-- PR #24, Ampere INT8 and W4A16 backend: <https://github.com/LumineResearch/Lumine2/pull/24>
-- AMD Radeon RX 6700 XT: <https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700-xt.html>
-- AMD Radeon RX 7900 XTX: <https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html>
-- NVIDIA H100: <https://www.nvidia.com/en-us/data-center/h100/>
-- Lumine2-EN model card: <https://huggingface.co/LumineResearch/Lumine2-EN>
+- [Lumine 2 technical report](https://arxiv.org/abs/2612.02332), arXiv 2612.02332v1
+- [LumineResearch/Lumine2 README](https://github.com/LumineResearch/Lumine2/blob/9c0ab7ea833663fde46939a7f632b48f2326f7bd/README.md) at 9c0ab7e
+- [PR #10](https://github.com/LumineResearch/Lumine2/pull/10): experimental AMD ROCm support
+- [PR #24](https://github.com/LumineResearch/Lumine2/pull/24): Ampere INT8 and W4A16 backend
+- [Lumine2-EN model card](https://huggingface.co/LumineResearch/Lumine2-EN)
+- [AMD Radeon RX 6700 XT specifications](https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700-xt.html)
+- [AMD Radeon RX 7900 XTX specifications](https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html)
+- [NVIDIA H100 specifications](https://www.nvidia.com/en-us/data-center/h100/), H100 NVL column
 
 Upstream, vendor and report numbers were read on 8 Dec 2026. Our measurements are from 7 Dec 2026.

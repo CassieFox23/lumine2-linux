@@ -1,6 +1,6 @@
 # How far is a 12 GB RDNA2 card from what Lumine 2 was built for? {#lumine2-on-rdna2}
 
-At the trained 720p, one look takes **1811 ms** on an RX 6700 XT: **9.1x** the 200 ms budget. Lumine 2 plays here only with the game paused between looks, at 1/5.6 to 1/7.1 speed.
+At the trained 720p, one look takes **1,811 ms** on an RX 6700 XT: **9.1x** the 200 ms budget. Lumine 2 plays here only with the game paused between looks, at 1/5.6 to 1/7.1 speed.
 
 - Image encoding and prefill run 17.4x slower than on the RTX 5090 D v2, even though its figure is at 123K context.[](source:report)
 - Here, LLM prefill matmuls already reach 55% of the card's FP16 vector peak. AMD lists no matrix or 8-bit peak for this card.[](source:amd6700)
@@ -76,8 +76,8 @@ The facts come from the Vulkan per-op timer on a 540p replay. Upstream's whole R
 | --- | --- | --- | --- | --- |
 | RX 6700 XT (ours) | 26.43 TFLOPS, FP16 vector | none listed {bad:No matrix peak listed} | 384 GB/s | 12 GB {caution:Under the 16 GB floor} |
 | RX 7900 XTX | 123 TFLOPS, FP16 matrix | 123 TOPS, INT8 matrix | 960 GB/s | 24 GB |
-| RTX 5090 D v2 | 269 TFLOPS, BF16 tensor, dense | 537.9 TFLOPS, FP8 tensor, dense {good:Real time} | 1344 GB/s | 24 GB |
-| H100 NVL | 1671 TFLOPS, with sparsity | 3341 TFLOPS, with sparsity | 3900 GB/s | 94 GB |
+| RTX 5090 D v2 | 269 TFLOPS, BF16 tensor, dense | 537.9 TFLOPS, FP8 tensor, dense {good:Real time} | 1,344 GB/s | 24 GB |
+| H100 NVL | 1,671 TFLOPS, with sparsity | 3,341 TFLOPS, with sparsity | 3,900 GB/s | 94 GB |
 
 Each peak is on its own basis, as its source lists it.[](source:amd6700)[](source:amd7900)[](source:nvh100) The 5090 D v2 figures come from the report's roofline appendix.[](source:report) Upstream asks for 16 GB of VRAM or more.[](source:readme)
 
@@ -89,8 +89,8 @@ Each peak is on its own basis, as its source lists it.[](source:amd6700)[](sourc
 | Half precision speed | BF16: 5.89 TFLOP/s in PyTorch ROCm at best | FP16 matmuls through Vulkan |
 | Kernels | Triton fails to compile for this card {bad:Fails} | Built in |
 | INT8 matmul, the 12 GB NVIDIA route | `torch._int_mm` stops with a hipBLASLt error {bad:Fails} | not needed |
-| Memory | 13.13 GiB peak on a 7900 XTX {caution:Over 12 GB} | 8266 MiB, whole card in use |
-| Step at 720p | 865 ms on a 7900 XTX | 1811 ms here |
+| Memory | 13.13 GiB peak on a 7900 XTX {caution:Over 12 GB} | 8,266 MiB, whole card in use |
+| Step at 720p | 865 ms on a 7900 XTX | 1,811 ms here |
 
 Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026.[](source:pr10) It wasn't tried here with upstream's installer. The memory peak and the Triton failure rule it out on 12 GB.
 
