@@ -275,7 +275,7 @@ No run reached a level-up.
 - **15 rounds.** No difference from 4 rounds visible in one run each (1:13 vs 1:15). It cost 146 ms more per step in play (1723 vs 1577), from the larger context.
 - **450p.** Four runs, one reached play. Two sat on the warning screen (the forced first thought said "I have officially entered the game" and waited), and one missed START 28 times. Steps were 22% faster (1175 ms). Whether the menu misses come from 450p is unverified (one run each), but 540p stays.
 - **Original Lumine2.** Died at 0:47, inside the EN model's range. With English prompts its thoughts switch language mid-sentence, with broken words: "I will move鼠标 to the center of下方 the screen", "reachedLOORed to5 character selectio0n". All 8 thoughts had Chinese in them. One run.
-- **Start screens.** Without help, 3 of 5 EN runs never left the first screens. `--think-first` alone wasn't enough: the thought read the warning screen as one to wait on. Forced thoughts (every 25 steps) and `--start-keys Space` both got past it every time.
+- **Start screens.** Of the 5 runs with neither forced thoughts nor Space at start, 3 never left the photosensitivity screen. `--think-first` alone wasn't enough: the thought read the warning screen as one to wait on. Forced thoughts (every 25 steps) and `--start-keys Space` both got past it every time.
 
 ### Time outside play (frame reuse sizing)
 
