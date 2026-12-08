@@ -94,7 +94,7 @@ Each peak is on its own basis, as its source lists it.[](source:amd6700)[](sourc
 
 Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026.[](source:pr10) It wasn't tried here with upstream's installer. The memory peak and the Triton failure rule it out on 12 GB.
 
-A 12 GB NVIDIA port allocates {{pr24.w4a16_alloc_gb}} GB with W4A16 weights, with no step time posted yet.[](source:pr24) Its INT8 and Triton kernels both fail on this card.
+A 12 GB NVIDIA port allocates {{pr24.w4a16_alloc_gb}} GB with W4A16 weights, with no step time posted yet.[](source:pr24) The INT8 matmul and Triton it relies on both failed here in a small test.
 
 ## What did software win back? {#ladder}
 

@@ -64,7 +64,7 @@ Issues are welcome. This is a personal research project, so there's no roadmap a
 
 ## Credits
 
-- [Lumine 2](https://github.com/LumineResearch/Lumine2) by Lumine Research, Apache-2.0. `prompts/_header_en.txt` is the shared opening of its English game prompts, and the two `_mode_*_en.txt` files are its English mode endings, unchanged. Its licence is in [`prompts/LICENSE-Apache-2.0`](prompts/LICENSE-Apache-2.0).
+- [Lumine 2](https://github.com/LumineResearch/Lumine2) by Lumine Research, Apache-2.0. `prompts/_header_en.txt` is the opening of its English Cyberpunk 2077 prompt, up to the game-specific part, and the two `_mode_*_en.txt` files are its English mode endings, unchanged. Its licence is in [`prompts/LICENSE-Apache-2.0`](prompts/LICENSE-Apache-2.0).
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), which `patches/llama-server-image-cache.patch` applies to.
 - gamescope, PipeWire and GStreamer.
 - [Archify](https://github.com/tt-a1i/archify) (MIT) builds `docs/case-study.html`, which carries its viewer. Its licence is in [`docs/LICENSE-Archify-MIT`](docs/LICENSE-Archify-MIT).

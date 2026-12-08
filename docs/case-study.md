@@ -116,7 +116,7 @@ Vendor pages read 8 Dec 2026. AMD's RX 7900 XTX page also lists an FP16 vector p
 
 Our speed numbers are from `results/2026-12-07/phase1/torchbench.json` (PyTorch 2.15 with HIP 7.15). The 13.13 GiB peak is PR #10's; our 8266 MiB is from `phase2/res_540_a.json`, read from the card's own counter. Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026 (PR #10). It was not tried here with upstream's installer; the memory peak and the Triton failure rule it out on 12 GB.
 
-A 12 GB NVIDIA port is in review upstream (PR #24, RTX 3080 Ti): it allocates 7.17 GB with W4A16 weights, or 8.16 GB with INT8 and W4A16. No step time is posted there yet. That port's INT8 matmuls and Triton kernels both fail on this card (`torchbench.json`).
+A 12 GB NVIDIA port is in review upstream (PR #24, RTX 3080 Ti): it allocates 7.17 GB with W4A16 weights, or 8.16 GB with INT8 and W4A16. No step time is posted there yet. The primitives that port relies on, `torch._int_mm` and Triton, both failed on this card in a small test (`torchbench.json`).
 
 ## What had to change on this side
 
