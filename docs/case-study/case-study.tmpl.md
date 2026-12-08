@@ -21,7 +21,7 @@ From the technical report (arXiv 2612.02332v1) and the upstream README at 9c0ab7
 - **The budget.** Every routine action turn must finish within 200 ms while the game keeps running (§6). Turns where the model writes a thought take longer, even on the RTX 5090: {{their.reason_5090_min_ms}} to {{their.reason_5090_max_ms}} ms (§6.2).
 - **The engine.** A custom single-session server with FP8 weights and KV cache, CUDA graphs and multi-token-prediction drafting (§6.2). Its SASH context keeps up to 120 recent frames and 15 thought episodes in 128K tokens (§6.1). The report's gameplay runs used a BF16 KV cache instead (§8), which the README says plays slightly better but runs slower.
 - **The hardware.** The server needs an RTX 50-series, RTX 40-series or H100, CUDA 13, and at least {{their.min_vram_gb}} GB of VRAM (README).
-- **The speed.** On the RTX 5090 D v2, a 20-token action turn takes {{their.r3_5090_1k_ms}} ms at 1K context and {{their.r3_5090_123k_ms}} ms at 123K (§6.2, Fig. 7). In one 2,541-turn live run sharing the GPU with a game, action turns averaged {{their.live_5090_mean_ms}} ms and {{their.live_5090_within_budget_pct}}% finished within 200 ms (§6.2, Table 7). One H100 NVL takes {{their.r3_h100_123k_ms}} ms at 123K (Fig. 7).
+- **The speed.** On the RTX 5090 D v2, a 20-token action turn takes {{their.r3_5090_1k_ms}} ms at 1K context and {{their.r3_5090_123k_ms}} ms at 123K (§6.2, Fig. 7). In one {{their.live_turns}}-turn live run sharing the GPU with a game, action turns averaged {{their.live_5090_mean_ms}} ms and {{their.live_5090_within_budget_pct}}% finished within 200 ms (§6.2, Table 7). One H100 NVL takes {{their.r3_h100_123k_ms}} ms at 123K (Fig. 7).
 - **The training.** {{their.train_h100s}} H100s for {{their.train_hours_cpt}} hours, then {{their.train_hours_reason}} hours of reasoning training (Table 2).
 
 ## The box
@@ -63,7 +63,7 @@ Our short context flatters us against the 123K rows, and the no-history replay f
 | Action decode | {{ours.720p_gen_ms}} ms for {{ours.720p_gen_tokens}} tokens | {{their.r3_5090_decode_ms}} ms for {{their.decode_tokens}} tokens |
 | Host and request overhead | {{ours.720p_overhead_ms}} ms | {{their.r3_5090_host_ms}} ms |
 
-Ours are medians of each part, so they don't add up to the median step exactly. Theirs are read off the report's Fig. 7, the only per-phase split it gives, and only at 123K context. Upstream counts frame decoding and preprocessing in its 3 ms of host time and uploads the next frame while the current action plays; ours sits inside the prompt phase.
+Ours are medians of each part, so they don't add up to the median step exactly. Theirs are read off the report's Fig. 7, the only per-phase split it gives, and only at 123K context. Upstream counts frame decoding and preprocessing in its {{their.r3_5090_host_ms}} ms of host time and uploads the next frame while the current action plays; ours sits inside the prompt phase.
 
 A 540p frame on this card, from the Vulkan per-op timer (`results/2026-12-07/profile/perf.txt`, one capture with the timer on):
 
@@ -74,7 +74,7 @@ A 540p frame on this card, from the Vulkan per-op timer (`results/2026-12-07/pro
 
 From the same profile: LLM prefill matmuls run at {{ours.llm_prefill_matmul_tflops}} TFLOP/s, {{ours.llm_prefill_pct_peak}}% of the card's FP16 vector peak (weighted by time). Vision attention (head size 72) runs at {{ours.vision_attn_tflops}} TFLOP/s, {{ours.vision_attn_pct_peak}}%.
 
-These percentages assume the matmuls run as FP16 arithmetic. llama.cpp's Vulkan kernels can use integer dot products for 4-bit weights, which would make the FP16 peak the wrong yardstick; which path ran wasn't checked. PyTorch's best FP16 matmul here reached {{ours.torch_fp16_best_tflops}} TFLOP/s, so the vector peak isn't the practical ceiling either. Upstream's whole turn reaches {{their.sol_e2e_pct}}% of its own roofline (report Table 6), a different measure again.
+These percentages assume the matmuls run as FP16 arithmetic. llama.cpp's Vulkan backend also has integer dot-product matmul kernels (`mul_mmq`), used when the driver offers fast 8-bit dot products; whether they ran here wasn't checked, and if they did, the FP16 peak is the wrong yardstick. PyTorch's best FP16 matmul here reached {{ours.torch_fp16_best_tflops}} TFLOP/s, so the vector peak isn't the practical ceiling either. Upstream's whole turn reaches {{their.sol_e2e_pct}}% of its own roofline (report Table 6), a different measure again.
 
 ## Spec ratios beside the measured gap
 
@@ -107,7 +107,7 @@ These can't split the gap into hardware and software. The two sides differ in ca
 | RTX 5090 D v2 | {{hw.rtx_5090_d_v2.fp16_tflops}} TFLOPS, BF16 tensor, dense | {{hw.rtx_5090_d_v2.fp8_tflops}} TFLOPS, FP8 tensor, dense | {{hw.rtx_5090_d_v2.bandwidth_gbs}} GB/s | {{hw.rtx_5090_d_v2.vram_gb}} GB | report App. B.2 |
 | H100 NVL | {{hw.h100_nvl.fp16_tflops}} TFLOPS, with sparsity | {{hw.h100_nvl.fp8_tflops}} TFLOPS, with sparsity | {{hw.h100_nvl.bandwidth_gbs}} GB/s | {{hw.h100_nvl.vram_gb}} GB | NVIDIA product page |
 
-Peaks are as each source lists them, read 8 Dec 2026, at boost clock. AMD's RX 7900 XTX page also lists an FP16 vector peak of {{hw.rx_7900_xtx.fp16_vector_tflops}} TFLOPS, the basis of the 6700 XT's figure. AMD's page for the 6700 XT lists no matrix or 8-bit peak.
+Peaks are as each source lists them, read 8 Dec 2026; the report gives the RTX 5090 D v2's at its 3.09 GHz boost clock. AMD's RX 7900 XTX page also lists an FP16 vector peak of {{hw.rx_7900_xtx.fp16_vector_tflops}} TFLOPS, the basis of the 6700 XT's figure. AMD's page for the 6700 XT lists no matrix or 8-bit peak.
 
 ## Why not run the official engine here
 
@@ -146,9 +146,9 @@ Game speed in the afternoon's live runs, read off the in-game timer in saved fra
 | Overlap, adaptive repeat, image cache; Lumine clicking | {{ours.ladder_2_slowdown}}x | {{ours.ladder_2_looks}} | ±{{ours.ladder_2_timer_err_pct}}% |
 | Same build; Lumine walking | {{ours.ladder_3_slowdown}}x | {{ours.ladder_3_looks}} | ±{{ours.ladder_3_timer_err_pct}}% |
 
-- Runs and stretches, from `RESULTS.md` (Phase 1 live runs): 141849 steps 125–200; 163554 steps 121–149; 165341 steps 146–170 and 296–329. Each row is one stretch of one run.
+- Runs and stretches, from `RESULTS.md` (Phase 1 live runs): 141849 steps 125–200; 163554 steps 121–149; 165341 steps 146–170 and 296–329. Each row is one stretch of one run. The morning baseline also left the llama-swap model server running beside it; the others paused it.
 - The walking row's step logs agree: {{ours.walk_logged_slowdown}}x from the logged action slots.
-- **Most of the walking gain is looking less often.** Adaptive repeat holds a movement for two 200 ms slots, so Lumine decides about half as often. At one look per 200 ms, that stretch's {{ours.walk_real_step_ms}} ms steps would be {{ours.walk_full_look_rate_slowdown}}x slower than real time: the gain from faster steps alone is 10.6x to about {{ours.walk_full_look_rate_slowdown}}x.
+- **Most of the walking gain is looking less often.** Adaptive repeat holds a movement for two 200 ms slots, so Lumine decides about half as often. At one look per 200 ms, that stretch's {{ours.walk_real_step_ms}} ms steps would be {{ours.walk_full_look_rate_slowdown}}x slower than real time: the gain from faster steps alone is {{ours.ladder_0_slowdown}}x to about {{ours.walk_full_look_rate_slowdown}}x.
 - **Run 165341 used the first version of the image cache**, which could hand llama-server a wrong frame on some re-read steps (fixed later the same day, c4905ef). Its timings stand; whether its choices were affected can't be told from its logs.
 - **Overlap acts on older frames.** On plain movement steps the game plays the last action while the model reads the next frame, so that decision comes from a frame one action old, as with upstream's real-time client.
 
@@ -198,9 +198,9 @@ Other 4-bit quants ran within {{ours.quant_max_gain_pct}}% of Q4_K_M at 540p ({{
 
 The setups differ in too many ways to compare play directly; this is not a hardware result. Everything below is one game, one prompt and one evening.
 
-- **Menus.** In the six first-pass runs that reached play, {{ours.menu_share_pct}}% of steps ({{ours.outside_play_steps}} of {{ours.outside_play_total}}) were outside play: menus, character select and death screens. Counting the four that never left the menus, it was {{ours.menu_share_all_pct}}% (`results/2026-12-07/phase2b/playsegs.jsonl`; "in play" is spotted by the game HUD's border).
+- **Menus.** In the {{ours.played_runs}} first-pass runs that reached play, {{ours.menu_share_pct}}% of steps ({{ours.outside_play_steps}} of {{ours.outside_play_total}}) were outside play: menus, character select and death screens. Counting the {{ours.unplayed_runs}} that never left the menus, it was {{ours.menu_share_all_pct}}% (`results/2026-12-07/phase2b/playsegs.jsonl`; "in play" is spotted by the game HUD's border).
 - **Start screens.** Lumine waited on start screens unless it stopped to think. Forcing a thought, or pressing Space once at start, got it past them.
-- **Level-ups.** On one recorded level-up, replayed 12 times (4 instruction wordings, 3 seeds each), Lumine never pressed Enter: it moused over the cards to read them (`results/2026-12-07/phase2b/lvhist_*.json`). One live run did get through a level-up, by mouse.
+- **Level-ups.** On one recorded level-up, replayed {{ours.levelup_probes}} times ({{ours.levelup_wordings}} instruction wordings, {{ours.levelup_seeds}} seeds each), Lumine never pressed Enter: it moused over the cards to read them (`results/2026-12-07/phase2b/lvhist_*.json`). One live run did get through a level-up, by mouse.
 - **The instruction.** With a bare instruction, the first runs clicked to "attack" in a game whose weapons fire on their own. The two runs with the controls spelled out (180112 and 181136) didn't click at all. Later default runs clicked LB {{ours.lb_clicks_min}} to {{ours.lb_clicks_max}} times in play, and LB is also how upgrades are picked. So spelling the controls out went with less clicking, on few runs.
 
 ## Lessons for RDNA2 and other cards below the floor
@@ -238,7 +238,7 @@ The HTML page is then built with [Archify](https://github.com/tt-a1i/archify):
 node <archify>/bin/archify.mjs finalize explainer docs/case-study/case-study.archify.md docs/case-study.html
 ```
 
-A few numbers can't be recomputed from the repo: game times read by eye off frames that aren't committed (they show account names), and the outside sources. `numbers.json` marks those as `timer` or by their source.
+Every measured number and every ratio comes from `numbers.py`. Fixed facts about the model and the setup (layer counts, frame sizes, versions) are typed with their source beside them. A few numbers can't be recomputed from the repo: game times read by eye off frames that aren't committed (they show account names), and the outside sources. `numbers.json` marks those as `timer` or by their source.
 
 ## Sources
 

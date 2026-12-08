@@ -74,7 +74,7 @@ A 540p frame on this card, from the Vulkan per-op timer (`results/2026-12-07/pro
 
 From the same profile: LLM prefill matmuls run at 14.5 TFLOP/s, 55% of the card's FP16 vector peak (weighted by time). Vision attention (head size 72) runs at 3.88 TFLOP/s, 15%.
 
-These percentages assume the matmuls run as FP16 arithmetic. llama.cpp's Vulkan kernels can use integer dot products for 4-bit weights, which would make the FP16 peak the wrong yardstick; which path ran wasn't checked. PyTorch's best FP16 matmul here reached 19.18 TFLOP/s, so the vector peak isn't the practical ceiling either. Upstream's whole turn reaches 71.7% of its own roofline (report Table 6), a different measure again.
+These percentages assume the matmuls run as FP16 arithmetic. llama.cpp's Vulkan backend also has integer dot-product matmul kernels (`mul_mmq`), used when the driver offers fast 8-bit dot products; whether they ran here wasn't checked, and if they did, the FP16 peak is the wrong yardstick. PyTorch's best FP16 matmul here reached 19.18 TFLOP/s, so the vector peak isn't the practical ceiling either. Upstream's whole turn reaches 71.7% of its own roofline (report Table 6), a different measure again.
 
 ## Spec ratios beside the measured gap
 
@@ -107,7 +107,7 @@ These can't split the gap into hardware and software. The two sides differ in ca
 | RTX 5090 D v2 | 269 TFLOPS, BF16 tensor, dense | 537.9 TFLOPS, FP8 tensor, dense | 1,344 GB/s | 24 GB | report App. B.2 |
 | H100 NVL | 1,671 TFLOPS, with sparsity | 3,341 TFLOPS, with sparsity | 3,900 GB/s | 94 GB | NVIDIA product page |
 
-Peaks are as each source lists them, read 8 Dec 2026, at boost clock. AMD's RX 7900 XTX page also lists an FP16 vector peak of 61.4 TFLOPS, the basis of the 6700 XT's figure. AMD's page for the 6700 XT lists no matrix or 8-bit peak.
+Peaks are as each source lists them, read 8 Dec 2026; the report gives the RTX 5090 D v2's at its 3.09 GHz boost clock. AMD's RX 7900 XTX page also lists an FP16 vector peak of 61.4 TFLOPS, the basis of the 6700 XT's figure. AMD's page for the 6700 XT lists no matrix or 8-bit peak.
 
 ## Why not run the official engine here
 
@@ -146,7 +146,7 @@ Game speed in the afternoon's live runs, read off the in-game timer in saved fra
 | Overlap, adaptive repeat, image cache; Lumine clicking | 7.5x | 4 | ±17% |
 | Same build; Lumine walking | 4.5x | 2.75 | ±8% |
 
-- Runs and stretches, from `RESULTS.md` (Phase 1 live runs): 141849 steps 125–200; 163554 steps 121–149; 165341 steps 146–170 and 296–329. Each row is one stretch of one run.
+- Runs and stretches, from `RESULTS.md` (Phase 1 live runs): 141849 steps 125–200; 163554 steps 121–149; 165341 steps 146–170 and 296–329. Each row is one stretch of one run. The morning baseline also left the llama-swap model server running beside it; the others paused it.
 - The walking row's step logs agree: 4.8x from the logged action slots.
 - **Most of the walking gain is looking less often.** Adaptive repeat holds a movement for two 200 ms slots, so Lumine decides about half as often. At one look per 200 ms, that stretch's 1,645 ms steps would be 8.2x slower than real time: the gain from faster steps alone is 10.6x to about 8.2x.
 - **Run 165341 used the first version of the image cache**, which could hand llama-server a wrong frame on some re-read steps (fixed later the same day, c4905ef). Its timings stand; whether its choices were affected can't be told from its logs.
@@ -198,7 +198,7 @@ Other 4-bit quants ran within 2% of Q4_K_M at 540p (1,179 ms against Q4_K_S 1,16
 
 The setups differ in too many ways to compare play directly; this is not a hardware result. Everything below is one game, one prompt and one evening.
 
-- **Menus.** In the six first-pass runs that reached play, 56% of steps (1,351 of 2,400) were outside play: menus, character select and death screens. Counting the four that never left the menus, it was 74% (`results/2026-12-07/phase2b/playsegs.jsonl`; "in play" is spotted by the game HUD's border).
+- **Menus.** In the 6 first-pass runs that reached play, 56% of steps (1,351 of 2,400) were outside play: menus, character select and death screens. Counting the 4 that never left the menus, it was 74% (`results/2026-12-07/phase2b/playsegs.jsonl`; "in play" is spotted by the game HUD's border).
 - **Start screens.** Lumine waited on start screens unless it stopped to think. Forcing a thought, or pressing Space once at start, got it past them.
 - **Level-ups.** On one recorded level-up, replayed 12 times (4 instruction wordings, 3 seeds each), Lumine never pressed Enter: it moused over the cards to read them (`results/2026-12-07/phase2b/lvhist_*.json`). One live run did get through a level-up, by mouse.
 - **The instruction.** With a bare instruction, the first runs clicked to "attack" in a game whose weapons fire on their own. The two runs with the controls spelled out (180112 and 181136) didn't click at all. Later default runs clicked LB 0 to 18 times in play, and LB is also how upgrades are picked. So spelling the controls out went with less clicking, on few runs.
@@ -238,7 +238,7 @@ The HTML page is then built with [Archify](https://github.com/tt-a1i/archify):
 node <archify>/bin/archify.mjs finalize explainer docs/case-study/case-study.archify.md docs/case-study.html
 ```
 
-A few numbers can't be recomputed from the repo: game times read by eye off frames that aren't committed (they show account names), and the outside sources. `numbers.json` marks those as `timer` or by their source.
+Every measured number and every ratio comes from `numbers.py`. Fixed facts about the model and the setup (layer counts, frame sizes, versions) are typed with their source beside them. A few numbers can't be recomputed from the repo: game times read by eye off frames that aren't committed (they show account names), and the outside sources. `numbers.json` marks those as `timer` or by their source.
 
 ## Sources
 

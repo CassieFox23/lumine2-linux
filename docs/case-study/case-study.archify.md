@@ -53,7 +53,7 @@ Short context and no history flatter our rows. At similar short context the RTX 
 | Vision attention (head size 72) | 3.88 TFLOP/s, 15% of the FP16 vector peak |
 | LLM prefill matmuls | 14.5 TFLOP/s, 55% of the FP16 vector peak |
 
-The upstream split exists only at 123K context.[](source:report) The facts come from one Vulkan per-op capture of a 540p replay. The percentages assume FP16 maths; llama.cpp may use integer dot products for 4-bit weights, which wasn't checked.
+The upstream split exists only at 123K context.[](source:report) The facts come from one Vulkan per-op capture of a 540p replay. The percentages assume FP16 maths; llama.cpp's Vulkan backend also has integer dot-product kernels, and which ran wasn't checked.
 
 ## Spec ratios beside the measured gap {#gap}
 
@@ -80,7 +80,7 @@ The upstream split exists only at 123K context.[](source:report) The facts come 
 | RTX 5090 D v2 | 269 TFLOPS, BF16 tensor, dense | 537.9 TFLOPS, FP8 tensor, dense {good:Real time} | 1,344 GB/s | 24 GB |
 | H100 NVL | 1,671 TFLOPS, with sparsity | 3,341 TFLOPS, with sparsity | 3,900 GB/s | 94 GB |
 
-Each peak is as its source lists it, at boost clock.[](source:amd6700)[](source:amd7900)[](source:nvh100) The 5090 D v2 figures come from the report's roofline appendix.[](source:report) Upstream asks for 16 GB of VRAM or more.[](source:readme)
+Each peak is as its source lists it.[](source:amd6700)[](source:amd7900)[](source:nvh100) The 5090 D v2 figures come from the report's roofline appendix.[](source:report) Upstream asks for 16 GB of VRAM or more.[](source:readme)
 
 ## Why not run the official engine here? {#engine}
 

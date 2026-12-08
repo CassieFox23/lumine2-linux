@@ -30,6 +30,12 @@
    "source": "report",
    "note": "§6.2: live mean co-running Genshin at 30 fps, SASH, 41.4K mean context"
   },
+  "their.live_turns": {
+   "value": 2541,
+   "unit": "turns",
+   "source": "report",
+   "note": "Table 7 note: the live navigation rollout behind the 136 ms mean"
+  },
   "their.live_5090_within_budget_pct": {
    "value": 99.6,
    "unit": "%",
@@ -606,6 +612,18 @@
    "source": "derived",
    "note": "outside_play_steps / outside_play_total"
   },
+  "ours.played_runs": {
+   "value": 6,
+   "unit": "runs",
+   "source": "ours",
+   "note": "first-pass runs that reached play"
+  },
+  "ours.unplayed_runs": {
+   "value": 4,
+   "unit": "runs",
+   "source": "ours",
+   "note": "first-pass runs that never left the menus"
+  },
   "ours.menu_share_all_pct": {
    "value": 74,
    "unit": "%",
@@ -839,6 +857,18 @@
    "unit": "s",
    "source": "timer",
    "note": "run 230104: alive at 1:35 when the 400-step run ended"
+  },
+  "ours.levelup_wordings": {
+   "value": 4,
+   "unit": "wordings",
+   "source": "ours",
+   "note": "phase2b/lvhist_<wording>_s<seed>.json"
+  },
+  "ours.levelup_seeds": {
+   "value": 3,
+   "unit": "seeds",
+   "source": "ours",
+   "note": "phase2b/lvhist_<wording>_s<seed>.json"
   },
   "ours.levelup_probes": {
    "value": 12,

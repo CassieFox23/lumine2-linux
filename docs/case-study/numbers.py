@@ -43,6 +43,7 @@ def load(rel):
 put("their.r3_5090_123k_ms", 156, "ms", "report", "Fig. 7 / §6.2: R3 engine, RTX 5090 D v2, 20-token action, 123K context, 720p")
 put("their.r3_5090_1k_ms", 120, "ms", "report", "§6.2: standalone RTX 5090 at 1K context")
 put("their.live_5090_mean_ms", 136, "ms", "report", "§6.2: live mean co-running Genshin at 30 fps, SASH, 41.4K mean context")
+put("their.live_turns", 2541, "turns", "report", "Table 7 note: the live navigation rollout behind the 136 ms mean")
 put("their.live_5090_within_budget_pct", 99.6, "%", "report", "§6.2: share of action turns within 200 ms")
 put("their.r3_h100_123k_ms", 100, "ms", "report", "Fig. 7: R3, one H100 NVL, 123K context")
 put("their.r0_5090_123k_ms", 745, "ms", "report", "Fig. 7: R0, BF16 eager baseline, RTX 5090 D v2")
@@ -192,6 +193,8 @@ put("ours.outside_play_total", 400 * len(played), "steps", "ours", "same runs, a
 put("ours.menu_share_pct", round(100 * outside / (400 * len(played))), "%", "derived", "outside_play_steps / outside_play_total")
 first = [s for s in segs if s["run"] in ("20261207-202154", "20261207-203359", "20261207-204624", "20261207-205252", "20261207-210326",
                                          "20261207-211039", "20261207-212205", "20261207-212824", "20261207-213729", "20261207-214756")]
+put("ours.played_runs", len(played), "runs", "ours", "first-pass runs that reached play")
+put("ours.unplayed_runs", len(first) - len(played), "runs", "ours", "first-pass runs that never left the menus")
 put("ours.menu_share_all_pct", round(100 * (400 * len(first) - sum(s["play_steps"] for s in first)) / (400 * len(first))), "%", "derived",
     f"phase2b/playsegs.jsonl: all {len(first)} first-pass runs, counting the ones that never reached play")
 put("ours.lb_clicks_max", max(s.get("lb", 0) for s in segs if s["run"][-6:] in ("202154", "213729", "203359", "223925", "230104")), "clicks", "ours", "phase2b/playsegs.jsonl: most LB clicks in play in one default run")
@@ -242,6 +245,8 @@ put("ours.play_slowdown_max", max(PLAY.values()), "x", "timer", "same, slowest")
 put("ours.best_life_s", 125, "s", "timer", "run 182139: alive at 2:05 when the 650-step run ended")
 put("ours.best_forced_life_s", 95, "s", "timer", "run 230104: alive at 1:35 when the 400-step run ended")
 lv = sorted(RES.glob("phase2b/lvhist_*.json"))
+put("ours.levelup_wordings", len({f.stem.split("_")[1] for f in lv}), "wordings", "ours", "phase2b/lvhist_<wording>_s<seed>.json")
+put("ours.levelup_seeds", len({f.stem.split("_")[2] for f in lv}), "seeds", "ours", "phase2b/lvhist_<wording>_s<seed>.json")
 put("ours.levelup_probes", len(lv), "probes", "ours", "phase2b/lvhist_*.json: 4 instruction wordings x 3 seeds on level-up frames")
 put("ours.levelup_enter", sum(any(any("Enter" in c for c in r.get("chunks", [])) for r in json.load(open(f))["steps"]) for f in lv),
     "probes", "ours", "probes in which Lumine pressed Enter at all")

@@ -53,7 +53,7 @@ Short context and no history flatter our rows. At similar short context the RTX 
 | Vision attention (head size 72) | {{ours.vision_attn_tflops}} TFLOP/s, {{ours.vision_attn_pct_peak}}% of the FP16 vector peak |
 | LLM prefill matmuls | {{ours.llm_prefill_matmul_tflops}} TFLOP/s, {{ours.llm_prefill_pct_peak}}% of the FP16 vector peak |
 
-The upstream split exists only at 123K context.[](source:report) The facts come from one Vulkan per-op capture of a 540p replay. The percentages assume FP16 maths; llama.cpp may use integer dot products for 4-bit weights, which wasn't checked.
+The upstream split exists only at 123K context.[](source:report) The facts come from one Vulkan per-op capture of a 540p replay. The percentages assume FP16 maths; llama.cpp's Vulkan backend also has integer dot-product kernels, and which ran wasn't checked.
 
 ## Spec ratios beside the measured gap {#gap}
 
@@ -80,7 +80,7 @@ The upstream split exists only at 123K context.[](source:report) The facts come 
 | RTX 5090 D v2 | {{hw.rtx_5090_d_v2.fp16_tflops}} TFLOPS, BF16 tensor, dense | {{hw.rtx_5090_d_v2.fp8_tflops}} TFLOPS, FP8 tensor, dense {good:Real time} | {{hw.rtx_5090_d_v2.bandwidth_gbs}} GB/s | {{hw.rtx_5090_d_v2.vram_gb}} GB |
 | H100 NVL | {{hw.h100_nvl.fp16_tflops}} TFLOPS, with sparsity | {{hw.h100_nvl.fp8_tflops}} TFLOPS, with sparsity | {{hw.h100_nvl.bandwidth_gbs}} GB/s | {{hw.h100_nvl.vram_gb}} GB |
 
-Each peak is as its source lists it, at boost clock.[](source:amd6700)[](source:amd7900)[](source:nvh100) The 5090 D v2 figures come from the report's roofline appendix.[](source:report) Upstream asks for 16 GB of VRAM or more.[](source:readme)
+Each peak is as its source lists it.[](source:amd6700)[](source:amd7900)[](source:nvh100) The 5090 D v2 figures come from the report's roofline appendix.[](source:report) Upstream asks for 16 GB of VRAM or more.[](source:readme)
 
 ## Why not run the official engine here? {#engine}
 
@@ -122,7 +122,7 @@ Most of the walking gain is deciding half as often: at one look per 200 ms that 
 | Game clock | Real time | Paused between looks |
 | Vampire Survivors | About {{their.vs_survive_min}} minutes {good:Novice level} | Best lives {{ours.best_life_s}} s and {{ours.best_forced_life_s}} s, both cut off by the step cap |
 
-The columns differ in too many ways to compare play directly.[](source:report) In these runs, {{ours.menu_share_pct}}% of steps fell outside play in the runs that reached it, and {{ours.menu_share_all_pct}}% counting the ones that never did. On one recorded level-up, replayed 12 times, Lumine never pressed Enter.
+The columns differ in too many ways to compare play directly.[](source:report) In these runs, {{ours.menu_share_pct}}% of steps fell outside play in the runs that reached it, and {{ours.menu_share_all_pct}}% counting the ones that never did. On one recorded level-up, replayed {{ours.levelup_probes}} times, Lumine never pressed Enter.
 
 ## What isn't measured yet? {#open}
 
