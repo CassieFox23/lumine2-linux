@@ -6,7 +6,7 @@ The charts and comparison tables are in [case-study.html](case-study.html): down
 
 ## In short
 
-- At the trained 720p with no history, one look takes **1,811 ms**: 9.1x the 200 ms budget. With frames of history in the prompt it was 2,332 ms (a stock server, 12 steps). In live play at 540p the median step was 1,577 ms.
+- At the trained 720p with no history, one look takes **1,811 ms**: 9.1x the 200 ms budget. On another set of frames, history in the prompt added about 389 ms a look (1,943 against 2,332 ms, stock server, 12 steps each). In live play at 540p the median step was 1,577 ms.
 - With a similarly short context, the RTX 5090 D v2 takes 120 ms: 15.1x faster than this setup. An RX 7900 XTX running upstream's own engine took 865 ms in a contributor's test.
 - 89% of our step is the prompt phase: preparing the image, encoding it and reading it in. This study can't say how much of the gap is the card and how much is the engine and the 4-bit weights, because no run used the same engine on both.
 - So Lumine plays here only with the game paused between looks. In play the game ran at 1/5.6 to 1/7.1 of real speed by the in-game timer; whole runs, menus included, ran at 1/6 to 1/8.3 by the step logs.
@@ -44,13 +44,14 @@ From the technical report (arXiv 2612.02332v1) and the upstream README at 9c0ab7
 | RTX 5090 D v2, BF16 eager baseline (R0) | 720p | 123K | 20 | 745 ms |
 | RX 7900 XTX, upstream engine on ROCm, WSL2 | 720p | under 12K | 13 | median 865 ms, mean 966.1 ms (10 turns) |
 | **RX 6700 XT, this setup, no history** | 720p | about 2K | 14 | **1,811 ms** |
-| RX 6700 XT, stock server, with history | 720p | 12 frames | 23 | 2,332 ms |
+| RX 6700 XT, stock server, no history (Cyberpunk frames) | 720p | about 2K | 23 | 1,943 ms |
+| RX 6700 XT, stock server, with history (same frames) | 720p | history building over 12 steps | 23 | 2,332 ms |
 | RX 6700 XT, this setup, no history | 540p | about 2K | 14 | 1,190 ms |
 | RX 6700 XT, live play, 5 runs | 540p | up to 17K | varies | 1,498 to 1,589 ms (per-run medians) |
 
 - Upstream rows are theirs: the report's Fig. 7 and §6.2, and PR #10 (one contributor's run).
 - Our no-history rows replay the same 60 gameplay frames at temperature 0 on the patched server. A second 720p pass gave 1,791 ms (`results/2026-12-07/phase2/res_720_*.json`).
-- The with-history row is from the morning's sweep (`results/2026-12-07/sweep/A_ub512.json`): a stock server without MTP drafting, so it writes more tokens.
+- The two stock-server rows are from the morning's sweep (`results/2026-12-07/sweep/R_f_nohist.json` and `A_ub512.json`): 12 frames from a Cyberpunk 2077 demo, a stock server without MTP drafting, so they write more tokens. Only those two compare history against no history like for like.
 - The live row is the median step while in play, per run, from `results/2026-12-07/phase2b/playsegs.jsonl`. It includes thought steps; the context peak is from the runs' step logs.
 
 Our short context flatters us against the 123K rows, and the no-history replay flatters us against live play.
@@ -120,7 +121,7 @@ Peaks are as each source lists them, read 8 Dec 2026; the report gives the RTX 5
 | Memory | 13.13 GiB peak allocation on an RX 7900 XTX, with a 128K-token cache | 8,266 MiB in use on the whole card during a short-context replay |
 | 720p step | 865 ms median on an RX 7900 XTX | 1,811 ms here |
 
-The test is `results/2026-12-07/phase1/torchbench.json`: PyTorch 2.15 with HIP 7.15, run as gfx1030 through `HSA_OVERRIDE_GFX_VERSION=10.3.0`, the usual way to use ROCm on this card. It shows what failed in that one environment, not what upstream's kernels would do. The memory row isn't like for like: one is PyTorch's peak allocation, the other the whole card's use.
+The test is `results/2026-12-07/phase1/torchbench.json`: PyTorch 2.15 with HIP 7.15, run as gfx1030 through `HSA_OVERRIDE_GFX_VERSION=10.3.0` (per `tools/torchbench.py`), the usual way to use ROCm on this card. It shows what failed in that one environment, not what upstream's kernels would do. The memory row isn't like for like: one is PyTorch's peak allocation, the other the whole card's use.
 
 Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026 (PR #10). It wasn't tried here with upstream's installer: its reported peak is above this card's 12 GB, and the one Triton test failed.
 
@@ -144,7 +145,7 @@ Game speed in the afternoon's live runs, read off the in-game timer in saved fra
 | Morning baseline: step mode and time shim | 10.6x | 5 | ±7% |
 | Same code, afternoon control | 11.8x | 4.7 | ±17% |
 | Overlap, adaptive repeat, image cache; Lumine clicking | 7.5x | 4 | ±17% |
-| Same build; Lumine walking | 4.5x | 2.75 | ±8% |
+| Same run (165341); Lumine walking | 4.5x | 2.75 | ±8% |
 
 - Runs and stretches, from `RESULTS.md` (Phase 1 live runs): 141849 steps 125–200; 163554 steps 121–149; 165341 steps 146–170 and 296–329. Each row is one stretch of one run. The morning baseline also left the llama-swap model server running beside it; the others paused it.
 - The walking row's step logs agree: 4.8x from the logged action slots.
@@ -201,12 +202,12 @@ The setups differ in too many ways to compare play directly; this is not a hardw
 - **Menus.** In the 6 first-pass runs that reached play, 56% of steps (1,351 of 2,400) were outside play: menus, character select and death screens. Counting the 4 that never left the menus, it was 74% (`results/2026-12-07/phase2b/playsegs.jsonl`; "in play" is spotted by the game HUD's border).
 - **Start screens.** Lumine waited on start screens unless it stopped to think. Forcing a thought, or pressing Space once at start, got it past them.
 - **Level-ups.** On one recorded level-up, replayed 12 times (4 instruction wordings, 3 seeds each), Lumine never pressed Enter: it moused over the cards to read them (`results/2026-12-07/phase2b/lvhist_*.json`). One live run did get through a level-up, by mouse.
-- **The instruction.** With a bare instruction, the first runs clicked to "attack" in a game whose weapons fire on their own. The two runs with the controls spelled out (180112 and 181136) didn't click at all. Later default runs clicked LB 0 to 18 times in play, and LB is also how upgrades are picked. So spelling the controls out went with less clicking, on few runs.
+- **The instruction.** With a bare instruction, the first runs clicked to "attack" in a game whose weapons fire on their own. The two runs with the controls spelled out (180112 and 181136) never clicked LB in play. Later default runs clicked LB 0 to 18 times in play, and LB is also how upgrades are picked. So spelling the controls out went with less clicking, on few runs.
 
 ## Lessons for RDNA2 and other cards below the floor
 
 - **Vulkan beat ROCm** for llama.cpp in this build and configuration.
-- **The card's FP16 vector path is what there is.** AMD lists no matrix or 8-bit peak for it, BF16 ran at 5.89 TFLOP/s in PyTorch, and llama.cpp's prefill matmuls reach 55% of the FP16 vector peak.
+- **The card's FP16 vector path is what there is.** AMD lists no matrix or 8-bit peak for it, BF16 ran at 5.89 TFLOP/s in PyTorch, and llama.cpp's prefill matmuls reach 55% of the FP16 vector peak, if they run as FP16 maths.
 - **Vision attention is the soft spot**: 15% of that peak, against 55% for LLM prefill matmuls.
 - **Pausing the game is what makes it playable.** Below real time, a step mode and a clock shim matter more than any single speedup.
 - **Deciding less often bought more than faster steps.** Adaptive repeat did most of the walking gain.
@@ -268,7 +269,7 @@ Upstream, vendor and report numbers were read on 8 Dec 2026. Our measurements ar
 | Vector peak, matrix or tensor peak | A card's top speed on plain arithmetic, against its speed on the dedicated matrix units (tensor cores on NVIDIA). The RX 6700 XT's spec page lists only the first. |
 | RDNA2, RDNA 3 | AMD graphics generations: the RX 6000 series and the RX 7000 series. |
 | Vulkan, ROCm, HIP | Two ways to compute on an AMD card: Vulkan is a graphics API that llama.cpp can also compute through; ROCm is AMD's compute stack, and HIP its CUDA-like programming interface. |
-| Triton | A compiler for GPU kernels that upstream's engine relies on. It wouldn't compile kernels for this card. |
+| Triton | A compiler for GPU kernels that upstream's engine relies on. In one test here it failed to compile a matmul kernel. |
 | Vision encoder (ViT) | The part of the model that turns a screenshot into tokens the language model can read. |
 | Prefill, decode | Reading the prompt (here mostly the image's tokens) in one pass, then writing the answer one token at a time. |
 | Context, KV cache | How much the model has in view at once, counted in tokens, and the memory that holds it. |

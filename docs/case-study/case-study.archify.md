@@ -2,7 +2,7 @@
 
 At the trained 720p with no history, one look takes **1,811 ms** on an RX 6700 XT: **9.1x** the 200 ms budget. Lumine 2 plays here only with the game paused between looks, at 1/5.6 to 1/7.1 speed in play.
 
-- With history in the prompt the look took 2,332 ms, and live play at 540p had a median of 1,577 ms.
+- History in the prompt added about 389 ms a look on other frames, and live play at 540p had a median of 1,577 ms.
 - 89% of the look is the prompt phase: preparing, encoding and reading in the image.
 - No run put the same engine on both cards, so this can't split the gap into hardware and software.
 - Faster steps took the walking slowdown from 10.6x to about 8.2x; deciding half as often took it to 4.5x, in one stretch of one run.
@@ -24,9 +24,9 @@ At the trained 720p with no history, one look takes **1,811 ms** on an RX 6700 X
 
 ```mermaid title="Time for one look (ms). Upstream rows from the report and PR #10; ours measured 7 Dec 2026"
 xychart-beta horizontal
-  x-axis ["5090 1K", "5090 123K", "H100 123K", "5090 BF16", "7900 XTX", "Ours 720p", "Ours history", "Ours 540p", "Ours live"]
+  x-axis ["5090 1K", "5090 123K", "H100 123K", "5090 BF16", "7900 XTX", "Ours 720p", "Ours stock", "Ours history", "Ours 540p", "Ours live"]
   y-axis "ms" 0 --> 2500
-  bar "Step (ms)" [120, 156, 100, 745, 865, 1811, 2332, 1190, 1577]
+  bar "Step (ms)" [120, 156, 100, 745, 865, 1811, 1943, 2332, 1190, 1577]
 ```
 
 | Bar | Setup |
@@ -37,7 +37,8 @@ xychart-beta horizontal
 | 5090 BF16 | RTX 5090 D v2, BF16 eager baseline (R0), 123K context |
 | 7900 XTX | RX 7900 XTX, upstream engine on ROCm in WSL2, 720p, under 12K context: median of 10 turns, mean 966.1 ms |
 | Ours 720p | RX 6700 XT, this setup, 720p, no history (about 2K context), 14 tokens |
-| Ours history | RX 6700 XT, stock server, 720p, 12 frames of history, 23 tokens |
+| Ours stock | RX 6700 XT, stock server, 720p, no history, 12 Cyberpunk demo frames, 23 tokens |
+| Ours history | same frames and server, with history building over the 12 steps |
 | Ours 540p | same as Ours 720p, at 540p |
 | Ours live | 540p live play, up to 17K context, median of 5 runs' medians |
 
@@ -106,7 +107,7 @@ A 12 GB NVIDIA port allocates 7.17 GB with W4A16 weights, with no step time post
 | Morning baseline: step mode and time shim | 10.6x | 5 | ±7% |
 | Same code, afternoon control | 11.8x | 4.7 | ±17% |
 | Overlap, adaptive repeat, image cache; clicking | 7.5x | 4 | ±17% |
-| Same build; walking | 4.5x | 2.75 | ±8% |
+| Same run (165341); walking | 4.5x | 2.75 | ±8% |
 
 Most of the walking gain is deciding half as often: at one look per 200 ms that stretch would be 8.2x slower than real time. Overlap decides from a frame one action old. The run behind the last two rows used the first version of the image cache, which could feed a wrong frame on some re-read steps.
 

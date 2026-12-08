@@ -516,6 +516,18 @@
    "source": "derived",
    "note": "the fastest other quant's step time against Q4_K_M's, one 80-frame replay each"
   },
+  "ours.720p_nohist_stock_ms": {
+   "value": 1943,
+   "unit": "ms",
+   "source": "ours",
+   "note": "sweep/R_f_nohist.json: 720p, no history, stock server, no MTP, Cyberpunk demo frames, 12 steps"
+  },
+  "ours.history_cost_ms": {
+   "value": 389,
+   "unit": "ms",
+   "source": "derived",
+   "note": "sweep/A_ub512.json minus sweep/R_f_nohist.json: same frames and server, with and without history"
+  },
   "ours.720p_hist_gen_tokens": {
    "value": 23,
    "unit": "tokens",

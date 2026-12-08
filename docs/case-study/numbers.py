@@ -142,6 +142,8 @@ qref = N["ours.quant_q4_k_m_ms"]["value"]
 put("ours.quant_max_gain_pct", round(100 * (qref - min(N[f"ours.quant_{q}_ms"]["value"] for q in ("q4_k_s", "iq4_xs", "q4_0"))) / qref, 1),
     "%", "derived", "the fastest other quant's step time against Q4_K_M's, one 80-frame replay each")
 
+put("ours.720p_nohist_stock_ms", load("sweep/R_f_nohist.json")["res"]["median_wall_ms"], "ms", "ours", "sweep/R_f_nohist.json: 720p, no history, stock server, no MTP, Cyberpunk demo frames, 12 steps")
+put("ours.history_cost_ms", load("sweep/A_ub512.json")["res"]["median_wall_ms"] - load("sweep/R_f_nohist.json")["res"]["median_wall_ms"], "ms", "derived", "sweep/A_ub512.json minus sweep/R_f_nohist.json: same frames and server, with and without history")
 put("ours.720p_hist_gen_tokens", load("sweep/A_ub512.json")["res"]["median_tg_tokens"], "tokens", "ours", "sweep/A_ub512.json: median tokens per action, no MTP")
 put("ours.720p_prompt_share_pct", round(100 * N["ours.720p_prompt_ms"]["value"] / N["ours.720p_step_ms"]["value"]), "%", "derived", "720p prompt phase / median step")
 

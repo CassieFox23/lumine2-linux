@@ -2,7 +2,7 @@
 
 At the trained 720p with no history, one look takes **{{ours.720p_step_ms}} ms** on an RX 6700 XT: **{{gap.720p_vs_budget}}x** the 200 ms budget. Lumine 2 plays here only with the game paused between looks, at 1/{{ours.play_slowdown_min}} to 1/{{ours.play_slowdown_max}} speed in play.
 
-- With history in the prompt the look took {{ours.720p_hist_stock_ms}} ms, and live play at 540p had a median of {{ours.540p_live_median_ms}} ms.
+- History in the prompt added about {{ours.history_cost_ms}} ms a look on other frames, and live play at 540p had a median of {{ours.540p_live_median_ms}} ms.
 - {{ours.720p_prompt_share_pct}}% of the look is the prompt phase: preparing, encoding and reading in the image.
 - No run put the same engine on both cards, so this can't split the gap into hardware and software.
 - Faster steps took the walking slowdown from {{ours.ladder_0_slowdown}}x to about {{ours.walk_full_look_rate_slowdown}}x; deciding half as often took it to {{ours.ladder_3_slowdown}}x, in one stretch of one run.
@@ -24,9 +24,9 @@ At the trained 720p with no history, one look takes **{{ours.720p_step_ms}} ms**
 
 ```mermaid title="Time for one look (ms). Upstream rows from the report and PR #10; ours measured 7 Dec 2026"
 xychart-beta horizontal
-  x-axis ["5090 1K", "5090 123K", "H100 123K", "5090 BF16", "7900 XTX", "Ours 720p", "Ours history", "Ours 540p", "Ours live"]
+  x-axis ["5090 1K", "5090 123K", "H100 123K", "5090 BF16", "7900 XTX", "Ours 720p", "Ours stock", "Ours history", "Ours 540p", "Ours live"]
   y-axis "ms" 0 --> 2500
-  bar "Step (ms)" [{{their.r3_5090_1k_ms:n}}, {{their.r3_5090_123k_ms:n}}, {{their.r3_h100_123k_ms:n}}, {{their.r0_5090_123k_ms:n}}, {{pr10.xtx_720p_median_ms:n}}, {{ours.720p_step_ms:n}}, {{ours.720p_hist_stock_ms:n}}, {{ours.540p_step_ms:n}}, {{ours.540p_live_median_ms:n}}]
+  bar "Step (ms)" [{{their.r3_5090_1k_ms:n}}, {{their.r3_5090_123k_ms:n}}, {{their.r3_h100_123k_ms:n}}, {{their.r0_5090_123k_ms:n}}, {{pr10.xtx_720p_median_ms:n}}, {{ours.720p_step_ms:n}}, {{ours.720p_nohist_stock_ms:n}}, {{ours.720p_hist_stock_ms:n}}, {{ours.540p_step_ms:n}}, {{ours.540p_live_median_ms:n}}]
 ```
 
 | Bar | Setup |
@@ -37,7 +37,8 @@ xychart-beta horizontal
 | 5090 BF16 | RTX 5090 D v2, BF16 eager baseline (R0), 123K context |
 | 7900 XTX | RX 7900 XTX, upstream engine on ROCm in WSL2, 720p, under 12K context: median of {{pr10.xtx_turns}} turns, mean {{pr10.xtx_720p_mean_ms}} ms |
 | Ours 720p | RX 6700 XT, this setup, 720p, no history (about 2K context), 14 tokens |
-| Ours history | RX 6700 XT, stock server, 720p, 12 frames of history, {{ours.720p_hist_gen_tokens}} tokens |
+| Ours stock | RX 6700 XT, stock server, 720p, no history, 12 Cyberpunk demo frames, {{ours.720p_hist_gen_tokens}} tokens |
+| Ours history | same frames and server, with history building over the 12 steps |
 | Ours 540p | same as Ours 720p, at 540p |
 | Ours live | 540p live play, up to {{ours.540p_live_peak_ctx_k}}K context, median of {{ours.540p_live_runs}} runs' medians |
 
@@ -106,7 +107,7 @@ A 12 GB NVIDIA port allocates {{pr24.w4a16_alloc_gb}} GB with W4A16 weights, wit
 | Morning baseline: step mode and time shim | {{ours.ladder_0_slowdown}}x | {{ours.ladder_0_looks}} | ±{{ours.ladder_0_timer_err_pct}}% |
 | Same code, afternoon control | {{ours.ladder_1_slowdown}}x | {{ours.ladder_1_looks}} | ±{{ours.ladder_1_timer_err_pct}}% |
 | Overlap, adaptive repeat, image cache; clicking | {{ours.ladder_2_slowdown}}x | {{ours.ladder_2_looks}} | ±{{ours.ladder_2_timer_err_pct}}% |
-| Same build; walking | {{ours.ladder_3_slowdown}}x | {{ours.ladder_3_looks}} | ±{{ours.ladder_3_timer_err_pct}}% |
+| Same run (165341); walking | {{ours.ladder_3_slowdown}}x | {{ours.ladder_3_looks}} | ±{{ours.ladder_3_timer_err_pct}}% |
 
 Most of the walking gain is deciding half as often: at one look per 200 ms that stretch would be {{ours.walk_full_look_rate_slowdown}}x slower than real time. Overlap decides from a frame one action old. The run behind the last two rows used the first version of the image cache, which could feed a wrong frame on some re-read steps.
 
