@@ -3,6 +3,12 @@
 Lumine2-EN on an RX 6700 XT (12 GB, RDNA2), Ryzen 9 5900X, llama.cpp Vulkan build a105b1924.
 Model: mradermacher `Lumine2-EN.i1-Q4_K_M.gguf` with `Lumine2-EN.mmproj-f16.gguf`.
 
+**Note, 8 Dec 2026.** The [case study](../../docs/case-study.md) recomputes every number it uses from the committed files (`docs/case-study/numbers.py`). Two differ from this file:
+- Steps outside play: 1351 of 2400 from `phase2b/playsegs.jsonl`, where "Time outside play" below says 1345. Both round to 56%.
+- LLM prefill matmuls: 14.5 TFLOP/s, 55% of the FP16 vector peak, weighted by time from `profile/perf.txt`. "Step time" below gives text prefill as a whole at about 13.9 TFLOP/s (53%), a different measure.
+
+Rechecked on 8 Dec: upstream merged experimental ROCm support for RDNA 3 (PR #10) and an experimental Linux client on 7 Dec. The "nobody else has published" line below still held then: no RDNA2 run, and no llama.cpp GGUF run that played, in GitHub's and Hugging Face's search or on reddit.
+
 ## The day in one screen
 
 The detail is in the sections below, in the order it happened.
@@ -105,7 +111,7 @@ The window stays 24. Upstream keeps 120 frames.
 
 ### llama-server image cache (`patches/llama-server-image-cache.patch`, 89b06f9)
 
-llama-server hashes, decodes and preprocesses every image of every request (`tools/mtmd/mtmd-helper.cpp:440-470`), and re-runs the vision encoder on images past the cached prompt. The patch keeps decoded frames, preprocessed patches and encoder output in three 64-entry caches keyed by the image's sha256. It is built in `~/code/llama.cpp-lumine`.
+llama-server hashes, decodes and preprocesses every image of every request (`tools/mtmd/mtmd-helper.cpp:440-470`), and re-runs the vision encoder on images past the cached prompt. The patch keeps decoded frames, preprocessed patches and encoder output in three 64-entry caches keyed by the image's sha256. It was built as a separate llama.cpp copy at the same commit.
 
 | | Stock | Patched |
 |---|---|---|
@@ -168,7 +174,7 @@ Play:
 - In all three afternoon runs Lumine said it had to hold the mouse to attack, and clicked LB instead of walking for long stretches. The control had 30 gameplay steps and ended at 0:08. Both batch runs died at 0:13 in their first game.
 - The morning runs walked about half the time. The cause is unknown: it shows in the control too, but one run each can't separate it from the new loop.
 
-### Research notes (upstream cloned at `~/code/Lumine2`, 7132939)
+### Research notes (upstream at 7132939)
 
 - **SASH.** Every thought clears the action frames by restoring a recurrent-state checkpoint taken after up to 15 thought rounds. A thought is forced after 119 frames without one. Sliding the window is only a fallback.
 - **Ideas for later, one line each:**
