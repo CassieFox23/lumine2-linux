@@ -68,6 +68,10 @@ put("their.train_hours_reason", 21, "h", "report", "Table 2: reasoning training"
 put("their.vs_survive_min", 5, "min", "report", "§8.2: about 5 minutes in Vampire Survivors, real time, H100 inference")
 put("pr10.xtx_720p_median_ms", 865.0, "ms", "pr10", "RX 7900 XTX, upstream engine on ROCm 7.2.1 in WSL2, 720p, 893 prefill + 13 generated tokens, turns 3-12, kv up to 11,752")
 put("pr10.xtx_peak_vram_gib", 13.13, "GiB", "pr10", "allocated peak across 12 turns")
+put("pr10.xtx_720p_mean_ms", 966.1, "ms", "pr10", "mean of the same steady-state turns 3-12 (10 turns), Windows 11 + WSL2")
+put("pr10.xtx_turns", 10, "turns", "pr10", "steady-state turns in the median")
+put("their.reason_5090_min_ms", 327, "ms", "report", "§6.2: 65-token reasoning turns, standalone RTX 5090, 1K-123K context")
+put("their.reason_5090_max_ms", 447, "ms", "report", "§6.2: same, upper end")
 
 # --- Hardware, each on its own stated basis ---------------------------------
 HW = [
@@ -119,9 +123,26 @@ def chunk_agreement(ref, other):
 for size in ("720_b", "540_a", "450_a"):
     put(f"ours.agree_{size[:3]}p_vs_720p", chunk_agreement("phase2/res_720_a.json", f"phase2/res_{size}.json"), "share", "ours",
         f"phase2/res_{size}.json against res_720_a.json: share of 33 ms key chunks that match (temperature 0, 60 frames)")
+    ref, oth = load("phase2/res_720_a.json")["steps"], load(f"phase2/res_{size}.json")["steps"]
+    put(f"ours.keysteps_{size[:3]}p", sum(any(c for c in y["chunks"]) for y in oth), "of 60 steps", "ours",
+        f"phase2/res_{size}.json: steps that press any key")
+    keyed = [(a, b) for x, y in zip(ref, oth) for a, b in zip(x["chunks"], y["chunks"]) if a]
+    put(f"ours.keychunks_match_{size[:3]}p", sum(set(a) == set(b) for a, b in keyed), "chunks", "ours",
+        f"phase2/res_{size}.json: of the 720p run's key-pressing 33 ms chunks, how many it matches")
+put("ours.keysteps_720p", sum(any(c for c in x["chunks"]) for x in load("phase2/res_720_a.json")["steps"]), "of 60 steps", "ours",
+    "phase2/res_720_a.json: steps that press any key")
+put("ours.keychunks_720p", sum(1 for x in load("phase2/res_720_a.json")["steps"] for c in x["chunks"] if c), "chunks", "ours",
+    "phase2/res_720_a.json: 33 ms chunks with a key held")
 for q in ("Q4_K_M", "Q4_K_S", "IQ4_XS", "Q4_0"):
     put(f"ours.quant_{q.lower()}_ms", summary(f"phase1/quant_{q}_a.json")["median_wall_ms"], "ms", "ours",
         f"phase1/quant_{q}_a.json: 540p, no history, temperature 0, 80 frames, patched server")
+
+qref = N["ours.quant_q4_k_m_ms"]["value"]
+put("ours.quant_max_gain_pct", round(100 * (qref - min(N[f"ours.quant_{q}_ms"]["value"] for q in ("q4_k_s", "iq4_xs", "q4_0"))) / qref, 1),
+    "%", "derived", "the fastest other quant's step time against Q4_K_M's, one 80-frame replay each")
+
+put("ours.720p_hist_gen_tokens", load("sweep/A_ub512.json")["res"]["median_tg_tokens"], "tokens", "ours", "sweep/A_ub512.json: median tokens per action, no MTP")
+put("ours.720p_prompt_share_pct", round(100 * N["ours.720p_prompt_ms"]["value"] / N["ours.720p_step_ms"]["value"]), "%", "derived", "720p prompt phase / median step")
 
 # The 540p profile: GPU time per graph from GGML_VK_PERF_LOGGER
 graphs, cur = [], None
@@ -169,6 +190,19 @@ outside = 400 * len(played) - sum(s["play_steps"] for s in played)
 put("ours.outside_play_steps", outside, "steps", "ours", f"phase2b/playsegs.jsonl: steps outside play in the {len(played)} first-pass runs that played, 400 steps each")
 put("ours.outside_play_total", 400 * len(played), "steps", "ours", "same runs, all steps")
 put("ours.menu_share_pct", round(100 * outside / (400 * len(played))), "%", "derived", "outside_play_steps / outside_play_total")
+first = [s for s in segs if s["run"] in ("20261207-202154", "20261207-203359", "20261207-204624", "20261207-205252", "20261207-210326",
+                                         "20261207-211039", "20261207-212205", "20261207-212824", "20261207-213729", "20261207-214756")]
+put("ours.menu_share_all_pct", round(100 * (400 * len(first) - sum(s["play_steps"] for s in first)) / (400 * len(first))), "%", "derived",
+    f"phase2b/playsegs.jsonl: all {len(first)} first-pass runs, counting the ones that never reached play")
+put("ours.lb_clicks_max", max(s.get("lb", 0) for s in segs if s["run"][-6:] in ("202154", "213729", "203359", "223925", "230104")), "clicks", "ours", "phase2b/playsegs.jsonl: most LB clicks in play in one default run")
+put("ours.lb_clicks_min", min(s.get("lb", 0) for s in segs if s["run"][-6:] in ("202154", "213729", "203359", "223925", "230104")), "clicks", "ours", "phase2b/playsegs.jsonl: fewest")
+tsv = [l.split("\t") for l in open(RES / "phase2b" / "runs.tsv").read().splitlines()[1:]]
+p450 = [r for r in tsv if r[2] == "800x450"]
+m540 = [r for r in tsv if r[0][-6:] in ("202154", "210326", "213729", "223925", "230104")]
+put("ours.p450_reached", sum(r[7] != "-" for r in p450), "runs", "ours", "phase2b/runs.tsv: 450p runs that reached gameplay")
+put("ours.p450_runs", len(p450), "runs", "ours", "phase2b/runs.tsv: 450p runs")
+put("ours.p540_reached", sum(r[7] != "-" for r in m540), "runs", "ours", "phase2b/runs.tsv: 540p runs under the flags the 450p runs used")
+put("ours.p540_runs", len(m540), "runs", "ours", "phase2b/runs.tsv: those 540p runs")
 put("ours.vram_card_mib", s540["vram_mib"], "MiB", "ours", "phase2/res_540_a.json: whole card in use during the replay (sysfs), desktop included")
 
 # Game speed, from the in-game timer read off frames (+/- 1 s), RESULTS.md tables.
@@ -184,8 +218,25 @@ for i, (label, slow, looks, steps, where) in enumerate(LADDER):
     put(f"ours.ladder_{i}_slowdown", slow, "x slower than real time", "timer", f"{label}: {where}")
     put(f"ours.ladder_{i}_looks", looks, "looks per game second", "timer", where)
     put(f"ours.ladder_{i}_timer_err_pct", round(100 / game_s), "%", "derived", f"+/- 1 s on about {game_s:.0f} s of game time")
-put("ours.walk_full_look_rate_slowdown", 7.7, "x", "timer", "RESULTS.md: the walking stretch's 1.53 s step at one look per 200 ms")
+walk = [json.loads(l) for l in open(RES / "runs" / "20261207-165341.steps.jsonl")]
+walk = [r for r in walk if 296 <= r["step"] <= 329]
+walk_real = (walk[-1]["t_capture"] - walk[0]["t_capture"]) / 1000
+walk_steps = len(walk) - 1
+put("ours.walk_real_step_ms", round(1000 * walk_real / walk_steps), "ms", "ours", "runs/20261207-165341.steps.jsonl, steps 296-329: real time per step between captures")
+put("ours.walk_full_look_rate_slowdown", round(walk_real / walk_steps / 0.2, 1), "x", "derived", "that step time at one look per 200 ms of game time")
+put("ours.walk_logged_slowdown", round(walk_real / (0.2 * sum(r["slots"] for r in walk[1:])), 1), "x", "derived", "real time over the logged 200 ms action slots in the stretch (repeat auto plays two on some steps)")
 PLAY = {"202154": 7.0, "213729": 5.6, "203359": 6.6, "223925": 7.1, "230104": 6.4}
+RUNFLAGS = {"202154": "no forced thoughts", "213729": "Space at start", "203359": "forced thoughts",
+            "223925": "forced thoughts, Space at start", "230104": "forced thoughts, Space at start; on 223925's leftover server"}
+whole = {}
+for run in PLAY:
+    rows = [json.loads(l) for l in open(RES / "runs" / f"20261207-{run}.steps.jsonl")]
+    caps = [r["t_capture"] for r in rows if r.get("t_capture") is not None]
+    whole[run] = round((caps[-1] - caps[0]) / 1000 / (0.2 * sum(r["slots"] for r in rows)), 1)
+    put(f"ours.whole_slowdown_{run}", whole[run], "x", "derived", f"runs/20261207-{run}.steps.jsonl: whole run, real time over logged 200 ms action slots, menus included")
+    put(f"ours.play_slowdown_{run}", PLAY[run], "x", "timer", f"run {run} ({RUNFLAGS[run]}): in-play stretches, game time read off the in-game timer")
+put("ours.whole_slowdown_min", min(whole.values()), "x", "derived", "lowest of the whole-run figures above")
+put("ours.whole_slowdown_max", max(whole.values()), "x", "derived", "highest of the whole-run figures above")
 put("ours.play_slowdown_min", min(PLAY.values()), "x", "timer", "in-play game speed, fastest of the default-arm runs (540p, EN, 4 rounds)")
 put("ours.play_slowdown_max", max(PLAY.values()), "x", "timer", "same, slowest")
 put("ours.best_life_s", 125, "s", "timer", "run 182139: alive at 2:05 when the 650-step run ended")
@@ -232,7 +283,7 @@ def csv_out(name, header, rows):
 
 v = lambda k: N[k]["value"]
 csv_out("gap.csv", ["measure", "times"], [
-    ["Image + prefill (theirs at 123K)", v("gap.prefill")],
+    ["Prompt phase (theirs at 123K)", v("gap.prefill")],
     ["Decode per token (theirs at 123K)", v("gap.decode_per_token")],
     ["Whole step (theirs at 1K)", v("gap.720p_vs_5090_1k")],
 ])

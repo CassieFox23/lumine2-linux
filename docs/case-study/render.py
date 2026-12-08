@@ -58,7 +58,7 @@ waterfall = {
     "spans": [
         {"id": "ours", "name": "RX 6700 XT, llama.cpp Vulkan", "service": "ours", "start": 0, "end": v("ours.720p_step_ms"),
          "detail": "Median step, Q4_K_M, about 2K context, 14 tokens"},
-        {"id": "ours-prompt", "name": "Image encode + prefill", "service": "ours", "parent": "ours", "start": 0,
+        {"id": "ours-prompt", "name": "Prompt phase: image prep, encode, prefill", "service": "ours", "parent": "ours", "start": 0,
          "duration": v("ours.720p_prompt_ms"), "detail": f"{fmt('ours.720p_frame_tokens')} prompt tokens per new frame"},
         {"id": "ours-decode", "name": "Action decode", "service": "ours", "parent": "ours", "start": v("ours.720p_prompt_ms"),
          "duration": v("ours.720p_gen_ms"), "detail": f"{fmt('ours.720p_gen_tokens')} tokens with MTP drafting"},

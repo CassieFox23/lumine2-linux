@@ -19,7 +19,7 @@
   },
   {
    "id": "ours-prompt",
-   "name": "Image encode + prefill",
+   "name": "Prompt phase: image prep, encode, prefill",
    "service": "ours",
    "parent": "ours",
    "start": 0,

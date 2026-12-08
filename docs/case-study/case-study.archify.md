@@ -1,13 +1,13 @@
 # How far is a 12 GB RDNA2 card from what Lumine 2 was built for? {#lumine2-on-rdna2}
 
-At the trained 720p, one look takes **1,811 ms** on an RX 6700 XT: **9.1x** the 200 ms budget. Lumine 2 plays here only with the game paused between looks, at 1/5.6 to 1/7.1 speed.
+At the trained 720p with no history, one look takes **1,811 ms** on an RX 6700 XT: **9.1x** the 200 ms budget. Lumine 2 plays here only with the game paused between looks, at 1/5.6 to 1/7.1 speed in play.
 
-- Image encoding and prefill run 17.4x slower than on the RTX 5090 D v2, even though its figure is at 123K context.[](source:report)
-- Here, LLM prefill matmuls already reach 55% of the card's FP16 vector peak. AMD lists no matrix or 8-bit peak for this card.[](source:amd6700)
-- The official engine can't close the gap. Without FP8 it falls back to BF16, which ran at 5.89 TFLOP/s here, and it peaks at 13.13 GiB.[](source:pr10)
-- Client-side work cut the slowdown from 10.6x to 4.5x while Lumine walks.
+- With history in the prompt the look took 2,332 ms, and live play at 540p had a median of 1,577 ms.
+- 89% of the look is the prompt phase: preparing, encoding and reading in the image.
+- No run put the same engine on both cards, so this can't split the gap into hardware and software.
+- Faster steps took the walking slowdown from 10.6x to about 8.2x; deciding half as often took it to 4.5x, in one stretch of one run.
 
-@answer scope="Lumine2-EN i1-Q4_K_M GGUF, llama.cpp Vulkan a105b1924, RX 6700 XT 12 GB, Ryzen 9 5900X, Linux. Our numbers measured 7 Dec 2026; upstream and vendor numbers are theirs, read 8 Dec 2026."
+@answer scope="Lumine2-EN i1-Q4_K_M GGUF, llama.cpp Vulkan a105b1924, RX 6700 XT 12 GB, Ryzen 9 5900X, Linux. Our numbers measured 7 Dec 2026, mostly one run or replay each; upstream and vendor numbers are theirs, read 8 Dec 2026."
 @meta locale=en style=clean
 @source report title="Lumine 2 technical report, arXiv 2612.02332v1" url=https://arxiv.org/abs/2612.02332
 @source readme title="LumineResearch/Lumine2 README at 9c0ab7e" url=https://github.com/LumineResearch/Lumine2/blob/9c0ab7ea833663fde46939a7f632b48f2326f7bd/README.md
@@ -20,13 +20,13 @@ At the trained 720p, one look takes **1,811 ms** on an RX 6700 XT: **9.1x** the 
 
 ## How long does one look take? {#step-time}
 
-@metric label="RX 6700 XT, 720p look" value=1811 limit=200 unit=ms note="median of 60 replayed frames; the budget is one frame every 200 ms"
+@metric label="RX 6700 XT, 720p look, no history" value=1811 limit=200 unit=ms note="median of 60 replayed frames; the budget is one frame every 200 ms"
 
-```mermaid title="Median time for one look (ms). Upstream rows from the report and PR #10; ours measured 7 Dec 2026"
+```mermaid title="Time for one look (ms). Upstream rows from the report and PR #10; ours measured 7 Dec 2026"
 xychart-beta horizontal
-  x-axis ["5090 1K", "5090 123K", "H100 123K", "5090 BF16", "7900 XTX", "Ours 720p", "Ours 540p", "Ours live"]
-  y-axis "ms" 0 --> 2000
-  bar "Median step (ms)" [120, 156, 100, 745, 865, 1811, 1190, 1577]
+  x-axis ["5090 1K", "5090 123K", "H100 123K", "5090 BF16", "7900 XTX", "Ours 720p", "Ours history", "Ours 540p", "Ours live"]
+  y-axis "ms" 0 --> 2500
+  bar "Step (ms)" [120, 156, 100, 745, 865, 1811, 2332, 1190, 1577]
 ```
 
 | Bar | Setup |
@@ -35,12 +35,13 @@ xychart-beta horizontal
 | 5090 123K | same, at 123K context |
 | H100 123K | one H100 NVL, official engine (R3), 720p, 123K context |
 | 5090 BF16 | RTX 5090 D v2, BF16 eager baseline (R0), 123K context |
-| 7900 XTX | RX 7900 XTX, upstream engine on ROCm, 720p, under 12K context, 13 tokens |
-| Ours 720p | RX 6700 XT, this client, 720p, about 2K context, 14 tokens |
-| Ours 540p | same, 540p |
-| Ours live | same, 540p in live play, up to 17K context, median of 5 runs |
+| 7900 XTX | RX 7900 XTX, upstream engine on ROCm in WSL2, 720p, under 12K context: median of 10 turns, mean 966.1 ms |
+| Ours 720p | RX 6700 XT, this setup, 720p, no history (about 2K context), 14 tokens |
+| Ours history | RX 6700 XT, stock server, 720p, 12 frames of history, 23 tokens |
+| Ours 540p | same as Ours 720p, at 540p |
+| Ours live | 540p live play, up to 17K context, median of 5 runs' medians |
 
-Our rows run at far shorter context than upstream's 123K rows, which flatters us. At similar short context the RTX 5090 D v2 is 15.1x faster.[](source:report) The RX 7900 XTX row runs upstream's own engine through ROCm, 2.1x faster than ours.[](source:pr10)
+Short context and no history flatter our rows. At similar short context the RTX 5090 D v2 is 15.1x faster.[](source:report)
 
 ## Where does one look's time go? {#where-time-goes}
 
@@ -52,9 +53,9 @@ Our rows run at far shorter context than upstream's 123K rows, which flatters us
 | Vision attention (head size 72) | 3.88 TFLOP/s, 15% of the FP16 vector peak |
 | LLM prefill matmuls | 14.5 TFLOP/s, 55% of the FP16 vector peak |
 
-The facts come from the Vulkan per-op timer on a 540p replay. Upstream's whole R3 turn reaches 71.7% of its roofline.[](source:report) That roofline measure differs from our share of a vendor peak.
+The upstream split exists only at 123K context.[](source:report) The facts come from one Vulkan per-op capture of a 540p replay. The percentages assume FP16 maths; llama.cpp may use integer dot products for 4-bit weights, which wasn't checked.
 
-## How much of the gap is the hardware? {#gap}
+## Spec ratios beside the measured gap {#gap}
 
 @chart type=bar data=gap.csv x=measure y=times title="How many times slower than the RTX 5090 D v2 official engine, measured"
 
@@ -63,42 +64,42 @@ The facts come from the Vulkan per-op timer on a 540p replay. Upstream's whole R
 | 5090 FP8 tensor (dense) / 6700 XT FP16 vector | 20.4 |
 | 5090 BF16 tensor (dense) / 6700 XT FP16 vector | 10.2 |
 | 5090 / 6700 XT memory bandwidth | 3.5 |
-| 7900 XTX / 6700 XT FP16 vector | 2.3 |
+| 7900 XTX / 6700 XT FP16 vector, as AMD lists them | 2.3 |
 | 7900 XTX / 6700 XT memory bandwidth | 2.5 |
 
-@callout level=note title="An observation, not a proof"
-| The prefill gap sits between the BF16 and FP8 compute ratios. The decode gap per token is near the bandwidth ratio. |
-| These may be chance. Weight bits, accepted draft tokens and context all differ between the two setups. |
+@callout level=warning title="These can't split hardware from software"
+| The two sides differ in card, engine, weight format, drafting and context. |
+| No run put the same engine on both cards. Any match between the rows above and the measured gaps may be chance. |
 
 ## How do the cards compare on paper? {#hardware}
 
 | Card | Half precision peak | FP8 or INT8 peak | Bandwidth | VRAM |
 | --- | --- | --- | --- | --- |
-| RX 6700 XT (ours) | 26.43 TFLOPS, FP16 vector | none listed {bad:No matrix peak listed} | 384 GB/s | 12 GB {caution:Under the 16 GB floor} |
+| RX 6700 XT (ours) | 26.43 TFLOPS, FP16 vector | none listed {caution:No matrix peak listed} | 384 GB/s | 12 GB {caution:Under the 16 GB floor} |
 | RX 7900 XTX | 123 TFLOPS, FP16 matrix | 123 TOPS, INT8 matrix | 960 GB/s | 24 GB |
 | RTX 5090 D v2 | 269 TFLOPS, BF16 tensor, dense | 537.9 TFLOPS, FP8 tensor, dense {good:Real time} | 1,344 GB/s | 24 GB |
 | H100 NVL | 1,671 TFLOPS, with sparsity | 3,341 TFLOPS, with sparsity | 3,900 GB/s | 94 GB |
 
-Each peak is on its own basis, as its source lists it.[](source:amd6700)[](source:amd7900)[](source:nvh100) The 5090 D v2 figures come from the report's roofline appendix.[](source:report) Upstream asks for 16 GB of VRAM or more.[](source:readme)
+Each peak is as its source lists it, at boost clock.[](source:amd6700)[](source:amd7900)[](source:nvh100) The 5090 D v2 figures come from the report's roofline appendix.[](source:report) Upstream asks for 16 GB of VRAM or more.[](source:readme)
 
 ## Why not run the official engine here? {#engine}
 
 | | Official engine (SASH) | llama.cpp Vulkan, this card |
 | --- | --- | --- |
-| Weights | FP8 {bad:Falls back to BF16} | Q4_K_M GGUF |
-| Half precision speed | BF16: 5.89 TFLOP/s in PyTorch ROCm at best | FP16 matmuls through Vulkan |
-| Kernels | Triton fails to compile for this card {bad:Fails} | Built in |
-| INT8 matmul, the 12 GB NVIDIA route | `torch._int_mm` stops with a hipBLASLt error {bad:Fails} | not needed |
-| Memory | 13.13 GiB peak on a 7900 XTX {caution:Over 12 GB} | 8,266 MiB, whole card in use |
-| Step at 720p | 865 ms on a 7900 XTX | 1,811 ms here |
+| Weights | FP8; without FP8 matrix support PR #10 converts to BF16 for the maths {caution:BF16 is slow here} | Q4_K_M GGUF |
+| Half precision speed, one PyTorch test | BF16: 5.89 TFLOP/s at best | FP16 matmuls through Vulkan |
+| Kernels, same test | Triton failed to compile a matmul kernel {bad:Failed} | Built in |
+| INT8 matmul, the 12 GB NVIDIA route | `torch._int_mm` stopped with a hipBLASLt error {bad:Failed} | Not needed |
+| Memory | 13.13 GiB peak allocation on a 7900 XTX {caution:Over 12 GB} | 8,266 MiB, whole card, short-context replay |
+| Step at 720p | 865 ms median on a 7900 XTX | 1,811 ms here |
 
-Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026.[](source:pr10) It wasn't tried here with upstream's installer. The memory peak and the Triton failure rule it out on 12 GB.
+The test ran PyTorch 2.15 with HIP 7.15 as gfx1030, through the usual override for this card. It shows what failed in that environment, not what upstream's kernels would do. Upstream merged experimental ROCm support for RDNA 3 on 7 Dec 2026, and it wasn't tried here.[](source:pr10)
 
-A 12 GB NVIDIA port allocates 7.17 GB with W4A16 weights, with no step time posted yet.[](source:pr24) The INT8 matmul and Triton it relies on both failed here in a small test.
+A 12 GB NVIDIA port allocates 7.17 GB with W4A16 weights, with no step time posted yet.[](source:pr24) The INT8 matmul and Triton it relies on both failed in the test above.
 
 ## What did software win back? {#ladder}
 
-@chart type=bar data=ladder.csv x=stage y=slowdown title="How many times slower than real time, from the in-game timer"
+@chart type=bar data=ladder.csv x=stage y=slowdown title="How many times slower than real time, from the in-game timer (one stretch of one run each)"
 
 | Stage | Slowdown | Looks per game second | Timer error |
 | --- | --- | --- | --- |
@@ -107,7 +108,7 @@ A 12 GB NVIDIA port allocates 7.17 GB with W4A16 weights, with no step time post
 | Overlap, adaptive repeat, image cache; clicking | 7.5x | 4 | ±17% |
 | Same build; walking | 4.5x | 2.75 | ±8% |
 
-Part of the walking gain comes from looking less often. At the full look rate that stretch would run 7.7x slower than real time.
+Most of the walking gain is deciding half as often: at one look per 200 ms that stretch would be 8.2x slower than real time. Overlap decides from a frame one action old. The run behind the last two rows used the first version of the image cache, which could feed a wrong frame on some re-read steps.
 
 ## How does it play at a fraction of real time? {#play}
 
@@ -121,12 +122,28 @@ Part of the walking gain comes from looking less often. At the full look rate th
 | Game clock | Real time | Paused between looks |
 | Vampire Survivors | About 5 minutes {good:Novice level} | Best lives 125 s and 95 s, both cut off by the step cap |
 
-The two columns differ in too many ways to compare play directly.[](source:report) Here, 56% of steps fell outside play: menus, character select and death screens. On level-up screens Lumine pressed Enter in 0 of 12 probes.
+The columns differ in too many ways to compare play directly.[](source:report) In these runs, 56% of steps fell outside play in the runs that reached it, and 74% counting the ones that never did. On one recorded level-up, replayed 12 times, Lumine never pressed Enter.
 
 ## What isn't measured yet? {#open}
 
-- Every step-time row from one session on one build.
+- The same engine on another card, the only way to split hardware from software.
+- The Q4_K_M model's choices against the FP8 model's.
+- Overlap, adaptive repeat and the image cache one at a time.
+- Every step-time row from one session, with the slow steps shown.
 - A run long enough to reach a level-up with forced thoughts on.
-- Actions sampled at top-p 0.99, as the report does.
-- The original Lumine2 with Chinese prompts.
-- Faster Vulkan kernels for vision attention.
+- Actions at top-p 0.99, and the original Lumine2 with Chinese prompts.
+
+## What do the terms mean? {#terms}
+
+@facts
+| Look, step | One screenshot in, one 200 ms action out |
+| Official engine, SASH | Upstream's own server for the model, and its memory layout |
+| llama.cpp, GGUF | An open engine for running models on ordinary hardware, and its file format |
+| Q4_K_M | A 4-bit-class quantization: under 5 bits per weight instead of 16 |
+| FP16, BF16, FP8, INT8 | Number formats 16, 16, 8 and 8 bits wide |
+| Vector peak, matrix peak | Top speed on plain arithmetic, against the dedicated matrix units |
+| Prefill, decode | Reading the prompt in one pass, then writing the answer token by token |
+| Vision encoder | The part that turns a screenshot into tokens |
+| MTP drafting | A small head guesses the next tokens and the model checks them in one pass |
+| Roofline | The fastest a piece of work could run, given memory and arithmetic speed |
+| Step mode | Pausing the game while the model thinks |

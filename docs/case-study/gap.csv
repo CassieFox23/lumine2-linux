@@ -1,4 +1,4 @@
 measure,times
-Image + prefill (theirs at 123K),17.4
+Prompt phase (theirs at 123K),17.4
 Decode per token (theirs at 123K),3.6
 Whole step (theirs at 1K),15.1

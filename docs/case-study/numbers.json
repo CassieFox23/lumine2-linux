@@ -204,6 +204,30 @@
    "source": "pr10",
    "note": "allocated peak across 12 turns"
   },
+  "pr10.xtx_720p_mean_ms": {
+   "value": 966.1,
+   "unit": "ms",
+   "source": "pr10",
+   "note": "mean of the same steady-state turns 3-12 (10 turns), Windows 11 + WSL2"
+  },
+  "pr10.xtx_turns": {
+   "value": 10,
+   "unit": "turns",
+   "source": "pr10",
+   "note": "steady-state turns in the median"
+  },
+  "their.reason_5090_min_ms": {
+   "value": 327,
+   "unit": "ms",
+   "source": "report",
+   "note": "§6.2: 65-token reasoning turns, standalone RTX 5090, 1K-123K context"
+  },
+  "their.reason_5090_max_ms": {
+   "value": 447,
+   "unit": "ms",
+   "source": "report",
+   "note": "§6.2: same, upper end"
+  },
   "hw.rx_6700_xt_ours.fp16_tflops": {
    "value": 26.43,
    "unit": "TFLOPS",
@@ -402,17 +426,59 @@
    "source": "ours",
    "note": "phase2/res_720_b.json against res_720_a.json: share of 33 ms key chunks that match (temperature 0, 60 frames)"
   },
+  "ours.keysteps_720p": {
+   "value": 3,
+   "unit": "of 60 steps",
+   "source": "ours",
+   "note": "phase2/res_720_a.json: steps that press any key"
+  },
+  "ours.keychunks_match_720p": {
+   "value": 18,
+   "unit": "chunks",
+   "source": "ours",
+   "note": "phase2/res_720_b.json: of the 720p run's key-pressing 33 ms chunks, how many it matches"
+  },
   "ours.agree_540p_vs_720p": {
    "value": 0.683,
    "unit": "share",
    "source": "ours",
    "note": "phase2/res_540_a.json against res_720_a.json: share of 33 ms key chunks that match (temperature 0, 60 frames)"
   },
+  "ours.keysteps_540p": {
+   "value": 19,
+   "unit": "of 60 steps",
+   "source": "ours",
+   "note": "phase2/res_540_a.json: steps that press any key"
+  },
+  "ours.keychunks_match_540p": {
+   "value": 6,
+   "unit": "chunks",
+   "source": "ours",
+   "note": "phase2/res_540_a.json: of the 720p run's key-pressing 33 ms chunks, how many it matches"
+  },
   "ours.agree_450p_vs_720p": {
    "value": 0.789,
    "unit": "share",
    "source": "ours",
    "note": "phase2/res_450_a.json against res_720_a.json: share of 33 ms key chunks that match (temperature 0, 60 frames)"
+  },
+  "ours.keysteps_450p": {
+   "value": 14,
+   "unit": "of 60 steps",
+   "source": "ours",
+   "note": "phase2/res_450_a.json: steps that press any key"
+  },
+  "ours.keychunks_match_450p": {
+   "value": 12,
+   "unit": "chunks",
+   "source": "ours",
+   "note": "phase2/res_450_a.json: of the 720p run's key-pressing 33 ms chunks, how many it matches"
+  },
+  "ours.keychunks_720p": {
+   "value": 18,
+   "unit": "chunks",
+   "source": "ours",
+   "note": "phase2/res_720_a.json: 33 ms chunks with a key held"
   },
   "ours.quant_q4_k_m_ms": {
    "value": 1179,
@@ -437,6 +503,24 @@
    "unit": "ms",
    "source": "ours",
    "note": "phase1/quant_Q4_0_a.json: 540p, no history, temperature 0, 80 frames, patched server"
+  },
+  "ours.quant_max_gain_pct": {
+   "value": 2.0,
+   "unit": "%",
+   "source": "derived",
+   "note": "the fastest other quant's step time against Q4_K_M's, one 80-frame replay each"
+  },
+  "ours.720p_hist_gen_tokens": {
+   "value": 23,
+   "unit": "tokens",
+   "source": "ours",
+   "note": "sweep/A_ub512.json: median tokens per action, no MTP"
+  },
+  "ours.720p_prompt_share_pct": {
+   "value": 89,
+   "unit": "%",
+   "source": "derived",
+   "note": "720p prompt phase / median step"
   },
   "ours.540p_vision_ms": {
    "value": 317,
@@ -522,6 +606,48 @@
    "source": "derived",
    "note": "outside_play_steps / outside_play_total"
   },
+  "ours.menu_share_all_pct": {
+   "value": 74,
+   "unit": "%",
+   "source": "derived",
+   "note": "phase2b/playsegs.jsonl: all 10 first-pass runs, counting the ones that never reached play"
+  },
+  "ours.lb_clicks_max": {
+   "value": 18,
+   "unit": "clicks",
+   "source": "ours",
+   "note": "phase2b/playsegs.jsonl: most LB clicks in play in one default run"
+  },
+  "ours.lb_clicks_min": {
+   "value": 0,
+   "unit": "clicks",
+   "source": "ours",
+   "note": "phase2b/playsegs.jsonl: fewest"
+  },
+  "ours.p450_reached": {
+   "value": 2,
+   "unit": "runs",
+   "source": "ours",
+   "note": "phase2b/runs.tsv: 450p runs that reached gameplay"
+  },
+  "ours.p450_runs": {
+   "value": 6,
+   "unit": "runs",
+   "source": "ours",
+   "note": "phase2b/runs.tsv: 450p runs"
+  },
+  "ours.p540_reached": {
+   "value": 4,
+   "unit": "runs",
+   "source": "ours",
+   "note": "phase2b/runs.tsv: 540p runs under the flags the 450p runs used"
+  },
+  "ours.p540_runs": {
+   "value": 5,
+   "unit": "runs",
+   "source": "ours",
+   "note": "phase2b/runs.tsv: those 540p runs"
+  },
   "ours.vram_card_mib": {
    "value": 8266,
    "unit": "MiB",
@@ -600,11 +726,95 @@
    "source": "derived",
    "note": "+/- 1 s on about 12 s of game time"
   },
+  "ours.walk_real_step_ms": {
+   "value": 1645,
+   "unit": "ms",
+   "source": "ours",
+   "note": "runs/20261207-165341.steps.jsonl, steps 296-329: real time per step between captures"
+  },
   "ours.walk_full_look_rate_slowdown": {
-   "value": 7.7,
+   "value": 8.2,
+   "unit": "x",
+   "source": "derived",
+   "note": "that step time at one look per 200 ms of game time"
+  },
+  "ours.walk_logged_slowdown": {
+   "value": 4.8,
+   "unit": "x",
+   "source": "derived",
+   "note": "real time over the logged 200 ms action slots in the stretch (repeat auto plays two on some steps)"
+  },
+  "ours.whole_slowdown_202154": {
+   "value": 7.3,
+   "unit": "x",
+   "source": "derived",
+   "note": "runs/20261207-202154.steps.jsonl: whole run, real time over logged 200 ms action slots, menus included"
+  },
+  "ours.play_slowdown_202154": {
+   "value": 7.0,
    "unit": "x",
    "source": "timer",
-   "note": "RESULTS.md: the walking stretch's 1.53 s step at one look per 200 ms"
+   "note": "run 202154 (no forced thoughts): in-play stretches, game time read off the in-game timer"
+  },
+  "ours.whole_slowdown_213729": {
+   "value": 6.1,
+   "unit": "x",
+   "source": "derived",
+   "note": "runs/20261207-213729.steps.jsonl: whole run, real time over logged 200 ms action slots, menus included"
+  },
+  "ours.play_slowdown_213729": {
+   "value": 5.6,
+   "unit": "x",
+   "source": "timer",
+   "note": "run 213729 (Space at start): in-play stretches, game time read off the in-game timer"
+  },
+  "ours.whole_slowdown_203359": {
+   "value": 6.6,
+   "unit": "x",
+   "source": "derived",
+   "note": "runs/20261207-203359.steps.jsonl: whole run, real time over logged 200 ms action slots, menus included"
+  },
+  "ours.play_slowdown_203359": {
+   "value": 6.6,
+   "unit": "x",
+   "source": "timer",
+   "note": "run 203359 (forced thoughts): in-play stretches, game time read off the in-game timer"
+  },
+  "ours.whole_slowdown_223925": {
+   "value": 8.3,
+   "unit": "x",
+   "source": "derived",
+   "note": "runs/20261207-223925.steps.jsonl: whole run, real time over logged 200 ms action slots, menus included"
+  },
+  "ours.play_slowdown_223925": {
+   "value": 7.1,
+   "unit": "x",
+   "source": "timer",
+   "note": "run 223925 (forced thoughts, Space at start): in-play stretches, game time read off the in-game timer"
+  },
+  "ours.whole_slowdown_230104": {
+   "value": 6.0,
+   "unit": "x",
+   "source": "derived",
+   "note": "runs/20261207-230104.steps.jsonl: whole run, real time over logged 200 ms action slots, menus included"
+  },
+  "ours.play_slowdown_230104": {
+   "value": 6.4,
+   "unit": "x",
+   "source": "timer",
+   "note": "run 230104 (forced thoughts, Space at start; on 223925's leftover server): in-play stretches, game time read off the in-game timer"
+  },
+  "ours.whole_slowdown_min": {
+   "value": 6.0,
+   "unit": "x",
+   "source": "derived",
+   "note": "lowest of the whole-run figures above"
+  },
+  "ours.whole_slowdown_max": {
+   "value": 8.3,
+   "unit": "x",
+   "source": "derived",
+   "note": "highest of the whole-run figures above"
   },
   "ours.play_slowdown_min": {
    "value": 5.6,
