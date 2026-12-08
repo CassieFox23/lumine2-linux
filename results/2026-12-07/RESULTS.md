@@ -280,3 +280,18 @@ No run reached a level-up.
 ### Time outside play (frame reuse sizing)
 
 Across the six runs that played, 1345 of 2400 steps (56%) were outside play: menus, character select, death screens. 435 of those repeated the previous frame byte for byte, which the image cache already reuses. The other 910 are where near-identical reuse (Eventful-style) could act. If it skipped the whole vision encoder on each (~317 ms at 540p, measured 7 Dec), it would save ~288 s of these runs' 3947 s, about 7% (an upper bound, estimate). The bigger cost is Lumine spending half its steps in menus at all.
+
+### 450p rerun (7 Dec, 10:29–11:13 PM, all with `--force-thought --think-first --start-keys Space`)
+
+Four runs, interleaved 450p / 540p, nothing else running.
+
+| Run | Frames | Reached play | Game time | Moving, play steps | Median step in play | Game speed in play |
+|---|---|---|---|---|---|---|
+| 222917 | 450p | step 140 | died 0:32 | 31% of 195 | 1184 ms | 1/9.1 |
+| 225107 | 450p | never: 396 steps through the menus (character select, the EULA, the main menu), in play only at the last step | | | | |
+| 223925 | 540p | step 81 | died 0:29 | 40% of 114 | 1553 ms | 1/7.1 |
+| 230104 | 540p | step 64 | **1:35, alive at end** | 62% of 336 | 1583 ms | 1/6.4 |
+
+**Verdict: 540p stays.** Across both passes, 450p reached play in 2 of 6 runs; 540p with forced thoughts did in 4 of 4. Both 450p lives ended by 0:32. Steps in play were 24% faster at 450p. The runs are few, but every count points the same way. Why 450p is worse at menus is unverified; mouse targets are smaller in the frame, which is one guess.
+
+**New failure after a death (223925).** After GAME OVER, Lumine decided the task was to quit: "I had planned to move the mouse over the QUIT button and click to quit the game". It pressed Esc for a while, then clicked QUIT on the results screen and later on the main menu, and the game closed at step 352 (the client exits with code 1 when the game is gone).
