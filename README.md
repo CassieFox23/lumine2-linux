@@ -19,8 +19,12 @@ It's for anyone with a Linux PC whose graphics card is below what Lumine 2 asks 
 
 ## Before you run it
 
+> [!WARNING]
+> Lumine 2 presses real keys and moves a real mouse. Unlike the official Windows client, this one sends input only to its own gamescope display, so it can't type into your desktop. Inside the game it can do anything a player can, like overwrite a save or change settings. Watch it while it runs, and stop it with Ctrl+C or Ctrl+F12. The fence is a safeguard, not a promise: see [DISCLAIMER.md](DISCLAIMER.md).
+>
+> Lumine Research made Lumine 2 for research, single-player play, game testing and interactive assistance. Don't use it to cheat, to gain an unfair advantage in online multiplayer, or against a game's terms of service.
+
 - **It uses your GPU.** It starts its own `llama-server` with the model on the GPU, unless you point it at one with `--server-url`. If a `llama-swap` user service is running, the client stops it for the run so the two don't share the card, and starts it again afterwards (`--keep-llama-swap` leaves it alone).
-- **It plays for real.** It launches the game itself, off screen, and sends real keyboard and mouse input to it. Use it on single-player games you own: many online games ban automation. [DISCLAIMER.md](DISCLAIMER.md) has more.
 - **It keeps every frame.** Each run saves every screenshot the model saw under `runs/`. Frames can show your account name, and the model's written thoughts can name what's on screen. [PRIVACY.md](PRIVACY.md) lists what's kept.
 - **It mutes the game.** Only the game's own sound, not your PC's (`--no-mute` keeps it).
 
