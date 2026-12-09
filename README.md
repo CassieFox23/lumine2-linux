@@ -4,9 +4,9 @@ An unofficial Linux client that runs the Lumine 2 game agent through llama.cpp a
 
 [Lumine 2](https://github.com/LumineResearch/Lumine2) is an open AI model from Lumine Research that plays PC games the way a person does: it looks at a screenshot five times a second and answers with keyboard and mouse input. Its official engine needs a fast NVIDIA card with at least 16 GB of video memory, and since 7 Dec 2026 has experimental support for AMD's newer RDNA 3 cards.
 
-This client runs it on less: an AMD Radeon RX 6700 XT (12 GB, RDNA2, 2021) under Linux. That card can't answer within the model's 200 ms budget, so the client pauses the game while the model thinks, then lets it run for one 200 ms action. Lumine still plays, just slower than real time. The model runs on [llama.cpp](https://github.com/ggml-org/llama.cpp), an open engine for running AI models on ordinary hardware, and the game runs off screen in [gamescope](https://github.com/ValveSoftware/gamescope), Valve's compositor.
+This client runs it on weaker hardware: an AMD Radeon RX 6700 XT (12 GB, RDNA2, 2021) under Linux. That card can't answer within the model's 200 ms budget, so the client pauses the game while the model thinks, then lets it run for one 200 ms action. Lumine still plays, just slower than real time. The model runs on [llama.cpp](https://github.com/ggml-org/llama.cpp), an open engine for running AI models on ordinary hardware, and the game runs off screen in [gamescope](https://github.com/ValveSoftware/gamescope), Valve's compositor.
 
-It's for anyone with a Linux PC whose graphics card is below what Lumine 2 asks for, and who wants to watch it play anyway or measure how it fares. It's a personal research project, not affiliated with Lumine Research, and so far it has played one game (Vampire Survivors) on one machine. To try it, start at [Before you run it](#before-you-run-it).
+It's for anyone with a Linux PC whose graphics card is below what Lumine 2 asks for, and who wants to watch it play anyway or measure how well it does. It's a personal research project, not affiliated with Lumine Research, and so far it has played one game (Vampire Survivors) on one machine. To try it, start at [Before you run it](#before-you-run-it).
 
 | Compared | What Lumine 2 was built for | This client |
 | --- | --- | --- |
@@ -15,12 +15,12 @@ It's for anyone with a Linux PC whose graphics card is below what Lumine 2 asks 
 | One look | 120 to 156 ms | 1,811 ms at 720p and 1,190 ms at 540p, with no history; median 1,577 ms in live play at 540p |
 | The game | runs in real time | paused between looks; 1/5.6 to 1/7.1 of real speed in play |
 
-**[The case study](docs/case-study.md)** explains these numbers: where the time goes, the hardware gap, what software won back, and how Lumine plays at a fraction of real time. The same numbers as charts are in [the HTML version](docs/case-study.html): download it and open it in a browser.
+**[The case study](docs/case-study.md)** explains these numbers: where the time goes, the hardware gap, how much time the software changes saved, and how Lumine plays at a fraction of real time. The same numbers as charts are in [the HTML version](docs/case-study.html): download it and open it in a browser.
 
 ## Before you run it
 
 > [!WARNING]
-> Lumine 2 presses real keys and moves a real mouse. Unlike the official Windows client, this one sends input only to its own gamescope display, so it can't type into your desktop. Inside the game it can do anything a player can, like overwrite a save or change settings. Watch it while it runs, and stop it with Ctrl+C or Ctrl+F12. The fence is a safeguard, not a promise: see [DISCLAIMER.md](DISCLAIMER.md).
+> Lumine 2 presses real keys and moves a real mouse. Unlike the official Windows client, this one sends input only to its own gamescope display, so it can't type into your desktop. Inside the game it can do anything a player can, like overwrite a save or change settings. Watch it while it runs, and stop it with Ctrl+C or Ctrl+F12. This limit on input is a safeguard, not a guarantee: see [DISCLAIMER.md](DISCLAIMER.md).
 >
 > Lumine Research made Lumine 2 for research, single-player play, game testing and interactive assistance. Don't use it to cheat, to gain an unfair advantage in online multiplayer, or against a game's terms of service.
 
@@ -32,7 +32,7 @@ It's for anyone with a Linux PC whose graphics card is below what Lumine 2 asks 
 
 - Linux with [PipeWire](https://pipewire.org/) and [gamescope](https://github.com/ValveSoftware/gamescope)
 - [GStreamer](https://gstreamer.freedesktop.org/) with its PipeWire plugin, and `pactl` from [PulseAudio](https://www.freedesktop.org/wiki/Software/PulseAudio/)'s tools
-- [Python](https://www.python.org/downloads/) 3 with [Pillow](https://python-pillow.github.io/), plus [python-evdev](https://python-evdev.readthedocs.io/) for the Ctrl+F12 stop key
+- [Python](https://www.python.org/downloads/) 3 with [Pillow](https://python-pillow.github.io/), plus [python-evdev](https://python-evdev.readthedocs.io/) for the Ctrl+F12 stop key (from your distribution, or `pip install pillow evdev` in a virtual environment)
 - [libX11](https://gitlab.freedesktop.org/xorg/lib/libx11), [libXtst](https://gitlab.freedesktop.org/xorg/lib/libxtst) and [gcc](https://gcc.gnu.org/)
 - llama.cpp's `llama-server`, built with Vulkan ([build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md#vulkan)), which takes git, cmake, a C++ compiler and the Vulkan development files
 - a GPU with 12 GB of video memory (the only size tried)
@@ -48,13 +48,13 @@ Tested on an RX 6700 XT with a Ryzen 9 5900X and 32 GB of RAM, on Nobara 44 (bas
 
 ## Install
 
-1. **The client** runs from a clone, with no build step of its own: the small time shim it needs is compiled with gcc on first use.
+1. **The client** runs from a clone, with no build step of its own. It compiles the small time shim it needs with gcc the first time it runs, so there's nothing to build by hand.
 
    ```bash
    git clone https://github.com/CassieFox23/lumine2-linux ~/lumine2-linux
    ```
 
-2. **llama-server**, built with Vulkan. llama.cpp's [build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md#vulkan) covers the Vulkan build on other distributions. This repo's image-cache patch is optional and saves time on every step; it applies cleanly at the tested commit.
+2. **llama-server**, built with Vulkan. llama.cpp's [build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md#vulkan) covers the Vulkan build on other distributions. This repo's image-cache patch is optional. It saves time on every look the model takes, and it applies cleanly at the tested commit.
 
    ```bash
    git clone https://github.com/ggml-org/llama.cpp ~/code/llama.cpp
@@ -65,9 +65,9 @@ Tested on an RX 6700 XT with a Ryzen 9 5900X and 32 GB of RAM, on Nobara 44 (bas
    cmake --build build --config Release
    ```
 
-   Newer llama.cpp commits may work, but the client always starts the server with `--spec-type draft-mtp`, so the build must have that option.
+   Newer llama.cpp commits may work, but the client always starts the server with `--spec-type draft-mtp` (MTP drafting, explained under [How it works](#how-it-works)), so the build must have that option.
 
-3. **The model**: two files from mradermacher's GGUF builds of [Lumine2-EN](https://huggingface.co/LumineResearch/Lumine2-EN), the English-leaning version of Lumine 2. The 5.8 GB model file is in the `i1` repo; the 0.9 GB vision file is only in the plain one.
+3. **The model**: two files from mradermacher's GGUF builds of [Lumine2-EN](https://huggingface.co/LumineResearch/Lumine2-EN), the English-leaning version of Lumine 2. The model file (5.8 GB) comes from the `Lumine2-EN-i1-GGUF` repo. The vision file (0.9 GB) comes from the `Lumine2-EN-GGUF` repo, the only one that has it.
 
    ```bash
    mkdir -p ~/models/lumine2
@@ -116,7 +116,7 @@ Press Ctrl+C in its terminal or create `~/.cache/lumine2-linux/stop`. Ctrl+F12 o
 
 ### Another game
 
-`--game NAME` reads `prompts/NAME.txt` and puts it between Lumine 2's own opening and its ending for the chosen mode. To add a game, copy `prompts/vampire_survivors_en.txt`: it holds the game's name and its controls, written in Lumine's key names (`LB` is the left mouse button). `--cmd` runs exactly as given inside gamescope. Only that one native Linux game has been tried; a Windows game under Proton hasn't.
+`--game NAME` reads `prompts/NAME.txt` and places it after Lumine 2's shared opening text and before the ending text for the chosen mode. To add a game, copy `prompts/vampire_survivors_en.txt`: it holds the game's name and its controls, written in Lumine's key names (`LB` is the left mouse button). `--cmd` runs exactly as given inside gamescope. Only that one native Linux game has been tried; a Windows game under Proton hasn't.
 
 ### Options worth knowing
 
@@ -137,7 +137,7 @@ Press Ctrl+C in its terminal or create `~/.cache/lumine2-linux/stop`. Ctrl+F12 o
 | `--startup-wait` | `20` | seconds the game gets to boot |
 | `--server-url` | none | use a llama-server that's already running |
 | `--server-extra` | none | extra llama-server arguments |
-| `--realtime` | off | never pause the game, for a card fast enough to keep up |
+| `--realtime` | off | never pause the game, for a card fast enough to play in real time |
 
 `python3 -m lumine2_linux --help` lists them all.
 
@@ -146,10 +146,12 @@ Press Ctrl+C in its terminal or create `~/.cache/lumine2-linux/stop`. Ctrl+F12 o
 The case study's [Terms](docs/case-study.md#terms) table explains the words used here.
 
 - **The game runs off screen.** gamescope, Valve's compositor, runs it headless. Its picture comes out as a PipeWire stream, which GStreamer reads and scales down for the model. The stream leaves out the mouse pointer, so the client draws it back on: the model was trained with one.
-- **Input is fenced.** Keys and mouse go through XTest, an X extension for sending input, and only to the X display inside the client's own gamescope. The client refuses any display that existed before it started.
+- **Input is fenced.** Keys and mouse go through XTest, an X extension for sending input, and only to the X display inside the client's own gamescope. The client refuses any display that existed before the client started.
 - **The game waits for the model.** While the model reads a frame, the game is paused; then it runs for one 200 ms action. A small preloaded library (`shim/timeshim.c`) hides the paused time from the game's clocks, so it doesn't jump ahead when it resumes. With `--overlap`, plain movement keeps playing while the model reads, so the model acts on a frame one action old, as it would on a fast card.
-- **Memory saves work.** Recent frames pile up to `--window` and then clear all at once, so llama-server can reuse what it already read instead of re-reading every frame each step. In reasoning mode, each look that wrote a thought stays in the prompt (the newest `--rounds` of them), and the recent frames clear after it: a smaller version of the official engine's memory.
-- **The server is tuned for this.** The client starts llama-server with MTP drafting, where a small extra part of the model guesses tokens ahead, and with 64 context checkpoints: saved points in the prompt it can go back to. In run 223925, while fewer than `--rounds` thoughts were kept, the look after a new thought read only about 1,100 to 1,200 tokens. Once the list was full, each new thought pushed the oldest out, which changes the prompt just after its fixed opening, so the look after it re-read every kept thought: about 2,900 to 3,100 tokens. `--rounds-drop-to` drops several old thoughts at once, so that happens less often. If something already answers on its port (18095, set with `--port`), the client stops with an error rather than share it. The [image-cache patch](patches/llama-server-image-cache.patch) makes llama-server keep frames it has already processed; in a seeded 150-step test it chose the same actions as the unpatched server.
+- **Old frames clear in batches.** Recent frames pile up until there are `--window` of them, then all clear at once. Because of that, llama-server can reuse what it already read, instead of re-reading every frame on each step. In reasoning mode, each look that wrote a thought stays in the prompt, up to the newest `--rounds` of them. The recent frames clear after each thought. This is a smaller version of the official engine's memory.
+- **The server is tuned for this.** The client starts llama-server with MTP drafting: a small extra part of the model guesses tokens ahead. The server also keeps 64 context checkpoints, which are saved points in the prompt it can go back to.
+- **Kept thoughts cost a re-read once the list is full.** In run 223925, while the list of kept thoughts was still filling up to `--rounds`, the look after a new thought read only about 1,100 to 1,200 tokens. Once the list was full, each new thought pushed the oldest one out. That changes the prompt just after its fixed opening. So the look after each new thought re-read every kept thought: about 2,900 to 3,100 tokens. `--rounds-drop-to` drops several old thoughts at once, so that happens less often.
+- **The server gets its own port and an optional patch.** If something already answers on its port (18095, set with `--port`), the client stops with an error rather than share it. The [image-cache patch](patches/llama-server-image-cache.patch) makes llama-server keep frames it has already processed. In a seeded 150-step test, it chose the same actions as the unpatched server.
 - **Thoughts can be forced.** llama-server can't simply start the model's reply with a thought, so `--force-thought` uses a grammar that makes the first token open one.
 
 ### Against the official client
@@ -165,7 +167,7 @@ Lumine Research's own client gained an experimental Linux mode on 7 Dec 2026. Th
 
 ## Results and tools
 
-[`results/2026-12-07/RESULTS.md`](results/2026-12-07/RESULTS.md) holds the day's notes run by run, and the case study is the corrected reading of them. The scripts in `tools/` produced those results:
+[`results/2026-12-07/RESULTS.md`](results/2026-12-07/RESULTS.md) holds the day's notes run by run. The case study recalculates the measured numbers from the committed files; where the two differ, trust the case study. The scripts in `tools/` produced those results:
 
 | Script | What it does |
 | --- | --- |
@@ -174,7 +176,7 @@ Lumine Research's own client gained an experimental Linux mode on 7 Dec 2026. Th
 | `runstats.py`, `playsegs.py` | summarise live runs, and find which steps were in play |
 | `batch.sh` | runs live A/B comparisons one after another |
 
-The rest are probes used while building the client.
+The other scripts in `tools/` are small tests used while building the client.
 
 ## Help
 
