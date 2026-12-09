@@ -44,7 +44,7 @@ gamescope pipewire-gstreamer gstreamer1-plugins-base pulseaudio-utils python3-pi
 git cmake gcc-c++ vulkan-loader-devel spirv-headers-devel glslc
 ```
 
-Tested on an RX 6700 XT with a Ryzen 9 5900X and 32 GB of RAM, on Nobara 44 with KDE Plasma, Python 3.14, gamescope 3.16.23 and llama.cpp at commit a105b1924.
+Tested on an RX 6700 XT with a Ryzen 9 5900X and 32 GB of RAM, on Nobara 44 (based on Fedora) with KDE Plasma, Python 3.14, gamescope 3.16.23 and llama.cpp at commit a105b1924. No other distribution has been tried.
 
 ## Install
 
