@@ -30,11 +30,11 @@ It's for anyone with a Linux PC whose graphics card is below what Lumine 2 asks 
 
 ## Needs
 
-- Linux with PipeWire and [gamescope](https://github.com/ValveSoftware/gamescope)
-- GStreamer with its PipeWire plugin, and `pactl`
-- Python 3 with Pillow, plus python-evdev for the Ctrl+F12 stop key
-- libX11, libXtst and gcc
-- llama.cpp's `llama-server`, built with Vulkan, which takes git, cmake, a C++ compiler and the Vulkan development files
+- Linux with [PipeWire](https://pipewire.org/) and [gamescope](https://github.com/ValveSoftware/gamescope)
+- [GStreamer](https://gstreamer.freedesktop.org/) with its PipeWire plugin, and `pactl` from [PulseAudio](https://www.freedesktop.org/wiki/Software/PulseAudio/)'s tools
+- [Python](https://www.python.org/downloads/) 3 with [Pillow](https://python-pillow.github.io/), plus [python-evdev](https://python-evdev.readthedocs.io/) for the Ctrl+F12 stop key
+- [libX11](https://gitlab.freedesktop.org/xorg/lib/libx11), [libXtst](https://gitlab.freedesktop.org/xorg/lib/libxtst) and [gcc](https://gcc.gnu.org/)
+- llama.cpp's `llama-server`, built with Vulkan ([build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md#vulkan)), which takes git, cmake, a C++ compiler and the Vulkan development files
 - a GPU with 12 GB of video memory (the only size tried)
 
 On Fedora and Nobara, the test machine had these packages for the list above:
@@ -182,7 +182,7 @@ Open a [GitHub issue](https://github.com/CassieFox23/lumine2-linux/issues). A se
 
 ## Contributing
 
-Issues and pull requests are welcome, and results from other cards most of all: the "Results on my hardware" issue form asks for what's useful. [CONTRIBUTING.md](CONTRIBUTING.md) says how, and everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md). It's kept by one person, so replies can take a while.
+This is a fun research project kept by one person, so issues and pull requests aren't expected, and replies can take a while. If you do run it on your own card and want to share the numbers, the "Results on my hardware" issue form asks for what's useful. [CONTRIBUTING.md](CONTRIBUTING.md) says how to send anything, and everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Claude, Anthropic's AI model, wrote nearly all of the code and docs here, working for the maintainer, who owns every change. [AI_POLICY.md](AI_POLICY.md) covers AI-assisted work.
 

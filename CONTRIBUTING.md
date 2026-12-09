@@ -1,6 +1,6 @@
 # Contributing
 
-Issues and pull requests are welcome. This is a personal research project kept by one person, so replies can take a while.
+This is a fun research project kept by one person, so issues and pull requests aren't expected, and replies can take a while. If you do send one, here's how.
 
 ## Issues
 
