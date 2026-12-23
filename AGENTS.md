@@ -26,7 +26,7 @@ Read this before changing anything; the README says what the client is, and `doc
 4. **Numbers come from files.** Every measured number and every ratio in the case study comes from `docs/case-study/make_numbers.py`, which reads committed results or names an outside source. Fixed facts (layer counts, frame sizes, versions) may be typed, with their source beside them. Edit the templates (`*.tmpl.md`), never the generated `docs/case-study.md` or `case-study.archify.md`, and rerun `make_numbers.py` then `render.py`.
 5. **Say what was measured.** A claim names its run, file or source, and says when it rests on one run. A cause is stated as a cause only when it was measured.
 6. **Style.** Match the files: plain Python, no new dependencies without a reason in the commit message. The why of a change goes in the commit message, not a comment.
-7. **Commits.** One per piece of work, staged by named path, the message says what and why. Never push.
+7. **Commits.** One per piece of work, staged by named path, the message says what and why. Pushes follow the owner's own instructions to you.
 8. **A human owner.** Every change belongs to a named person who answers for it ([AI_POLICY.md](AI_POLICY.md)). Leave the pull request template's "Human owner" part for them, and never tick it yourself.
 
 ## Checking your work
